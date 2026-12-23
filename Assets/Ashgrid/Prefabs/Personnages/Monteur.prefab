@@ -1,0 +1,458 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &4795558102249471276
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6275637712121399510}
+  m_Layer: 0
+  m_Name: Pivot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6275637712121399510
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4795558102249471276}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 3669895915845402493}
+  m_Father: {fileID: 4555691500840421778}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &7915169541209022373
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4555691500840421778}
+  m_Layer: 0
+  m_Name: Monteur
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4555691500840421778
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7915169541209022373}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 6275637712121399510}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &3847393054489204886
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 6275637712121399510}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: f8e5173698fef2c4aa95f845a760cf1d, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.18
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: f8e5173698fef2c4aa95f845a760cf1d, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.18
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: f8e5173698fef2c4aa95f845a760cf1d, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.18
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: f8e5173698fef2c4aa95f845a760cf1d, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: f8e5173698fef2c4aa95f845a760cf1d, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: f8e5173698fef2c4aa95f845a760cf1d, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: f8e5173698fef2c4aa95f845a760cf1d, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: -0.00000004371139
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: f8e5173698fef2c4aa95f845a760cf1d, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: f8e5173698fef2c4aa95f845a760cf1d, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: f8e5173698fef2c4aa95f845a760cf1d, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: f8e5173698fef2c4aa95f845a760cf1d, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: f8e5173698fef2c4aa95f845a760cf1d, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: f8e5173698fef2c4aa95f845a760cf1d, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: f8e5173698fef2c4aa95f845a760cf1d, type: 3}
+      propertyPath: m_Name
+      value: Modele
+      objectReference: {fileID: 0}
+    - target: {fileID: 2898235010217694722, guid: f8e5173698fef2c4aa95f845a760cf1d, type: 3}
+      propertyPath: m_UpdateWhenOffscreen
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2898235010217694722, guid: f8e5173698fef2c4aa95f845a760cf1d, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: a942235e2d292ce4aa9e05cf09681e38, type: 2}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: f8e5173698fef2c4aa95f845a760cf1d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1418979569939015488}
+    - targetCorrespondingSourceObject: {fileID: 6057286732890248245, guid: f8e5173698fef2c4aa95f845a760cf1d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4839778795287313231}
+    - targetCorrespondingSourceObject: {fileID: 6057286732890248245, guid: f8e5173698fef2c4aa95f845a760cf1d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8254149701234402934}
+    - targetCorrespondingSourceObject: {fileID: -2588787237552858410, guid: f8e5173698fef2c4aa95f845a760cf1d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5094191282397311618}
+    - targetCorrespondingSourceObject: {fileID: -2588787237552858410, guid: f8e5173698fef2c4aa95f845a760cf1d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5950425427269422139}
+    - targetCorrespondingSourceObject: {fileID: 8324922376569700957, guid: f8e5173698fef2c4aa95f845a760cf1d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3138841567554444437}
+    - targetCorrespondingSourceObject: {fileID: 8324922376569700957, guid: f8e5173698fef2c4aa95f845a760cf1d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4524372070526928758}
+    - targetCorrespondingSourceObject: {fileID: -7107342587403584723, guid: f8e5173698fef2c4aa95f845a760cf1d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3476416808575513741}
+    - targetCorrespondingSourceObject: {fileID: -7107342587403584723, guid: f8e5173698fef2c4aa95f845a760cf1d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1165695832537099897}
+    - targetCorrespondingSourceObject: {fileID: -8466513957963004186, guid: f8e5173698fef2c4aa95f845a760cf1d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6588929796241136965}
+    - targetCorrespondingSourceObject: {fileID: -8466513957963004186, guid: f8e5173698fef2c4aa95f845a760cf1d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7889430320038641851}
+    - targetCorrespondingSourceObject: {fileID: -1860385238112678227, guid: f8e5173698fef2c4aa95f845a760cf1d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1661477792799097860}
+    - targetCorrespondingSourceObject: {fileID: -1860385238112678227, guid: f8e5173698fef2c4aa95f845a760cf1d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5130310517480464128}
+  m_SourcePrefab: {fileID: 100100000, guid: f8e5173698fef2c4aa95f845a760cf1d, type: 3}
+--- !u!1 &2898358881592796091 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -7107342587403584723, guid: f8e5173698fef2c4aa95f845a760cf1d, type: 3}
+  m_PrefabInstance: {fileID: 3847393054489204886}
+  m_PrefabAsset: {fileID: 0}
+--- !u!136 &3476416808575513741
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2898358881592796091}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 6.3559337
+  m_Height: 47.30837
+  m_Direction: 1
+  m_Center: {x: 0.000016927723, y: 17.29825, z: 0.00002193451}
+--- !u!114 &1165695832537099897
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2898358881592796091}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a960ae9656ce404daaeed1432dc63f3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashgrid.Runtime::Ashgrid.Hitbox
+  part: 2
+--- !u!4 &3669895915845402493 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: f8e5173698fef2c4aa95f845a760cf1d, type: 3}
+  m_PrefabInstance: {fileID: 3847393054489204886}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &4153944246546556359 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: f8e5173698fef2c4aa95f845a760cf1d, type: 3}
+  m_PrefabInstance: {fileID: 3847393054489204886}
+  m_PrefabAsset: {fileID: 0}
+--- !u!95 &1418979569939015488
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4153944246546556359}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 5c9d88be15e30be4099573aabe2439b7, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
+--- !u!1 &4603886018206686832 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -8466513957963004186, guid: f8e5173698fef2c4aa95f845a760cf1d, type: 3}
+  m_PrefabInstance: {fileID: 3847393054489204886}
+  m_PrefabAsset: {fileID: 0}
+--- !u!136 &6588929796241136965
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4603886018206686832}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 14.40678
+  m_Height: 51.935543
+  m_Direction: 1
+  m_Center: {x: -0.11971131, y: 11.538879, z: 0.7045852}
+--- !u!114 &7889430320038641851
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4603886018206686832}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a960ae9656ce404daaeed1432dc63f3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashgrid.Runtime::Ashgrid.Hitbox
+  part: 0
+--- !u!1 &5110670036234738379 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8324922376569700957, guid: f8e5173698fef2c4aa95f845a760cf1d, type: 3}
+  m_PrefabInstance: {fileID: 3847393054489204886}
+  m_PrefabAsset: {fileID: 0}
+--- !u!136 &3138841567554444437
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5110670036234738379}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 7.6271234
+  m_Height: 57.674717
+  m_Direction: 1
+  m_Center: {x: 0.000029563926, y: 21.210236, z: 0.000045895595}
+--- !u!114 &4524372070526928758
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5110670036234738379}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a960ae9656ce404daaeed1432dc63f3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashgrid.Runtime::Ashgrid.Hitbox
+  part: 2
+--- !u!1 &6001674199331739195 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -1860385238112678227, guid: f8e5173698fef2c4aa95f845a760cf1d, type: 3}
+  m_PrefabInstance: {fileID: 3847393054489204886}
+  m_PrefabAsset: {fileID: 0}
+--- !u!135 &1661477792799097860
+SphereCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6001674199331739195}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Radius: 11.016947
+  m_Center: {x: -0.000006556511, y: 11.286681, z: -0.000028014176}
+--- !u!114 &5130310517480464128
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6001674199331739195}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a960ae9656ce404daaeed1432dc63f3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashgrid.Runtime::Ashgrid.Hitbox
+  part: 1
+--- !u!1 &7019811825159916707 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6057286732890248245, guid: f8e5173698fef2c4aa95f845a760cf1d, type: 3}
+  m_PrefabInstance: {fileID: 3847393054489204886}
+  m_PrefabAsset: {fileID: 0}
+--- !u!136 &4839778795287313231
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7019811825159916707}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 7.6271915
+  m_Height: 57.974648
+  m_Direction: 1
+  m_Center: {x: 0.000027656828, y: 21.360132, z: -0.000010490444}
+--- !u!114 &8254149701234402934
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7019811825159916707}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a960ae9656ce404daaeed1432dc63f3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashgrid.Runtime::Ashgrid.Hitbox
+  part: 2
+--- !u!1 &7599375909874467392 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: -2588787237552858410, guid: f8e5173698fef2c4aa95f845a760cf1d, type: 3}
+  m_PrefabInstance: {fileID: 3847393054489204886}
+  m_PrefabAsset: {fileID: 0}
+--- !u!136 &5094191282397311618
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7599375909874467392}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 6.3559937
+  m_Height: 48.678547
+  m_Direction: 1
+  m_Center: {x: 0.000022411348, y: 17.98328, z: -0.000097274795}
+--- !u!114 &5950425427269422139
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7599375909874467392}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a960ae9656ce404daaeed1432dc63f3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Ashgrid.Runtime::Ashgrid.Hitbox
+  part: 2

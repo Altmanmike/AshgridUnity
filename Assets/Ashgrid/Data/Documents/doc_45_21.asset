@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 675ac6c8de501ed4eae496da7ceba7d3, type: 3}
+  m_Name: doc_45_21
+  m_EditorClassIdentifier: Ashgrid.Runtime::Ashgrid.DocumentDefinition
+  id: doc_45_21
+  title: "Mot laiss\xE9 au comptoir"
+  text: "Rusty,\n\nle rideau de ton garage est encore en panne : le moteur a grill\xE9
+    avec tout le reste. Il s'ouvre \xE0 la manivelle, au treuil, c\xF4t\xE9 ruelle.\n\nJ'ai
+    d\xE9mont\xE9 la manivelle pour qu'on ne pille pas l'atelier : la poign\xE9e
+    est sous ton comptoir, la tige dans ma voiture sur la grand-rue, et la goupille
+    je l'ai pos\xE9e sur les caisses contre la clinique.\n\n\u2014 Dorne"

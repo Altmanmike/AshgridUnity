@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 675ac6c8de501ed4eae496da7ceba7d3, type: 3}
+  m_Name: doc_11_9
+  m_EditorClassIdentifier: Ashgrid.Runtime::Ashgrid.DocumentDefinition
+  id: doc_11_9
+  title: Registre de garde
+  text: "03:12 \u2014 coupure g\xE9n\xE9rale.\n03:14 \u2014 le lit 4 s'est relev\xE9.\n03:15
+    \u2014 je laisse le badge du docteur sur le chariot, contre le mur nord. Je ne
+    reviendrai pas le chercher.\n\nSi quelqu'un lit ceci : la sous-station peut couper
+    le R\xE9seau. Peut-\xEAtre."

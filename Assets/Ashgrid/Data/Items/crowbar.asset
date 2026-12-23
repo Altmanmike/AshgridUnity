@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b82caa2e9195b7a4db9a355c076634a5, type: 3}
+  m_Name: crowbar
+  m_EditorClassIdentifier: Ashgrid.Runtime::Ashgrid.ItemDefinition
+  id: crowbar
+  displayName: Pied-de-biche
+  description: "Soixante centim\xE8tres d'acier, recourb\xE9s au bout. Quand le chargeur
+    est vide, c'est tout ce qui reste entre un Grill\xE9 et ta gorge. Trois coups
+    au corps, deux \xE0 la t\xEAte."
+  maxStack: 1
+  isKey: 0
+  glyph: /
+  icon: {fileID: 21300000, guid: 3bdb8bd7a87009941b2740e438c5cb45, type: 3}
+  worldPrefab: {fileID: 0}
+  pickupHint: "Clic gauche sans viser (ou V) pour frapper. Chaque coup fait reculer
+    un Grill\xE9 ; \xE0 la t\xEAte, il ne se rel\xE8ve pas."
+  use: 4
+  useAmount: 0

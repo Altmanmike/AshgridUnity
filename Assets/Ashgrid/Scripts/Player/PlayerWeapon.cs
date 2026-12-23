@@ -1,0 +1,265 @@
+using UnityEngine;
+
+namespace Ashgrid
+{
+    /// <summary>
+    /// Pistolet de service : la visée se resserre à l'arrêt, chargeur de 10, balles prises dans l'inventaire.
+    /// Sans viser, le bouton de tir (ou V) frappe : avec le pied-de-biche, un coup lourd qui déséquilibre
+    /// (3 coups au corps ou 2 à la tête pour un Grillé) ; sans lui, un coup de couteau.
+    /// Le coup part vers ce qu'on regarde (ou le monstre le plus proche devant) et porte au milieu du geste.
+    /// </summary>
+    public class PlayerWeapon : MonoBehaviour
+    {
+        [Header("Objets")]
+        public ItemDefinition pistolItem;
+        public ItemDefinition ammoItem;
+
+        [Header("Tir")]
+        public LayerMask shootMask = ~0;
+        public float range = 60f;
+        public float fireInterval = 0.32f;
+        [Tooltip("Point de départ des balles (bout du canon). Sinon : la poitrine.")]
+        public Transform muzzle;
+        public Light muzzleFlash;
+        public GameObject impactPrefab;
+
+        [Header("Sons")]
+        public AudioSource audioSource;
+        public AudioClip shotClip, dryClip, reloadClip, knifeClip;
+
+        [Header("Corps à corps")]
+        [Tooltip("Arme de main (pied-de-biche) : si elle est dans l'inventaire, elle remplace le couteau.")]
+        public ItemDefinition meleeItem;
+        public AudioClip meleeSwingClip, meleeHitClip, meleeWallClip;
+
+        public int Magazine { get; set; }
+        public bool Aiming { get; private set; }
+        /// <summary>0 = visée large, 1 = resserrée.</summary>
+        public float Focus { get; private set; }
+        public bool Reloading => reloadT > 0f;
+        /// <summary>Temps écoulé depuis le début du coup (s), -1 si aucun coup en cours.</summary>
+        public float SwingT { get; private set; } = -1f;
+        /// <summary>Le coup en cours est donné avec l'arme de main (sinon : couteau).</summary>
+        public bool SwingHeavy { get; private set; }
+        public bool HasMelee => meleeItem && player && player.Inventory && player.Inventory.Has(meleeItem);
+        /// <summary>Pied-de-biche : armé jusqu'à HeavyWindup, abattu en HeavySlam ; le coup porte aux deux tiers de la descente.</summary>
+        public const float HeavyLength = 0.78f, HeavyWindup = 0.22f, HeavySlam = 0.12f, HeavyStrike = 0.31f, LightLength = 0.5f, LightStrike = 0.14f;
+
+        static readonly int FireId = Animator.StringToHash("Fire");
+        static readonly int ReloadId = Animator.StringToHash("Reload");
+        static readonly int KnifeId = Animator.StringToHash("Knife");
+
+        Player player;
+        GameTuning tune;
+        float cool, reloadT, flashT, knifeT;
+        bool swingStruck;
+        Vector3 swingDir;
+        static readonly RaycastHit[] meleeHits = new RaycastHit[16];
+
+        void Awake()
+        {
+            player = GetComponent<Player>();
+            var gm = GameManager.Instance;
+            tune = gm ? gm.tuning : null;
+            Magazine = tune ? tune.startMagazine : 7;
+            if (gm && gm.items)
+            {
+                if (!pistolItem) pistolItem = gm.items.Get("pistol");
+                if (!ammoItem) ammoItem = gm.items.Get("ammo");
+                if (!meleeItem) meleeItem = gm.items.Get("crowbar");
+            }
+            if (muzzleFlash) muzzleFlash.enabled = false;
+        }
+
+        bool HasPistol => !pistolItem || player.Inventory.Has(pistolItem);
+        int MagSize => tune ? tune.magazine : 10;
+        public int Reserve => ammoItem ? player.Inventory.Count(ammoItem) : 0;
+
+        void Update()
+        {
+            var gm = GameManager.Instance;
+            bool ui = gm && gm.UiOpen;
+            cool -= Time.deltaTime;
+            knifeT -= Time.deltaTime;
+            if (flashT > 0f && (flashT -= Time.deltaTime) <= 0f && muzzleFlash) muzzleFlash.enabled = false;
+
+            if (reloadT > 0f && (reloadT -= Time.deltaTime) <= 0f) FinishReload();
+            SwingUpdate();
+
+            var input = player.Input;
+            bool busy = ui || player.IsDead || Reloading || knifeT > 0f || (player.Motor && player.Motor.Stun > 0f);
+            Aiming = !busy && HasPistol && input.Aim;
+
+            float focusTime = tune ? tune.focusTime : 0.9f;
+            bool still = player.Motor && player.Motor.Speed < 0.3f;
+            Focus = Aiming ? Mathf.MoveTowards(Focus, still ? 1f : 0.35f, Time.deltaTime / focusTime) : 0f;
+
+            if (busy) return;
+            if (input.FirePressed)
+            {
+                if (Aiming) Shoot(); else Melee();
+            }
+            else if (input.KnifePressed && !Aiming) Melee();
+            else if (input.ReloadPressed) StartReload();
+        }
+
+        void Shoot()
+        {
+            if (cool > 0f) return;
+            cool = fireInterval;
+            if (Magazine <= 0)
+            {
+                Play(dryClip, 0.5f);
+                if (Reserve > 0) StartReload();
+                else GameManager.Instance?.Say("Plus de munitions.", 2f);
+                return;
+            }
+            Magazine--;
+            Play(shotClip, 1f);
+            if (muzzleFlash) { muzzleFlash.enabled = true; flashT = 0.05f; }
+            if (player.Animator) player.Animator.TrySetTrigger(FireId);
+            Noise.Emit(transform.position, tune ? tune.noiseShot : 32f, gameObject);
+
+            float spread = tune ? Mathf.Lerp(tune.spreadWide, tune.spreadTight, Focus) : 2f;
+            var cam = player.Cam;
+            Ray ray = cam ? cam.AimRay : new Ray(player.ChestPosition, transform.forward);
+            var dir = Quaternion.AngleAxis(Random.Range(0f, 360f), ray.direction)
+                    * Quaternion.AngleAxis(Random.Range(0f, spread), Vector3.Cross(ray.direction, Vector3.up).normalized)
+                    * ray.direction;
+            // le point visé depuis la caméra, puis la balle part du canon vers ce point
+            var aimPoint = ray.origin + dir * range;
+            if (Physics.Raycast(ray.origin, dir, out var camHit, range, shootMask, QueryTriggerInteraction.Ignore)
+                && !camHit.transform.IsChildOf(transform))
+                aimPoint = camHit.point;
+            var from = muzzle ? muzzle.position : player.ChestPosition;
+            var shot = aimPoint - from;
+            if (Physics.Raycast(from, shot.normalized, out var hit, shot.magnitude + 0.5f, shootMask, QueryTriggerInteraction.Ignore))
+                HitSomething(hit, shot.normalized, tune ? tune.bulletDamage : 12f, DamageKind.Bullet);
+            Focus *= 0.35f;
+        }
+
+        void HitSomething(RaycastHit hit, Vector3 dir, float damage, DamageKind kind)
+        {
+            var box = hit.collider.GetComponent<Hitbox>();
+            var part = box ? box.part : BodyPart.Body;
+            var target = box ? box.Owner : hit.collider.GetComponentInParent<IDamageable>();
+            if (target != null && !ReferenceEquals(target, player.Health))
+            {
+                if (kind == DamageKind.Bullet && tune)
+                    damage *= part == BodyPart.Head ? tune.headMultiplier : part == BodyPart.Legs ? tune.legMultiplier : 1f;
+                target.TakeDamage(new DamageInfo { amount = damage, part = part, kind = kind, point = hit.point, direction = dir, source = gameObject });
+            }
+            else if (impactPrefab)
+            {
+                var fx = Instantiate(impactPrefab, hit.point, Quaternion.LookRotation(hit.normal));
+                Destroy(fx, 4f);
+            }
+        }
+
+        // --- corps à corps --------------------------------------------------------------------
+
+        /// <summary>Un coup, hors visée : pied-de-biche s'il est dans le sac, sinon le couteau.</summary>
+        public void Swing() { if (!Aiming && !Reloading) Melee(); }
+
+        void Melee()
+        {
+            if (SwingT >= 0f) return;
+            SwingHeavy = HasMelee;
+            float len = SwingHeavy ? HeavyLength : LightLength;
+            SwingT = 0f; swingStruck = false;
+            knifeT = len;                                              // ni tir ni visée pendant le geste
+            if (player.Motor) player.Motor.Stun = len * (SwingHeavy ? 0.75f : 0.6f);
+            swingDir = MeleeDirection();
+            if (player.Animator) player.Animator.TrySetTrigger(KnifeId);
+            Play(SwingHeavy && meleeSwingClip ? meleeSwingClip : knifeClip, SwingHeavy ? 1f : 0.8f);
+        }
+
+        /// <summary>Vers le monstre le plus proche devant (2,4 m, 70°), sinon là où regarde la caméra.</summary>
+        Vector3 MeleeDirection()
+        {
+            var look = player.Cam ? player.Cam.transform.forward : transform.forward;
+            look.y = 0f;
+            if (look.sqrMagnitude < 1e-4f) look = transform.forward;
+            look.Normalize();
+            Vector3 best = look; float bestD = 2.4f;
+            foreach (var e in EnemyBrain.All)
+            {
+                if (!e || e.Current is EnemyBrain.State.Dead or EnemyBrain.State.Dormant) continue;
+                var to = e.transform.position - transform.position; to.y = 0f;
+                float d = to.magnitude;
+                if (d < bestD && d > 0.01f && Vector3.Angle(look, to) < 70f) { bestD = d; best = to / d; }
+            }
+            return best;
+        }
+
+        void SwingUpdate()
+        {
+            if (SwingT < 0f) return;
+            SwingT += Time.deltaTime;
+            float strike = SwingHeavy ? HeavyStrike : LightStrike;
+            // il pivote vers sa cible pendant l'élan
+            if (SwingT < strike + 0.05f)
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(swingDir), 900f * Time.deltaTime);
+            if (!swingStruck && SwingT >= strike) { swingStruck = true; Strike(); }
+            if (SwingT >= (SwingHeavy ? HeavyLength : LightLength)) SwingT = -1f;
+        }
+
+        void Strike()
+        {
+            var fwd = swingDir;
+            var origin = player.ChestPosition - fwd * 0.3f;
+            float range = SwingHeavy ? 1.75f : 1.25f, radius = SwingHeavy ? 0.45f : 0.35f;
+            int n = Physics.SphereCastNonAlloc(origin, radius, fwd, meleeHits, range + 0.3f, shootMask, QueryTriggerInteraction.Ignore);
+            // la cible la plus proche ; si sa tête est dans l'arc du coup, c'est elle qu'on touche
+            IDamageable target = null; RaycastHit at = default; float bestD = float.MaxValue; bool wall = false;
+            for (int i = 0; i < n; i++)
+            {
+                var h = meleeHits[i];
+                if (h.transform.IsChildOf(transform)) continue;
+                var box = h.collider.GetComponent<Hitbox>();
+                var t = box ? box.Owner : h.collider.GetComponentInParent<IDamageable>();
+                if (t == null) { if (h.distance > 0f) wall = true; continue; }
+                if (h.distance < bestD) { bestD = h.distance; target = t; at = h; }
+            }
+            if (target == null)
+            {
+                if (wall) Play(meleeWallClip, 0.7f);
+                return;
+            }
+            var part = BodyPart.Body;
+            for (int i = 0; i < n; i++)
+            {
+                var box = meleeHits[i].collider.GetComponent<Hitbox>();
+                if (box && box.part == BodyPart.Head && ReferenceEquals(box.Owner, target)) { part = BodyPart.Head; at = meleeHits[i]; break; }
+            }
+            float dmg = SwingHeavy ? (tune ? tune.meleeDamage : 24f) * (part == BodyPart.Head ? (tune ? tune.meleeHeadMultiplier : 1.5f) : 1f)
+                                   : (tune ? tune.knifeDamage : 9f);
+            var point = at.point == Vector3.zero ? at.collider.bounds.center : at.point;
+            target.TakeDamage(new DamageInfo { amount = dmg, part = part, kind = SwingHeavy ? DamageKind.Blunt : DamageKind.Knife, point = point, direction = fwd, source = gameObject });
+            if (SwingHeavy) Play(meleeHitClip, 1f);
+            Noise.Emit(transform.position, SwingHeavy ? 8f : 4f, gameObject);
+        }
+
+        public void StartReload()
+        {
+            if (Reloading || Magazine >= MagSize) return;
+            if (Reserve <= 0) { Play(dryClip, 0.5f); GameManager.Instance?.Say("Aucune balle dans l'inventaire.", 2.5f); return; }
+            reloadT = tune ? tune.reloadTime : 1.7f;
+            if (player.Motor) player.Motor.Stun = reloadT * 0.6f;
+            if (player.Animator) player.Animator.TrySetTrigger(ReloadId);
+            Play(reloadClip, 0.8f);
+        }
+
+        void FinishReload()
+        {
+            int k = Mathf.Min(MagSize - Magazine, Reserve);
+            if (ammoItem) player.Inventory.Take(ammoItem, k);
+            Magazine += k;
+        }
+
+        void Play(AudioClip clip, float vol)
+        {
+            if (clip && audioSource) audioSource.PlayOneShot(clip, vol);
+        }
+    }
+}

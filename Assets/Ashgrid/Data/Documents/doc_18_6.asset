@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 675ac6c8de501ed4eae496da7ceba7d3, type: 3}
+  m_Name: doc_18_6
+  m_EditorClassIdentifier: Ashgrid.Runtime::Ashgrid.DocumentDefinition
+  id: doc_18_6
+  title: Note du Dr Imre Lask
+  text: "Les patients reli\xE9s \xE0 l'ASHGRID ne dorment plus. Ils \xE9coutent.\n\nLe
+    moindre bruit les rend fous. Les plus atteints ont perdu la vue : ils rampent
+    et chassent \xE0 l'oreille. Marchez. Ne courez jamais.\n\nCorvane a r\xE9voqu\xE9
+    mon badge. Pour le r\xE9activer : l'encodeur du bureau, une pile neuve (il y
+    en a \xE0 la morgue), le c\xE2ble de donn\xE9es (le garage en a), mon badge,
+    et la carte de codes \u2014 que j'ai d\xE9chir\xE9e en trois pour que personne
+    ne s'en serve. Dieu me pardonne, j'ai cach\xE9 les morceaux dans la clinique."

@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b82caa2e9195b7a4db9a355c076634a5, type: 3}
+  m_Name: card_bc
+  m_EditorClassIdentifier: Ashgrid.Runtime::Ashgrid.ItemDefinition
+  id: card_bc
+  displayName: "Carte de codes incompl\xE8te"
+  description: Le milieu et le bas. Il manque le haut.
+  maxStack: 1
+  isKey: 1
+  glyph: "\u25B1"
+  icon: {fileID: 21300000, guid: 12f11736759fa3947a8bd45a3b6ee7fb, type: 3}
+  worldPrefab: {fileID: 0}
+  pickupHint: 
+  use: 0
+  useAmount: 0

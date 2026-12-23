@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cce59274135bbc0448be957da02f9901, type: 3}
+  m_Name: Reglages
+  m_EditorClassIdentifier: Ashgrid.Runtime::Ashgrid.GameTuning
+  walk: 2.3
+  run: 4.6
+  aimWalk: 1.1
+  noiseWalk: 3.5
+  noiseRun: 11
+  noiseShot: 32
+  magazine: 10
+  startMagazine: 7
+  bulletDamage: 12
+  headMultiplier: 2.6
+  legMultiplier: 0.8
+  knifeDamage: 9
+  meleeDamage: 24
+  meleeHeadMultiplier: 1.5
+  focusTime: 0.9
+  spreadWide: 4.5
+  spreadTight: 0.35
+  reloadTime: 1.7
+  playerHp: 100
+  healAmount: 55
+  battery: 240
+  slots: 8

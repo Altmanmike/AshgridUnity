@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b82caa2e9195b7a4db9a355c076634a5, type: 3}
+  m_Name: fuse
+  m_EditorClassIdentifier: Ashgrid.Runtime::Ashgrid.ItemDefinition
+  id: fuse
+  displayName: Fusible 400 A
+  description: "Fusible r\xE9par\xE9 et isol\xE9. Le panneau de la clinique Saint-Volt
+    en attend un."
+  maxStack: 1
+  isKey: 1
+  glyph: "\u25AD"
+  icon: {fileID: 21300000, guid: f87971b497cb42e439496707a5f11f89, type: 3}
+  worldPrefab: {fileID: 0}
+  pickupHint: 
+  use: 0
+  useAmount: 0

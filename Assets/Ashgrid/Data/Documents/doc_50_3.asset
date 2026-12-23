@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 675ac6c8de501ed4eae496da7ceba7d3, type: 3}
+  m_Name: doc_50_3
+  m_EditorClassIdentifier: Ashgrid.Runtime::Ashgrid.DocumentDefinition
+  id: doc_50_3
+  title: Bon de travail
+  text: "Garage Dorne \u2014 commande n\xB0 4471.\nFusible 400 A pour la porte de
+    la clinique Saint-Volt (panneau en fa\xE7ade).\n\nPas de fusible neuf. On le
+    refait avec une cartouche vide :\n1. garnir la cartouche de fil de cuivre ;\n2.
+    poser les deux capuchons de laiton ;\n3. sertir \xE0 la pince ;\n4. isoler au
+    ruban avant de brancher (le ruban est rest\xE9 au diner)."

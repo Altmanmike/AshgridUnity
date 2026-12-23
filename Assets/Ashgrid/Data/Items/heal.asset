@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b82caa2e9195b7a4db9a355c076634a5, type: 3}
+  m_Name: heal
+  m_EditorClassIdentifier: Ashgrid.Runtime::Ashgrid.ItemDefinition
+  id: heal
+  displayName: Seringue de soin
+  description: "Stimulant m\xE9dical de la clinique. Rend beaucoup de vie."
+  maxStack: 3
+  isKey: 0
+  glyph: "\u271A"
+  icon: {fileID: 21300000, guid: cc3b8ed407158e540b7c4b173f8e7206, type: 3}
+  worldPrefab: {fileID: 0}
+  pickupHint: 
+  use: 1
+  useAmount: 55

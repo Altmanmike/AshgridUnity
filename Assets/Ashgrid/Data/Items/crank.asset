@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b82caa2e9195b7a4db9a355c076634a5, type: 3}
+  m_Name: crank
+  m_EditorClassIdentifier: Ashgrid.Runtime::Ashgrid.ItemDefinition
+  id: crank
+  displayName: Manivelle du rideau
+  description: "Manivelle compl\xE8te. Elle entre dans le treuil d'un rideau m\xE9tallique."
+  maxStack: 1
+  isKey: 1
+  glyph: "\u2310"
+  icon: {fileID: 21300000, guid: 3487fdb073da9da4a8bff944606df2f9, type: 3}
+  worldPrefab: {fileID: 0}
+  pickupHint: 
+  use: 0
+  useAmount: 0

@@ -1,0 +1,87 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8767920552c479b4baa6b81fbc174796, type: 3}
+  m_Name: SonsDePas
+  m_EditorClassIdentifier: Ashgrid.Runtime::Ashgrid.FootstepBank
+  entries:
+  - surface: 0
+    clips:
+    - {fileID: 8300000, guid: cddc8fa24a0138840b867598f78c84ef, type: 3}
+    - {fileID: 8300000, guid: 96947cc0093899a45aa691d7c4eaa194, type: 3}
+    - {fileID: 8300000, guid: 2bd9ce870627f3347aa9a5e168890203, type: 3}
+    - {fileID: 8300000, guid: ffd3c1f6d70f1874ba02857e794601cf, type: 3}
+    - {fileID: 8300000, guid: 95f745660222fa345a9de32163c5280f, type: 3}
+    noise: 1
+    volume: 0.55
+  - surface: 1
+    clips:
+    - {fileID: 8300000, guid: fc60124f604c4ab45b5166f08e82a830, type: 3}
+    - {fileID: 8300000, guid: 7a133ef9cfa3fe942870c61ff711b6b3, type: 3}
+    - {fileID: 8300000, guid: ec70b9a5612e92344bf96d901e483156, type: 3}
+    - {fileID: 8300000, guid: ae22800ae0b6f4945a8858ad6a6d815b, type: 3}
+    - {fileID: 8300000, guid: a8da0ea6934021642b0533b025d1bb61, type: 3}
+    noise: 1.15
+    volume: 0.6
+  - surface: 2
+    clips:
+    - {fileID: 8300000, guid: 5964a45cdf01434439104b9dbe8bbfde, type: 3}
+    - {fileID: 8300000, guid: f85bca120bdc03246931d02b7fa3515c, type: 3}
+    - {fileID: 8300000, guid: 265a64a7a22f8a442b85d0ab48e3c68a, type: 3}
+    - {fileID: 8300000, guid: 1620ea0215f02bb4bbd00530baf91e2f, type: 3}
+    - {fileID: 8300000, guid: f764a7c78ead8c94c8161da9e144139a, type: 3}
+    noise: 1
+    volume: 0.55
+  - surface: 3
+    clips:
+    - {fileID: 8300000, guid: e274bb2db6f05bc43be77b3a5ae5a6b9, type: 3}
+    - {fileID: 8300000, guid: 87d864f483f561c4ba16a1c6099c9261, type: 3}
+    - {fileID: 8300000, guid: a5dbc85c8e177e94888d45f5aed88ec8, type: 3}
+    - {fileID: 8300000, guid: 8ff031225a40f9c44a3bcae37b809605, type: 3}
+    - {fileID: 8300000, guid: 739fdf10a1205f942b01b78ffc081407, type: 3}
+    noise: 1.4
+    volume: 0.5
+  - surface: 4
+    clips:
+    - {fileID: 8300000, guid: 5e57d9b20e1f09441898009d121965b7, type: 3}
+    - {fileID: 8300000, guid: 899588ff66bdec946899739894f29ed5, type: 3}
+    - {fileID: 8300000, guid: eb0b038661c276c4680f9b3cb25913e3, type: 3}
+    - {fileID: 8300000, guid: 83a803dc1c8ce6c43a5c18cc4d4e49be, type: 3}
+    - {fileID: 8300000, guid: 5d3313fb0e06bb442af32665debf2fba, type: 3}
+    noise: 1.5
+    volume: 0.6
+  - surface: 5
+    clips:
+    - {fileID: 8300000, guid: cddc8fa24a0138840b867598f78c84ef, type: 3}
+    - {fileID: 8300000, guid: 96947cc0093899a45aa691d7c4eaa194, type: 3}
+    - {fileID: 8300000, guid: 2bd9ce870627f3347aa9a5e168890203, type: 3}
+    - {fileID: 8300000, guid: ffd3c1f6d70f1874ba02857e794601cf, type: 3}
+    - {fileID: 8300000, guid: 95f745660222fa345a9de32163c5280f, type: 3}
+    noise: 0.6
+    volume: 0.3
+  - surface: 6
+    clips:
+    - {fileID: 8300000, guid: fc60124f604c4ab45b5166f08e82a830, type: 3}
+    - {fileID: 8300000, guid: 7a133ef9cfa3fe942870c61ff711b6b3, type: 3}
+    - {fileID: 8300000, guid: ec70b9a5612e92344bf96d901e483156, type: 3}
+    - {fileID: 8300000, guid: ae22800ae0b6f4945a8858ad6a6d815b, type: 3}
+    - {fileID: 8300000, guid: a8da0ea6934021642b0533b025d1bb61, type: 3}
+    noise: 1.1
+    volume: 0.5
+  - surface: 7
+    clips:
+    - {fileID: 8300000, guid: 9afc10e11c907ae45b3a2f1e960abf9c, type: 3}
+    - {fileID: 8300000, guid: 49e22ab04a5d1d4429fa3131777e7f2b, type: 3}
+    - {fileID: 8300000, guid: 34d4176c93650dd4ab0917bfb066e8bd, type: 3}
+    - {fileID: 8300000, guid: 5b926fa2a5ea75a40a70fa1152b64791, type: 3}
+    - {fileID: 8300000, guid: 2de339f3547db7d43a871802f06e0de8, type: 3}
+    noise: 1.6
+    volume: 0.6

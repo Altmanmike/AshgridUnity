@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b82caa2e9195b7a4db9a355c076634a5, type: 3}
+  m_Name: frag_b
+  m_EditorClassIdentifier: Ashgrid.Runtime::Ashgrid.ItemDefinition
+  id: frag_b
+  displayName: Carte de codes (milieu)
+  description: "Le milieu d'une carte de codes. Des chiffres coup\xE9s en deux."
+  maxStack: 1
+  isKey: 1
+  glyph: "\u25AD"
+  icon: {fileID: 21300000, guid: ec3b7346debaf8e4c81b5f6b665ea643, type: 3}
+  worldPrefab: {fileID: 0}
+  pickupHint: 
+  use: 0
+  useAmount: 0

@@ -1,0 +1,40 @@
+# Unity
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+*.csproj
+*.sln
+*.suo
+*.user
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+crashlytics-buildid.txt
+sysinfo.txt
+*.apk
+*.aab
+*.unitypackage
+# packs achetés sur l'Asset Store : licence par siège, ne jamais les publier
+/Assets/AssetStore/
+# outils locaux
+.tokensave/
+__pycache__/
+
+# Pack acheté : HE - Abandoned Hospital v.2 (Artur G.) — licence par siège, ne jamais publier
+/Assets/HE_HDRP_AbandonedHospital/
+/Assets/HE_HDRP_AbandonedHospital.meta
+# projet Unity créé par erreur par le Hub dans ce dossier (à supprimer)
+/AshgridUnity/
+
+# modèles Meshy bruts et conversions intermédiaires (gros fichiers, régénérables)
+/sources/

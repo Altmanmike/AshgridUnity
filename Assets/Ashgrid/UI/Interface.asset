@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 886cb80a5c7ae944daf49f97d25e168a, type: 3}
+  m_Name: Interface
+  m_EditorClassIdentifier: Ashgrid.Runtime::Ashgrid.HudArt
+  slot: {fileID: 2800000, guid: 1dd6c38d1bccbb44db2c3975a3e6df78, type: 3}
+  slotSelected: {fileID: 2800000, guid: c6307d4d6ed7a1f4b91324ce26891cc6, type: 3}
+  slotCombine: {fileID: 2800000, guid: d14106a534abe2f499a05ac339b490a9, type: 3}
+  button: {fileID: 2800000, guid: ca2be0b08e2ef4f47abb40a1633a21f5, type: 3}
+  ammo: {fileID: 2800000, guid: ab7f1ed559f13eb45ae11a7095972c80, type: 3}
+  key: {fileID: 2800000, guid: ea6397ba6f1a85a42956032c667adf10, type: 3}
+  crosshair: {fileID: 2800000, guid: 24b8b14fa51e9f744ab0b18399c96c15, type: 3}
+  lamp: {fileID: 2800000, guid: 063c8da3a12b7fa40b3336b18ebcefa8, type: 3}
+  objective: {fileID: 2800000, guid: e12a79089312af44aa194660081487d2, type: 3}
+  ecg: {fileID: 2800000, guid: ced252c9e84c9b34eb9d08cc1da88321, type: 3}
+  blood: {fileID: 2800000, guid: adf3dbae99665524d8c0ff57092a4517, type: 3}
+  trunk: {fileID: 2800000, guid: b0b37528e87c99143a16c43a99c2148a, type: 3}
+  chest: {fileID: 2800000, guid: a3c30647671c7b24d92a6346e0b42d31, type: 3}
+  terminal: {fileID: 2800000, guid: 9517545852117dc4a9b4b40f8a83a0c3, type: 3}
+  bossBar: {fileID: 2800000, guid: 32b61ce5019960e4a8ee1e8b5ee04f08, type: 3}
+  paper: {fileID: 2800000, guid: c35b51f08d4221543abcc403013e5301, type: 3}
+  titleBackground: {fileID: 2800000, guid: 1546b59ca28f0834792112e48ab796ea, type: 3}
+  deathBackground: {fileID: 2800000, guid: 8d19464c45ee2ad4fa129e0de1511899, type: 3}
+  endBackground: {fileID: 2800000, guid: 2c30a4ab07c55e94cab017a72294a047, type: 3}
+  loading: {fileID: 2800000, guid: 9d0dd53676ceffb4591da11af5188d72, type: 3}
+  logo: {fileID: 2800000, guid: 047a5dbfeff4f03418d84fba7e134807, type: 3}

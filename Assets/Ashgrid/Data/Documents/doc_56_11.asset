@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 675ac6c8de501ed4eae496da7ceba7d3, type: 3}
+  m_Name: doc_56_11
+  m_EditorClassIdentifier: Ashgrid.Runtime::Ashgrid.DocumentDefinition
+  id: doc_56_11
+  title: "Journal de l'\xE9quipe de ligne"
+  text: "Poste 7 \u2014 \xE9quipe Kessler.\n\nKessler ne redescend plus du poste.
+    Il s'est branch\xE9 lui-m\xEAme sur la ligne : les c\xE2bles lui sortent du dos.
+    Il dit qu'il entend la ville. Il dit que le R\xE9seau a besoin d'un monteur.\n\nIl
+    tire son courant des trois relais du poste (A au nord-ouest, B contre le mur
+    est, C au sud). Tant qu'un relais tient, les balles glissent sur lui comme sur
+    un isolateur. Le bo\xEEtier dans son dos est son point faible.\n\nQuand il l\xE8ve
+    le bras gauche, il va arquer : se mettre derri\xE8re un transformateur, tout
+    de suite.\n\nLe disjoncteur g\xE9n\xE9ral, dans le local de commande, coupe tout
+    le R\xE9seau de Saltmarrow. Il est verrouill\xE9 tant que la ligne est en charge."

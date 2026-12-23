@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 675ac6c8de501ed4eae496da7ceba7d3, type: 3}
+  m_Name: doc_29_36
+  m_EditorClassIdentifier: Ashgrid.Runtime::Ashgrid.DocumentDefinition
+  id: doc_29_36
+  title: Carnet de {NOM}
+  text: "Le moteur de la banalis\xE9e a l\xE2ch\xE9 \xE0 l'entr\xE9e de Saltmarrow.
+    Radio morte. Je suis seul{E}.\n\nLa piste du Dr Imre Lask s'arr\xEAte ici. Il
+    vendait les implants ASHGRID pour Corvane. Au bout de la ruelle, \xE0 l'est,
+    la sous-station Corvane : si je la passe, je rejoins la route de Dunmere.\n\nLe
+    portail a un lecteur de badge. Il me faut un badge de la compagnie.\n\nLa ville
+    est trop calme. Et elle bourdonne, comme une ligne \xE0 haute tension."

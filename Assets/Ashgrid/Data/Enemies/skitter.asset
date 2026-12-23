@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d9c5ba88b7cb2ad4ea227096390a89c7, type: 3}
+  m_Name: skitter
+  m_EditorClassIdentifier: Ashgrid.Runtime::Ashgrid.EnemyArchetype
+  id: skitter
+  displayName: Rampeur
+  hp: 24
+  speed: 1
+  chase: 5
+  sight: 0
+  sightLit: 0
+  fieldOfView: 126
+  damage: 13
+  attackRange: 3.2
+  attackCooldown: 1.2
+  hearing: 1.2
+  staggerPoints: 2
+  riseChance: 0
+  riseHp: 0.45
+  lunge: 1.25
+  lungeRange: 3.5
+  surge: 0.2
+  screech: 0.35

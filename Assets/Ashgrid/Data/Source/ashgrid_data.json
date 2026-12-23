@@ -1,0 +1,669 @@
+{
+	"tuning": {
+		"walk": 2.3,
+		"run": 4.6,
+		"aimWalk": 1.1,
+		"noiseWalk": 3.5,
+		"noiseRun": 11,
+		"noiseShot": 32,
+		"mag": 10,
+		"dmg": 12,
+		"headMul": 2.6,
+		"knife": 9,
+		"focusTime": 0.9,
+		"battery": 240,
+		"slots": 8,
+		"startMag": 7
+	},
+	"heroes": [
+		{
+			"id": "vesna",
+			"name": "Vesna Hale",
+			"title": "Inspectrice",
+			"e": "e",
+			"il": "elle",
+			"pitch": 1,
+			"desc": "Brigade des routes de Dunmere. Douze ans de terrain, ancienne boxeuse. Blouson de cuir noir, jean, rangers. Tire vite, ne recule jamais."
+		},
+		{
+			"id": "ruben",
+			"name": "Ruben Haske",
+			"title": "Inspecteur",
+			"e": "",
+			"il": "il",
+			"pitch": 0.82,
+			"desc": "Brigade des routes de Dunmere. Ancien démineur, carrure de déménageur. Blouson de cuir noir, tee-shirt, rangers. Parle peu, compte ses balles."
+		}
+	],
+	"items": [
+		{
+			"id": "pistol",
+			"name": "Pistolet de service",
+			"desc": "Pistolet 9 mm de la brigade. Fiable, bruyant. Chargeur de 10.",
+			"stack": 1,
+			"glyph": "▬",
+			"key": false
+		},
+		{
+			"id": "ammo",
+			"name": "Balles 9 mm",
+			"desc": "Des balles. Jamais assez.",
+			"stack": 30,
+			"glyph": "⁞",
+			"key": false
+		},
+		{
+			"id": "heal",
+			"name": "Seringue de soin",
+			"desc": "Stimulant médical de la clinique. Rend beaucoup de vie.",
+			"stack": 3,
+			"glyph": "✚",
+			"key": false
+		},
+		{
+			"id": "battery",
+			"name": "Batterie de lampe",
+			"desc": "Recharge complète de la lampe d'épaule.",
+			"stack": 2,
+			"glyph": "▮",
+			"key": false
+		},
+		{
+			"id": "crank_rod",
+			"name": "Tige de manivelle",
+			"desc": "Une tige d'acier coudée, percée à un bout. Il manque une poignée.",
+			"stack": 1,
+			"glyph": "⌐",
+			"key": true
+		},
+		{
+			"id": "crank_grip",
+			"name": "Poignée de manivelle",
+			"desc": "Une poignée en bois tournante, avec un trou pour une goupille.",
+			"stack": 1,
+			"glyph": "◖",
+			"key": true
+		},
+		{
+			"id": "crank_pin",
+			"name": "Goupille d'acier",
+			"desc": "Une goupille fendue. Elle bloque une pièce sur un axe.",
+			"stack": 1,
+			"glyph": "⊸",
+			"key": true
+		},
+		{
+			"id": "crank_half",
+			"name": "Manivelle sans goupille",
+			"desc": "La poignée tient sur la tige… tant qu'on ne tourne pas. Il faut la bloquer.",
+			"stack": 1,
+			"glyph": "⌐",
+			"key": true
+		},
+		{
+			"id": "crank",
+			"name": "Manivelle du rideau",
+			"desc": "Manivelle complète. Elle entre dans le treuil d'un rideau métallique.",
+			"stack": 1,
+			"glyph": "⌐",
+			"key": true
+		},
+		{
+			"id": "fuse_case",
+			"name": "Cartouche de fusible vide",
+			"desc": "Corps en céramique d'un fusible 400 A. Vide : il faut un élément en cuivre.",
+			"stack": 1,
+			"glyph": "▭",
+			"key": true
+		},
+		{
+			"id": "copper",
+			"name": "Bobine de fil de cuivre",
+			"desc": "Fil de cuivre épais, section 10 mm². Assez pour un élément fusible.",
+			"stack": 1,
+			"glyph": "◎",
+			"key": true
+		},
+		{
+			"id": "caps",
+			"name": "Capuchons de laiton",
+			"desc": "Deux capuchons qui ferment un fusible industriel, un à chaque bout.",
+			"stack": 1,
+			"glyph": "◫",
+			"key": true
+		},
+		{
+			"id": "crimper",
+			"name": "Pince à sertir",
+			"desc": "Grosse pince d'électricien. Elle écrase le laiton sur le cuivre.",
+			"stack": 1,
+			"glyph": "⋎",
+			"key": true
+		},
+		{
+			"id": "tape",
+			"name": "Ruban isolant",
+			"desc": "Rouleau de ruban noir. Pour isoler ce qui est sous tension.",
+			"stack": 1,
+			"glyph": "◉",
+			"key": true
+		},
+		{
+			"id": "fuse_wired",
+			"name": "Cartouche garnie",
+			"desc": "Le cuivre est en place, mais rien ne le tient aux bornes.",
+			"stack": 1,
+			"glyph": "▭",
+			"key": true
+		},
+		{
+			"id": "fuse_loose",
+			"name": "Fusible non serti",
+			"desc": "Les capuchons sont posés mais ils tournent dans le vide. Il faut les sertir.",
+			"stack": 1,
+			"glyph": "▭",
+			"key": true
+		},
+		{
+			"id": "fuse_crimped",
+			"name": "Fusible serti",
+			"desc": "Solide. Le cuivre dépasse encore : il faut l'isoler avant de le brancher.",
+			"stack": 1,
+			"glyph": "▭",
+			"key": true
+		},
+		{
+			"id": "fuse",
+			"name": "Fusible 400 A",
+			"desc": "Fusible réparé et isolé. Le panneau de la clinique Saint-Volt en attend un.",
+			"stack": 1,
+			"glyph": "▭",
+			"key": true
+		},
+		{
+			"id": "encoder",
+			"name": "Encodeur Corvane",
+			"desc": "Boîtier de programmation des badges. Éteint, sans pile.",
+			"stack": 1,
+			"glyph": "▤",
+			"key": true
+		},
+		{
+			"id": "cell",
+			"name": "Pile au lithium",
+			"desc": "Pile plate, encore chargée. Format des appareils Corvane.",
+			"stack": 1,
+			"glyph": "▯",
+			"key": true
+		},
+		{
+			"id": "datacable",
+			"name": "Câble de données",
+			"desc": "Câble Corvane à fiche plate, pour relier un encodeur à un lecteur de badge.",
+			"stack": 1,
+			"glyph": "∿",
+			"key": true
+		},
+		{
+			"id": "badge",
+			"name": "Badge du Dr Lask",
+			"desc": "Badge Corvane. Le lecteur du portail l'a révoqué : il faut le reprogrammer.",
+			"stack": 1,
+			"glyph": "▣",
+			"key": true
+		},
+		{
+			"id": "frag_a",
+			"name": "Carte de codes (haut)",
+			"desc": "Le haut d'une carte de codes Corvane, déchirée. « NIVEAU SOUS-ST… »",
+			"stack": 1,
+			"glyph": "◸",
+			"key": true
+		},
+		{
+			"id": "frag_b",
+			"name": "Carte de codes (milieu)",
+			"desc": "Le milieu d'une carte de codes. Des chiffres coupés en deux.",
+			"stack": 1,
+			"glyph": "▭",
+			"key": true
+		},
+		{
+			"id": "frag_c",
+			"name": "Carte de codes (bas)",
+			"desc": "Le bas d'une carte de codes, tachée de sang. Une signature : I. Lask.",
+			"stack": 1,
+			"glyph": "◺",
+			"key": true
+		},
+		{
+			"id": "card_ab",
+			"name": "Carte de codes incomplète",
+			"desc": "Le haut et le milieu s'emboîtent. Il manque le bas.",
+			"stack": 1,
+			"glyph": "▱",
+			"key": true
+		},
+		{
+			"id": "card_ac",
+			"name": "Carte de codes incomplète",
+			"desc": "Le haut et le bas, mais un trou au milieu. Il manque une bande.",
+			"stack": 1,
+			"glyph": "▱",
+			"key": true
+		},
+		{
+			"id": "card_bc",
+			"name": "Carte de codes incomplète",
+			"desc": "Le milieu et le bas. Il manque le haut.",
+			"stack": 1,
+			"glyph": "▱",
+			"key": true
+		},
+		{
+			"id": "card",
+			"name": "Carte de codes Corvane",
+			"desc": "Carte reconstituée : « NIVEAU SOUS-STATION — CODE 7 · 4 · 1 · 9 ». Elle se lit dans un encodeur.",
+			"stack": 1,
+			"glyph": "▰",
+			"key": true
+		},
+		{
+			"id": "encoder_on",
+			"name": "Encodeur allumé",
+			"desc": "L'écran affiche : « RELIER UN LECTEUR ». Il faut un câble.",
+			"stack": 1,
+			"glyph": "▤",
+			"key": true
+		},
+		{
+			"id": "encoder_wired",
+			"name": "Encodeur câblé",
+			"desc": "L'écran affiche : « PRÉSENTER UN BADGE ».",
+			"stack": 1,
+			"glyph": "▤",
+			"key": true
+		},
+		{
+			"id": "encoder_badge",
+			"name": "Encodeur et badge",
+			"desc": "Le badge est branché. L'écran demande : « CODE DE NIVEAU ? »",
+			"stack": 1,
+			"glyph": "▤",
+			"key": true
+		},
+		{
+			"id": "badge_prog",
+			"name": "Badge reprogrammé",
+			"desc": "Badge du Dr Lask, niveau sous-station réactivé. Le lecteur du portail de la sous-station l'acceptera.",
+			"stack": 1,
+			"glyph": "▣",
+			"key": true
+		},
+		{
+			"id": "fuse_dead",
+			"name": "Fusible de voiture 30 A",
+			"desc": "Petit fusible à lames, noirci. Il a sauté un jour.",
+			"stack": 1,
+			"glyph": "▭",
+			"key": true
+		},
+		{
+			"id": "cell9v",
+			"name": "Pile 9 V",
+			"desc": "Pile carrée à pressions. Elle a l'air encore bonne.",
+			"stack": 1,
+			"glyph": "▯",
+			"key": true
+		},
+		{
+			"id": "visitor",
+			"name": "Badge visiteur Corvane",
+			"desc": "Badge plastique « VISITEUR — ZONE A ». Une puce, peut-être.",
+			"stack": 1,
+			"glyph": "▣",
+			"key": true
+		},
+		{
+			"id": "coax",
+			"name": "Câble coaxial",
+			"desc": "Un mètre de câble d'antenne blindé, fiches à vis.",
+			"stack": 1,
+			"glyph": "∿",
+			"key": true
+		},
+		{
+			"id": "hinge",
+			"name": "Axe d'acier",
+			"desc": "Un axe sorti d'une charnière. Il bloquait quelque chose.",
+			"stack": 1,
+			"glyph": "⊸",
+			"key": true
+		},
+		{
+			"id": "washers",
+			"name": "Rondelles de cuivre",
+			"desc": "Une poignée de rondelles en cuivre rouge.",
+			"stack": 1,
+			"glyph": "◎",
+			"key": true
+		},
+		{
+			"id": "screwdriver",
+			"name": "Tournevis isolé",
+			"desc": "Tournevis d'électricien, manche isolé 1000 V.",
+			"stack": 1,
+			"glyph": "╤",
+			"key": true
+		},
+		{
+			"id": "lockerkey",
+			"name": "Clé de casier n° 12",
+			"desc": "Petite clé plate, étiquette « 12 ». Elle ouvre un casier, quelque part.",
+			"stack": 1,
+			"glyph": "⚷",
+			"key": true
+		},
+		{
+			"id": "photo_l",
+			"name": "Photo déchirée (gauche)",
+			"desc": "Une moitié de photo : un homme en blouse blanche, devant une façade.",
+			"stack": 1,
+			"glyph": "◧",
+			"key": true
+		},
+		{
+			"id": "photo_r",
+			"name": "Photo déchirée (droite)",
+			"desc": "Une moitié de photo : une petite fille qui rit. Le bord est taché.",
+			"stack": 1,
+			"glyph": "◨",
+			"key": true
+		},
+		{
+			"id": "photo",
+			"name": "Photo recollée",
+			"desc": "Le Dr Lask et une petite fille, devant la clinique Saint-Volt. Au dos : « Mira, 7 ans. Pardon. »",
+			"stack": 1,
+			"glyph": "▧",
+			"key": true
+		}
+	],
+	"recipes": [
+		{
+			"a": "crank_rod",
+			"b": "crank_grip",
+			"result": "crank_half",
+			"message": "La poignée glisse sur la tige."
+		},
+		{
+			"a": "crank_half",
+			"b": "crank_pin",
+			"result": "crank",
+			"message": "La goupille bloque la poignée. La manivelle est complète."
+		},
+		{
+			"a": "fuse_case",
+			"b": "copper",
+			"result": "fuse_wired",
+			"message": "Le fil de cuivre se loge dans la cartouche."
+		},
+		{
+			"a": "fuse_wired",
+			"b": "caps",
+			"result": "fuse_loose",
+			"message": "Les capuchons ferment les deux bouts."
+		},
+		{
+			"a": "fuse_loose",
+			"b": "crimper",
+			"result": "fuse_crimped",
+			"message": "Crac. Le laiton est serti sur le cuivre. La pince a rendu l'âme."
+		},
+		{
+			"a": "fuse_crimped",
+			"b": "tape",
+			"result": "fuse",
+			"message": "Trois tours de ruban. Le fusible 400 A est prêt."
+		},
+		{
+			"a": "frag_a",
+			"b": "frag_b",
+			"result": "card_ab",
+			"message": "Les deux morceaux s'emboîtent."
+		},
+		{
+			"a": "frag_a",
+			"b": "frag_c",
+			"result": "card_ac",
+			"message": "Le haut et le bas… il manque le milieu."
+		},
+		{
+			"a": "frag_b",
+			"b": "frag_c",
+			"result": "card_bc",
+			"message": "Le milieu et le bas s'emboîtent."
+		},
+		{
+			"a": "card_ab",
+			"b": "frag_c",
+			"result": "card",
+			"message": "La carte de codes est complète."
+		},
+		{
+			"a": "card_ac",
+			"b": "frag_b",
+			"result": "card",
+			"message": "La carte de codes est complète."
+		},
+		{
+			"a": "card_bc",
+			"b": "frag_a",
+			"result": "card",
+			"message": "La carte de codes est complète."
+		},
+		{
+			"a": "encoder",
+			"b": "cell",
+			"result": "encoder_on",
+			"message": "L'encodeur s'allume en bleu."
+		},
+		{
+			"a": "encoder_on",
+			"b": "datacable",
+			"result": "encoder_wired",
+			"message": "Le câble se branche. « PRÉSENTER UN BADGE »."
+		},
+		{
+			"a": "encoder_wired",
+			"b": "badge",
+			"result": "encoder_badge",
+			"message": "Le badge est lu. « CODE DE NIVEAU ? »"
+		},
+		{
+			"a": "photo_l",
+			"b": "photo_r",
+			"result": "photo",
+			"message": "Les deux moitiés se rejoignent. Ça n'ouvre rien. Mais vous la gardez."
+		},
+		{
+			"a": "encoder_badge",
+			"b": "card",
+			"result": "badge_prog",
+			"message": "Vous tapez 7-4-1-9. « NIVEAU SOUS-STATION : ACTIVÉ ». Le badge est reprogrammé."
+		}
+	],
+	"nearMisses": [
+		{
+			"a": "crank_rod",
+			"b": "hinge",
+			"message": "L'axe est trop gros pour le trou de la tige."
+		},
+		{
+			"a": "crank_half",
+			"b": "hinge",
+			"message": "L'axe ne passe pas dans la poignée. Il faut quelque chose de plus fin."
+		},
+		{
+			"a": "fuse_case",
+			"b": "washers",
+			"message": "Les rondelles ne remplissent rien : il faut un élément en fil."
+		},
+		{
+			"a": "fuse_case",
+			"b": "fuse_dead",
+			"message": "Un fusible de voiture dans une cartouche de 400 A ? Non."
+		},
+		{
+			"a": "fuse_wired",
+			"b": "fuse_dead",
+			"message": "Les lames du fusible de voiture sont bien trop petites."
+		},
+		{
+			"a": "fuse_loose",
+			"b": "screwdriver",
+			"message": "Le tournevis ne sertit rien. Il faut écraser le laiton."
+		},
+		{
+			"a": "encoder",
+			"b": "cell9v",
+			"message": "La pile carrée n'entre pas dans le logement plat."
+		},
+		{
+			"a": "encoder_on",
+			"b": "coax",
+			"message": "La fiche à vis ne rentre pas dans la prise plate de l'encodeur."
+		},
+		{
+			"a": "encoder_wired",
+			"b": "visitor",
+			"message": "« BADGE VISITEUR — AUCUN NIVEAU PROGRAMMABLE »."
+		},
+		{
+			"a": "encoder_badge",
+			"b": "photo",
+			"message": "Ce n'est pas une carte de codes."
+		},
+		{
+			"a": "frag_a",
+			"b": "photo_l",
+			"message": "Le papier ne correspond pas : c'est une photo."
+		},
+		{
+			"a": "frag_b",
+			"b": "photo_r",
+			"message": "Le papier ne correspond pas : c'est une photo."
+		},
+		{
+			"a": "frag_c",
+			"b": "photo_l",
+			"message": "Le papier ne correspond pas : c'est une photo."
+		},
+		{
+			"a": "lockerkey",
+			"b": "encoder",
+			"message": "Il n'y a pas de serrure sur l'encodeur."
+		}
+	],
+	"documents": [
+		{
+			"id": "doc_29_36",
+			"title": "Carnet de {NOM}",
+			"text": "Le moteur de la banalisée a lâché à l'entrée de Saltmarrow. Radio morte. Je suis seul{E}.\n\nLa piste du Dr Imre Lask s'arrête ici. Il vendait les implants ASHGRID pour Corvane. Au bout de la ruelle, à l'est, la sous-station Corvane : si je la passe, je rejoins la route de Dunmere.\n\nLe portail a un lecteur de badge. Il me faut un badge de la compagnie.\n\nLa ville est trop calme. Et elle bourdonne, comme une ligne à haute tension."
+		},
+		{
+			"id": "doc_50_3",
+			"title": "Bon de travail",
+			"text": "Garage Dorne — commande n° 4471.\nFusible 400 A pour la porte de la clinique Saint-Volt (panneau en façade).\n\nPas de fusible neuf. On le refait avec une cartouche vide :\n1. garnir la cartouche de fil de cuivre ;\n2. poser les deux capuchons de laiton ;\n3. sertir à la pince ;\n4. isoler au ruban avant de brancher (le ruban est resté au diner)."
+		},
+		{
+			"id": "doc_45_21",
+			"title": "Mot laissé au comptoir",
+			"text": "Rusty,\n\nle rideau de ton garage est encore en panne : le moteur a grillé avec tout le reste. Il s'ouvre à la manivelle, au treuil, côté ruelle.\n\nJ'ai démonté la manivelle pour qu'on ne pille pas l'atelier : la poignée est sous ton comptoir, la tige dans ma voiture sur la grand-rue, et la goupille je l'ai posée sur les caisses contre la clinique.\n\n— Dorne"
+		},
+		{
+			"id": "doc_18_6",
+			"title": "Note du Dr Imre Lask",
+			"text": "Les patients reliés à l'ASHGRID ne dorment plus. Ils écoutent.\n\nLe moindre bruit les rend fous. Les plus atteints ont perdu la vue : ils rampent et chassent à l'oreille. Marchez. Ne courez jamais.\n\nCorvane a révoqué mon badge. Pour le réactiver : l'encodeur du bureau, une pile neuve (il y en a à la morgue), le câble de données (le garage en a), mon badge, et la carte de codes — que j'ai déchirée en trois pour que personne ne s'en serve. Dieu me pardonne, j'ai caché les morceaux dans la clinique."
+		},
+		{
+			"id": "doc_56_11",
+			"title": "Journal de l'équipe de ligne",
+			"text": "Poste 7 — équipe Kessler.\n\nKessler ne redescend plus du poste. Il s'est branché lui-même sur la ligne : les câbles lui sortent du dos. Il dit qu'il entend la ville. Il dit que le Réseau a besoin d'un monteur.\n\nIl tire son courant des trois relais du poste (A au nord-ouest, B contre le mur est, C au sud). Tant qu'un relais tient, les balles glissent sur lui comme sur un isolateur. Le boîtier dans son dos est son point faible.\n\nQuand il lève le bras gauche, il va arquer : se mettre derrière un transformateur, tout de suite.\n\nLe disjoncteur général, dans le local de commande, coupe tout le Réseau de Saltmarrow. Il est verrouillé tant que la ligne est en charge."
+		},
+		{
+			"id": "doc_11_9",
+			"title": "Registre de garde",
+			"text": "03:12 — coupure générale.\n03:14 — le lit 4 s'est relevé.\n03:15 — je laisse le badge du docteur sur le chariot, contre le mur nord. Je ne reviendrai pas le chercher.\n\nSi quelqu'un lit ceci : la sous-station peut couper le Réseau. Peut-être."
+		}
+	],
+	"enemies": [
+		{
+			"id": "husk",
+			"hp": 62,
+			"speed": 1.15,
+			"chase": 1.45,
+			"sight": 11,
+			"sightLit": 19,
+			"dmg": 22
+		},
+		{
+			"id": "skitter",
+			"hp": 24,
+			"speed": 1,
+			"chase": 4.6,
+			"sight": 0,
+			"sightLit": 0,
+			"dmg": 13
+		},
+		{
+			"id": "lineman",
+			"hp": 430,
+			"speed": 1,
+			"chase": 1.55,
+			"sight": 0,
+			"sightLit": 0,
+			"dmg": 34,
+			"arc": 27,
+			"shieldMul": 0.12
+		}
+	],
+	"stores": [
+		{
+			"id": "malle",
+			"name": "MALLE",
+			"cap": 8
+		},
+		{
+			"id": "coffre",
+			"name": "COFFRE DE LA BANALISÉE",
+			"cap": 24
+		}
+	],
+	"start": {
+		"inventory": [
+			{
+				"item": "pistol",
+				"count": 1
+			},
+			{
+				"item": "ammo",
+				"count": 5
+			}
+		],
+		"coffre": [
+			{
+				"item": "ammo",
+				"count": 12
+			},
+			{
+				"item": "heal",
+				"count": 1
+			},
+			{
+				"item": "battery",
+				"count": 1
+			}
+		]
+	}
+}

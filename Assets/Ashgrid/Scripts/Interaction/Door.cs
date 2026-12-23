@@ -1,0 +1,130 @@
+using UnityEngine;
+using UnityEngine.Events;
+
+namespace Ashgrid
+{
+    /// <summary>
+    /// Porte battante ou coulissante. Peut attendre un objet (manivelle, badge reprogrammé),
+    /// ou du courant dans une zone (portes automatiques, ascenseur).
+    /// </summary>
+    public class Door : Interactable
+    {
+        public enum Motion { Swing, Slide, Lift }
+
+        [Header("Mouvement")]
+        public Transform leaf;
+        [Tooltip("Second battant (porte double) : il tourne dans l'autre sens.")]
+        public Transform leafB;
+        public Motion motion = Motion.Swing;
+        [Tooltip("Degrés (battante) ou mètres (coulissante, rideau).")]
+        public float amount = 100f;
+        public Vector3 slideAxis = Vector3.right;
+        public float duration = 0.9f;
+        public bool startsOpen;
+
+        [Header("Condition")]
+        public ItemDefinition requiredItem;
+        public bool consumeItem = true;
+        [TextArea] public string lockedMessage = "C'est fermé.";
+        [TextArea] public string unlockMessage;
+        [Tooltip("Zone électrique nécessaire (vide : aucune).")]
+        public string requiredPower;
+        [TextArea] public string noPowerMessage = "Pas de courant.";
+        public string saveId;
+
+        [Header("Sons et événements")]
+        public AudioSource audioSource;
+        public AudioClip openClip, closeClip, lockedClip, unlockClip;
+        public float noise = 6f;
+        public UnityEvent onUnlocked = new();
+
+        public bool IsOpen { get; private set; }
+        public bool Unlocked => !requiredItem || (GM && GM.Flags.Has(unlockFlag));
+
+        string unlockFlag, openFlag;
+        Vector3 closedPos;
+        Quaternion closedRot, closedRotB;
+        float t;
+        UnityEngine.AI.NavMeshObstacle obstacle;
+
+        void Awake()
+        {
+            if (!leaf) leaf = transform;
+            closedPos = leaf.localPosition;
+            closedRot = leaf.localRotation;
+            if (leafB) closedRotB = leafB.localRotation;
+            unlockFlag = PersistentId.For(this, "deverrouille:", saveId);
+            openFlag = PersistentId.For(this, "ouvert:", saveId);
+            obstacle = GetComponentInChildren<UnityEngine.AI.NavMeshObstacle>();
+            IsOpen = startsOpen;
+            t = IsOpen ? 1f : 0f;
+            Pose();
+        }
+
+        void Start()
+        {
+            if (GM) GM.Flags.Changed += OnFlags;
+            OnFlags(null, true);
+        }
+
+        void OnDestroy() { if (GM) GM.Flags.Changed -= OnFlags; }
+
+        void OnFlags(string f, bool on)
+        {
+            if (f != null || !GM) return;   // seulement au chargement
+            if (GM.Flags.Has(openFlag)) { IsOpen = true; t = 1f; Pose(); }
+        }
+
+        public override string Prompt =>
+            IsOpen ? "Fermer" : !Unlocked && requiredItem ? (GM && GM.Player && GM.Player.Inventory.Has(requiredItem) ? $"Utiliser : {requiredItem.displayName}" : "Examiner") : "Ouvrir";
+
+        public override void Interact(Player p)
+        {
+            if (!string.IsNullOrEmpty(requiredPower) && !PowerGrid.IsOn(requiredPower)) { Say(noPowerMessage); Play(lockedClip); return; }
+            if (!Unlocked)
+            {
+                if (!p.Inventory.Has(requiredItem)) { Say(lockedMessage); Play(lockedClip); return; }
+                if (consumeItem) p.Inventory.Take(requiredItem, 1);
+                GM.Flags.Set(unlockFlag);
+                Play(unlockClip);
+                Say(string.IsNullOrEmpty(unlockMessage) ? $"{requiredItem.displayName} : ça s'ouvre." : unlockMessage, 3f);
+                onUnlocked?.Invoke();
+            }
+            SetOpen(!IsOpen);
+        }
+
+        public void SetOpen(bool open)
+        {
+            if (open == IsOpen) return;
+            IsOpen = open;
+            Play(open ? openClip : closeClip);
+            Noise.Emit(transform.position, noise, gameObject);
+            if (GM) GM.Flags.Set(openFlag, open);
+        }
+
+        void Update()
+        {
+            float goal = IsOpen ? 1f : 0f;
+            if (Mathf.Approximately(t, goal)) return;
+            t = Mathf.MoveTowards(t, goal, Time.deltaTime / Mathf.Max(0.05f, duration));
+            Pose();
+        }
+
+        void Pose()
+        {
+            float e = t * t * (3f - 2f * t);
+            switch (motion)
+            {
+                case Motion.Swing:
+                    leaf.localRotation = closedRot * Quaternion.Euler(0f, amount * e, 0f);
+                    if (leafB) leafB.localRotation = closedRotB * Quaternion.Euler(0f, -amount * e, 0f);
+                    break;
+                case Motion.Slide: leaf.localPosition = closedPos + slideAxis.normalized * (amount * e); break;
+                case Motion.Lift: leaf.localPosition = closedPos + Vector3.up * (amount * e); break;
+            }
+            if (obstacle) obstacle.enabled = t < 0.5f;
+        }
+
+        void Play(AudioClip c) { if (c && audioSource) audioSource.PlayOneShot(c); }
+    }
+}
