@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d9c5ba88b7cb2ad4ea227096390a89c7, type: 3}
+  m_Name: boss_matron
+  m_EditorClassIdentifier: Ashgrid.Runtime::Ashgrid.EnemyArchetype
+  id: boss_matron
+  displayName: "S\u0153ur Agn\xE8s"
+  hp: 260
+  speed: 1.2
+  chase: 2.7
+  sight: 16
+  sightLit: 22
+  fieldOfView: 170
+  damage: 24
+  attackRange: 1.7
+  attackCooldown: 1.5
+  hearing: 1
+  staggerPoints: 6
+  heavy: 1
+  riseChance: 0
+  riseHp: 0.45
+  lunge: 1.5
+  lungeRange: 4.5
+  surge: 0.25
+  screech: 0.9

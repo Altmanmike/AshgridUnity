@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 675ac6c8de501ed4eae496da7ceba7d3, type: 3}
+  m_Name: sana_chauffeur
+  m_EditorClassIdentifier: Ashgrid.Runtime::Ashgrid.DocumentDefinition
+  id: sana_chauffeur
+  title: Consigne de la chaufferie
+  text: "Le chauffeur ne sort plus. Il a dit qu'il ne quitterait pas ses feux, et
+    il a tenu parole.\n\nTant que ses deux foyers tirent, rien ne l'arr\xEAte : ni
+    les cris, ni les balles. Fermez les deux tirages. Il s'essouffle avec eux.\n\nLes
+    tirages se rouvrent seuls. Ne tra\xEEnez pas."

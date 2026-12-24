@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 675ac6c8de501ed4eae496da7ceba7d3, type: 3}
+  m_Name: sana_accueil
+  m_EditorClassIdentifier: Ashgrid.Runtime::Ashgrid.DocumentDefinition
+  id: sana_accueil
+  title: "R\xE8glement de Haute-Veille"
+  text: "SANATORIUM DE HAUTE-VEILLE, fond\xE9 en 1907\n\nLe repos est un traitement.
+    Le silence est un traitement. L'air froid est un traitement.\n\nL'aile ouest
+    reste ferm\xE9e la nuit. La veilleuse garde la cl\xE9 sur elle.\n\nLes malades
+    ne quittent pas leur lit. S'ils ont besoin de quelque chose, ils sonnent. Elle
+    vient toujours."

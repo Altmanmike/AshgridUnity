@@ -23,6 +23,18 @@ namespace Ashgrid
             ("vu:bloc", "sequence:bloc", "Bloc opératoire : rétablir le courant."),
         };
 
+        static readonly (string seen, string done, string text)[] SanaLeads =
+        {
+            ("vu:appel:aile", "appel:aile", "Aile ouest : la veilleuse garde la clé sur elle."),
+            ("vu:hall_key", "fait:hall_key", "Grande salle, à l'étage : la porte est fermée à clé."),
+            ("vu:etat:vent", "etat:vent", "Réfectoire : le bois a gonflé, l'épaule n'y suffit pas."),
+            ("vu:service_key", "fait:service_key", "Salle d'autopsie : une porte de service, peinte en vert."),
+            ("vu:etat:conduites", "etat:conduites", "Chaufferie : trouver la bonne pression au tableau de distribution."),
+            ("vu:conduites", "etat:conduites", "Tableau de distribution : ausculter les cinq conduites avant de lâcher la vapeur."),
+            ("vu:verrou:bains", "verrou:bains", "Bains : le verrou est de l'autre côté."),
+        };
+
+        static bool InSana => SceneManager.GetActiveScene().name == "Sanatorium";
         static bool InClinic => SceneManager.GetActiveScene().name == "Clinique";
 
         static bool Holds(GameManager gm, string id)
@@ -35,6 +47,17 @@ namespace Ashgrid
         {
             if (!gm) return "";
             var f = gm.Flags;
+            if (InSana)
+            {
+                if (f.Has("mort:boss_stoker")) return Loc.T("Descendre par le monte-charbon, au fond de la chaufferie.");
+                if (f.Has("etat:conduites")) return Loc.T("Traverser la chaufferie.");
+                if (f.Has("fait:service_key")) return Loc.T("Rejoindre la chaufferie par le couloir des tuyaux.");
+                if (f.Has("etat:vent")) return Loc.T("Fouiller le réfectoire.");
+                if (f.Has("fait:hall_key")) return Loc.T("Trouver un passage au-delà de la grande salle.");
+                if (Holds(gm, "hall_key")) return Loc.T("Monter à la grande salle.");
+                if (f.Has("appel:aile")) return Loc.T("Fouiller l'aile ouest et la galerie de cure.");
+                return Loc.T("Suivre la trace de Mira dans le sanatorium de Haute-Veille.");
+            }
             if (!InClinic)
             {
                 if (PowerGrid.IsOn("radiologie")) return Loc.T("Traverser la radiologie et prendre la galerie vers la clinique.");
@@ -54,8 +77,8 @@ namespace Ashgrid
         public static List<string> Leads(GameManager gm)
         {
             var list = new List<string>();
-            if (!gm || !InClinic) return list;
-            foreach (var (seen, done, text) in ClinicLeads)
+            if (!gm || !(InClinic || InSana)) return list;
+            foreach (var (seen, done, text) in InSana ? SanaLeads : ClinicLeads)
                 if (gm.Flags.Has(seen) && !gm.Flags.Has(done)) list.Add(Loc.T(text));
             return list;
         }

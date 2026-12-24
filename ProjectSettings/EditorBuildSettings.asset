@@ -12,6 +12,9 @@ EditorBuildSettings:
     path: Assets/Ashgrid/Scenes/Clinique.unity
     guid: 1eb70a30528bd8447aef2c70688dcccb
   - enabled: 1
+    path: Assets/Ashgrid/Scenes/Sanatorium.unity
+    guid: d57617220cd62a34f96aa48c3f32352e
+  - enabled: 1
     path: Assets/Ashgrid/Scenes/SalleTest.unity
     guid: c7e1531cfdfb03a479b5d2ee4ab74326
   m_configObjects: {}

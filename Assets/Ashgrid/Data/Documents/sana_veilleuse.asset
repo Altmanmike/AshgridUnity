@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 675ac6c8de501ed4eae496da7ceba7d3, type: 3}
+  m_Name: sana_veilleuse
+  m_EditorClassIdentifier: Ashgrid.Runtime::Ashgrid.DocumentDefinition
+  id: sana_veilleuse
+  title: Cahier de la veilleuse
+  text: "Je n'ouvre l'aile ouest \xE0 personne. Ni au directeur, ni au pasteur, ni
+    \xE0 ceux qui crient derri\xE8re la porte.\n\nJe n'ouvre que si un lit m'appelle.
+    Alors je d\xE9verrouille, je vais jusqu'au lit, je regarde qui souffre.\n\nJe
+    n'aime pas trouver un lit vide. Je n'aime pas trouver quelqu'un qui n'est pas
+    malade."

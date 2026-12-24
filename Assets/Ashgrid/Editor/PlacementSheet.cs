@@ -12,7 +12,7 @@ namespace Ashgrid.EditorTools
     /// </summary>
     public static class PlacementSheet
     {
-        public static readonly string[] Models =
+        public static string[] Models =
         {
             "bed_A", "bed_B", "bed_C", "bench", "chair_A", "cupboard_A", "cupboard_B", "desk_A", "desk_B", "desk_C",
             "heater_A", "locker_A", "morgue_bath", "morgue_bed", "morgue_doors", "morgue_sink", "ms_1", "ms_2",
@@ -21,9 +21,10 @@ namespace Ashgrid.EditorTools
             "wall_morgue", "wall_elevator", "elevator_A", "elevator_jamb", "liftShaft_A", "stairsHall", "wall_tiny_A", "wallA_transition",
         };
 
+        /// <summary>Les modèles nommés dans la variable d'environnement PLANCHE (séparés par des virgules), sinon toute la liste.</summary>
         public static void Batch()
         {
-            try { Render(); EditorApplication.Exit(0); }
+            try { if (System.Environment.GetEnvironmentVariable("PLANCHE") is { Length: > 0 } only) Models = only.Split(','); Render(); EditorApplication.Exit(0); }
             catch (System.Exception e) { Debug.LogException(e); EditorApplication.Exit(1); }
         }
 
@@ -65,6 +66,31 @@ namespace Ashgrid.EditorTools
                 sheet.Apply();
                 File.WriteAllBytes($"Logs/Ashgrid/faces_{s}.png", sheet.EncodeToPNG());
             }
+        }
+
+        /// <summary>MESURES=a,b : par modèle et par matière, l'encombrement et la direction moyenne des faces (journal).</summary>
+        public static void MeasureBatch()
+        {
+            foreach (var id in (System.Environment.GetEnvironmentVariable("MESURES") ?? "wallB").Split(','))
+            {
+                var go = HospitalBuilder.Put(id, null, Vector3.zero, 0f);
+                if (!go) continue;
+                foreach (var mf in go.GetComponentsInChildren<MeshFilter>())
+                    for (int k = 0; k < mf.sharedMesh.subMeshCount; k++)
+                    {
+                        var v = mf.sharedMesh.vertices; var t = mf.sharedMesh.GetTriangles(k);
+                        var lo = Vector3.one * 1e9f; var hi = -lo; var n = Vector3.zero;
+                        for (int i = 0; i < t.Length; i += 3)
+                        {
+                            Vector3 a = mf.transform.TransformPoint(v[t[i]]), b = mf.transform.TransformPoint(v[t[i + 1]]), c = mf.transform.TransformPoint(v[t[i + 2]]);
+                            foreach (var q in new[] { a, b, c }) { lo = Vector3.Min(lo, q); hi = Vector3.Max(hi, q); }
+                            n += Vector3.Cross(b - a, c - a) * 0.5f;
+                        }
+                        var mats = mf.GetComponent<Renderer>().sharedMaterials;
+                        Debug.Log($"[Pack] {id}/{mf.name} {(mats[Mathf.Min(k, mats.Length - 1)] ? mats[Mathf.Min(k, mats.Length - 1)].name : "?")} : {lo:F3} -> {hi:F3} faces {n:F2}");
+                    }
+            }
+            EditorApplication.Exit(0);
         }
     }
 }

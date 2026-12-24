@@ -40,6 +40,9 @@ namespace Ashgrid.EditorTools
             public string name, floor, wall, zone;
             public GridLight.Mode light = GridLight.Mode.Steady;
             public string lamp = "lamp_B";
+            /// <summary>Habillage (<see cref="Dresser"/>) ; voûte : « x » ou « z », l'axe du berceau ; tall : deux hauteurs de mur.</summary>
+            public string skin, vault;
+            public bool tall;
         }
 
         static readonly Dictionary<char, Room> RdcRooms = new()
@@ -55,7 +58,8 @@ namespace Ashgrid.EditorTools
         };
 
         // Portes : cellule au nord de l'arête (c, r) ; la cellule (c, r+1) est au sud.
-        internal struct DoorDef { public int c, r; public string set; public string item, power, locked; }
+        /// <summary>Une porte au bord sud de la case (c, r), ou à son bord est (side). « Libre » : une ouverture, sans mur ni porte.</summary>
+        internal struct DoorDef { public int c, r; public bool side; public string set; public string item, power, locked; }
         static readonly DoorDef[] RdcDoors =
         {
             new() { c = 1, r = 2, set = "Porte_large" },
@@ -218,16 +222,19 @@ namespace Ashgrid.EditorTools
                     if (id == '.') continue;
                     var room = Rooms[id];
                     var ctr = Center(c, r);
-                    Put(room.floor, shell, ctr, 0f);
-                    Put("Plafond", shell, ctr + Vector3.up * H, 0f);
+                    if (room.floor != null) Dress(Put(room.floor, shell, ctr, 0f), room);
+                    float top = room.tall ? 2f * H : H;
+                    if (room.vault == null) Dress(Put("Plafond", shell, ctr + Vector3.up * top, 0f), room);
+                    else Vault(shell, c, r, room);
                     // murs : vers chaque voisin d'une autre pièce (ou du vide)
                     Edge(shell, c, r, 0, -1, room);   // nord
                     Edge(shell, c, r, 0, 1, room);    // sud
                     Edge(shell, c, r, -1, 0, room);   // ouest
                     Edge(shell, c, r, 1, 0, room);    // est
                 }
+            if (Dresser != null) { Corners(shell); Blinds(shell); }
             // les murs du pack n'ont qu'une face : sans ceci, l'éclair de l'orage les traverse
-            foreach (var r in shell.GetComponentsInChildren<Renderer>())
+            foreach (var r in shell.GetComponentsInChildren<Renderer>().Where(r => r.name != "vitre" && r.name != "Ombre"))
                 r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.TwoSided;
         }
 
@@ -241,14 +248,107 @@ namespace Ashgrid.EditorTools
                 if (PrefabUtility.IsPartOfPrefabInstance(c)) PrefabUtility.RecordPrefabInstancePropertyModifications(c);
         }
 
+        /// <summary>
+        /// Des volumes invisibles qui n'ont qu'une ombre, derrière les murs du dehors et sur les plafonds : la lune n'entre que par les fenêtres.
+        /// </summary>
+        static void Blinds(Transform shell)
+        {
+            var m = PrefabFactory.HdrpMat("Ombre", Color.black, 0f, 0f);
+            var root = new GameObject("Ombres").transform; root.SetParent(shell);
+            void Shade(Vector3 at, Vector3 size)
+            {
+                var b = Box(root, "Ombre", at, size, m);
+                Object.DestroyImmediate(b.GetComponent<Collider>());
+                b.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
+                GameObjectUtility.SetStaticEditorFlags(b, StaticEditorFlags.BatchingStatic);
+            }
+            for (int r = 0; r < Rows; r++)
+                for (int c = 0; c < Cols; c++)
+                {
+                    if (At(c, r) == '.') continue;
+                    var room = Rooms[At(c, r)];
+                    float top = room.tall ? 2f * H : room.vault != null ? H + 0.8f : H;
+                    Shade(Center(c, r) + Vector3.up * (top + 0.1f), new Vector3(C + 0.3f, 0.1f, C + 0.3f));
+                    foreach (var (dc, dr) in new[] { (0, -1), (0, 1), (-1, 0), (1, 0) })
+                    {
+                        if (At(c + dc, r + dr) != '.' || DoorOnEdge(c, r, dc, dr) == "Libre") continue;
+                        var outward = new Vector3(dc, 0f, -dr); var along = new Vector3(Mathf.Abs(dr), 0f, Mathf.Abs(dc));
+                        var at = Center(c, r) + outward * (C / 2 + 0.08f);
+                        void Part(float a0, float a1, float y0, float y1) => Shade(at + along * (a0 + a1) / 2f + Vector3.up * (y0 + y1) / 2f, along * (a1 - a0) + new Vector3(Mathf.Abs(dc), 0f, Mathf.Abs(dr)) * 0.1f + Vector3.up * (y1 - y0));
+                        float h = C / 2 + 0.1f;
+                        if (WallAt.TryGetValue((c, r, dc, dr), out var w) && w.Contains("fenetre"))
+                        { Part(-h, -0.74f, 0f, top); Part(0.74f, h, 0f, top); Part(-h, h, 0f, 0.9f); Part(-h, h, 3.14f, top); }
+                        else Part(-h, h, 0f, top);
+                    }
+                }
+        }
+
+        /// <summary>
+        /// Les murs se tiennent à 6 cm de l'arête : un angle saillant laisse un jour. Un montant le bouche, aux couleurs de la pièce
+        /// (bas de mur jusqu'à 1,25 m, enduit au-dessus). Rien au milieu d'un passage libre.
+        /// </summary>
+        static void Corners(Transform shell)
+        {
+            for (int r = -1; r < Rows; r++)
+                for (int c = -1; c < Cols; c++)
+                {
+                    // les quatre cases autour du coin sud-est de (c, r)
+                    char nw = At(c, r), ne = At(c + 1, r), sw = At(c, r + 1), se = At(c + 1, r + 1);
+                    bool Solid(char a, char b, int ec, int er, int dc, int dr) => a != b && !(a != '.' && b != '.' && DoorOnEdge(ec, er, dc, dr) == "Libre");
+                    bool north = Solid(nw, ne, c, r, 1, 0), south = Solid(sw, se, c, r + 1, 1, 0), west = Solid(nw, sw, c, r, 0, 1), east = Solid(ne, se, c + 1, r, 0, 1);
+                    if (!(north || south || west || east)) continue;
+                    // la pièce qui voit l'angle : celle de deux cases voisines pareilles, sinon la première venue
+                    char id = nw != '.' && (nw == ne || nw == sw) ? nw : se != '.' && (se == ne || se == sw) ? se : new[] { nw, ne, sw, se }.First(k => k != '.');
+                    var room = Rooms[id];
+                    var at = Center(c, r) + new Vector3(C / 2, 0f, -C / 2);
+                    float top = room.tall ? 2f * H : H;
+                    foreach (var (y0, y1, mat) in new[] { (0f, 1.25f, "tiles_A"), (1.25f, top, "plasterWall_A") })
+                    {
+                        var go = Box(shell, "Montant", at + Vector3.up * (y0 + y1) / 2f, new Vector3(2f * WallOffset - 0.003f, y1 - y0, 2f * WallOffset - 0.003f), PackMaterial(mat));
+                        Dress(go, room);
+                    }
+                }
+        }
+
+        static Material PackMaterial(string name)
+        {
+            foreach (var r in AssetDatabase.LoadAssetAtPath<GameObject>("Assets/HE_HDRP_AbandonedHospital/Prefabs/Brushes/wallB.prefab").GetComponentsInChildren<Renderer>())
+                foreach (var m in r.sharedMaterials) if (m && m.name == name) return m;
+            return null;
+        }
+
         // --- murs et portes ------------------------------------------------------------
 
         static string DoorOnEdge(int c, int r, int dc, int dr)
         {
-            if (dc != 0) return null;
             foreach (var d in Doors)
-                if (d.c == c && ((dr == 1 && d.r == r) || (dr == -1 && d.r == r - 1))) return d.set;
+                if (d.side ? d.r == r && ((dc == 1 && d.c == c) || (dc == -1 && d.c == c - 1))
+                           : d.c == c && ((dr == 1 && d.r == r) || (dr == -1 && d.r == r - 1))) return d.set;
             return null;
+        }
+
+        /// <summary>Habillage propre à un niveau : change les matières d'un morceau de mur, de sol ou de plafond selon la pièce.</summary>
+        internal static System.Action<GameObject, Room> Dresser;
+        static GameObject Dress(GameObject go, Room room) { if (go) Dresser?.Invoke(go, room); return go; }
+
+        /// <summary>Plafond en voûte, posé sur les murs ; un fond ferme la voûte là où la pièce s'arrête.</summary>
+        static void Vault(Transform parent, int c, int r, Room room)
+        {
+            bool alongX = room.vault == "x";
+            var at = Center(c, r) + Vector3.up * H;
+            var go = Dress(Put("roundCeiling", parent, at, alongX ? 0f : 90f), room);   // au repos, la voûte file selon x
+            if (go && !go.GetComponent<Unity.AI.Navigation.NavMeshModifier>()) go.AddComponent<Unity.AI.Navigation.NavMeshModifier>().ignoreFromBuild = true;
+            foreach (int s in new[] { -1, 1 })
+            {
+                char next = At(alongX ? c + s : c, alongX ? r : r - s);
+                if (next == At(c, r)) continue;
+                // un passage libre vers une autre voûte, ou vers une aile bâtie à part : rien à fermer
+                if (DoorOnEdge(c, r, alongX ? s : 0, alongX ? 0 : -s) == "Libre" && (next == '.' || Rooms[next].vault == room.vault)) continue;
+                // le fond du pack est au bout +x de sa case et regarde vers −x (mesuré)
+                float rot = alongX ? (s < 0 ? 180f : 0f) : (s < 0 ? 90f : 270f);
+                var cap = Dress(Put("roundCeiling_cap", parent, at, rot), room);
+                if (cap && !cap.GetComponent<Unity.AI.Navigation.NavMeshModifier>()) cap.AddComponent<Unity.AI.Navigation.NavMeshModifier>().ignoreFromBuild = true;
+            }
         }
 
         /// <summary>Mur sur l'arête de la case (c, r) vers (c+dc, r+dr), tourné vers l'intérieur de la case.</summary>
@@ -262,6 +362,25 @@ namespace Ashgrid.EditorTools
             var pos = ctr - inward * (C / 2 - WallOffset);
             float rot = Facing(inward);
             var doorSet = DoorOnEdge(c, r, dc, dr);
+            if (room.tall) Dress(Put("wallB", parent, pos + Vector3.up * H, rot), room);
+            if (doorSet == "Libre") return;
+            if (doorSet != null && dc != 0)
+            {
+                // même chose sur une arête nord-sud : le chambranle occupe la moitié sud
+                bool towardSouth = Vector3.Dot(Quaternion.Euler(0f, rot, 0f) * Vector3.back, Vector3.back) > 0.5f;
+                if (doorSet == "Porte_large")
+                {
+                    const float gap = (C - 3.668f * PrefabFactory.S) / 2f;
+                    foreach (var start in new[] { pos.z - C / 2, pos.z + C / 2 - gap })
+                    {
+                        var b = Dress(Put("wallA_half", parent, new Vector3(pos.x, 0f, towardSouth ? start + gap : start), rot, "Bout de mur"), room);
+                        if (b) b.transform.localScale = new Vector3(1f, 1f, gap / (2f * PrefabFactory.S));
+                    }
+                    return;
+                }
+                Dress(Put("wallA_half", parent, towardSouth ? pos + Vector3.forward * (C / 2) : pos, rot), room);
+                return;
+            }
             if (doorSet != null)
             {
                 // le demi-mur part de son pivot vers le -z local
@@ -274,20 +393,20 @@ namespace Ashgrid.EditorTools
                     foreach (var start in new[] { pos.x - C / 2, pos.x + C / 2 - gap })
                     {
                         var piv = new Vector3(towardWest ? start + gap : start, 0f, pos.z);
-                        var b = Put("wallA_half", parent, piv, rot, "Bout de mur");
+                        var b = Dress(Put("wallA_half", parent, piv, rot, "Bout de mur"), room);
                         if (b) b.transform.localScale = new Vector3(1f, 1f, gap / (2f * PrefabFactory.S));
                     }
                     return;
                 }
                 // demi-mur sur la moitié est de l'arête (le chambranle occupe la moitié ouest)
                 var pivot = towardWest ? pos + Vector3.right * (C / 2) : pos;
-                Put("wallA_half", parent, pivot, rot);
+                Dress(Put("wallA_half", parent, pivot, rot), room);
                 return;
             }
             string wall = room.wall;
             if (dr == -1 && r == 0 && NorthWindows.Contains(c)) wall = room.wall + "_window_A";
             if (WallAt.TryGetValue((c, r, dc, dr), out var special)) wall = special;
-            Put(wall, parent, pos, rot);
+            Dress(Put(wall, parent, pos, rot), room);
         }
 
         /// <summary>Rotation d'un mur du pack pour qu'il fasse face à la direction donnée (sa face visible regarde -x local).</summary>
@@ -305,7 +424,9 @@ namespace Ashgrid.EditorTools
             float z = Z0(d.r);
             float jambHalf = d.set == "Porte_large" ? 0f : 0.647f;
             var pos = d.set == "Porte_large" ? new Vector3(X0(d.c) + C / 2, 0f, z) : new Vector3(X0(d.c) + jambHalf, 0f, z);
-            var go = Put(d.set, parent, pos, 90f, $"{d.set} ({Rooms[At(d.c, d.r)].name} / {Rooms[At(d.c, d.r + 1)].name})");
+            if (d.side) pos = new Vector3(X0(d.c) + C, 0f, d.set == "Porte_large" ? z + C / 2 : z + jambHalf);
+            if (d.set == "Libre") return null;
+            var go = Put(d.set, parent, pos, d.side ? 0f : 90f, $"{d.set} ({Rooms[At(d.c, d.r)].name} / {Rooms[d.side ? At(d.c + 1, d.r) : At(d.c, d.r + 1)].name})");
             var door = go.GetComponent<Door>();
             SoundWiring.WireDoor(door);
             if (!string.IsNullOrEmpty(d.power)) { door.requiredPower = d.power; door.noPowerMessage = d.locked; }
@@ -443,7 +564,7 @@ namespace Ashgrid.EditorTools
         {
             name = name, y = y, rows = plan,
             rooms = rooms.Select(r => new LevelMap.Room { key = r.Key.ToString(), name = r.Value.name }).ToArray(),
-            ways = doors.Select(d => new LevelMap.Way { c = d.def.c, r = d.def.r, wide = d.def.set == "Porte_large", door = d.door }).ToArray(),
+            ways = doors.Select(d => new LevelMap.Way { c = d.def.c, r = d.def.r, side = d.def.side, wide = d.def.set == "Porte_large", door = d.door }).ToArray(),
         };
 
         // --- lumières -------------------------------------------------------------------
@@ -458,13 +579,16 @@ namespace Ashgrid.EditorTools
                 for (int r = 0; r < Rows; r++) for (int c = 0; c < Cols; c++) if (At(c, r) == group.Key) cells.Add((c, r));
                 var room = group.Value;
                 // une lampe toutes les deux cases, en quinconce
-                foreach (var (c, r) in cells.Where(q => (q.c + q.r) % 2 == 0))
+                // une grande salle (pas un couloir) : deux fois moins de lampes, plus fortes, car chaque lampe coûte six ombres
+                bool big = Dresser != null && cells.Count >= 12 && cells.Max(q => q.r) - cells.Min(q => q.r) >= 2 && cells.Max(q => q.c) - cells.Min(q => q.c) >= 2;
+                foreach (var (c, r) in cells.Where(q => (q.c + q.r) % 2 == 0 && (!big || q.c % 2 == 0)))
                 {
-                    var go = Put(room.lamp, parent, Center(c, r) + Vector3.up * H, 0f, $"{(room.lamp == "lamp_A" ? "Suspension" : "Plafonnier")} ({room.name})");
+                    var go = Put(room.lamp, parent, Center(c, r) + Vector3.up * (room.tall ? 2f * H : room.vault != null ? H + 0.7f : H), 0f, $"{(room.lamp == "lamp_A" ? "Suspension" : "Plafonnier")} ({room.name})");
                     if (!go) continue;
                     var gl = go.GetComponent<GridLight>();
                     gl.zone = room.zone;
-                    gl.mode = group.Key == 'C' ? modes[k++ % modes.Length] : room.light;
+                    if (big) foreach (var l in go.GetComponentsInChildren<Light>()) { l.intensity *= 1.9f; l.range *= 1.2f; }
+                    gl.mode = (Dresser != null ? cells.Count > 9 && room.light != GridLight.Mode.Dead : group.Key == 'C') ? modes[k++ % modes.Length] : room.light;
                     if (gl.mode != GridLight.Mode.Dead)
                     {
                         // le néon bourdonne (plus fort quand il grésille) ; GridLight module le volume avec la lumière
@@ -472,7 +596,7 @@ namespace Ashgrid.EditorTools
                         hum.clip = SoundForge.Clip("hum"); hum.loop = true; hum.playOnAwake = true;
                         gl.hum = hum;
                     }
-                    if (group.Key == 'K')
+                    if (group.Key == 'K' && Dresser == null)
                         foreach (var l in go.GetComponentsInChildren<Light>()) l.color = new Color(1f, 0.72f, 0.45f);
                 }
             }

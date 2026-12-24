@@ -44,6 +44,9 @@ namespace Ashgrid.EditorTools
             { "cendre", (new Color(0.13f, 0.12f, 0.11f), 0f, 0.1f, 0f, 1f) },
             { "braise", (new Color(1f, 0.32f, 0.06f), 0f, 0.3f, 7f, 1f) },
             { "eclair", (new Color(0.35f, 0.78f, 1f), 0f, 0.3f, 9f, 1f) },
+            { "caoutchouc", (new Color(0.34f, 0.12f, 0.08f), 0f, 0.4f, 0f, 1f) },
+            { "mercure", (new Color(0.85f, 0.15f, 0.12f), 0f, 0.8f, 0f, 1f) },
+            { "email", (new Color(0.80f, 0.78f, 0.72f), 0f, 0.7f, 0f, 1f) },
             { "noir_liquide", (new Color(0.02f, 0.018f, 0.025f), 0f, 0.95f, 0f, 1f) },
         };
 
@@ -52,7 +55,7 @@ namespace Ashgrid.EditorTools
         /// <summary>Ce qui fait partie du décor : pas de boîte pour le viser.</summary>
         static readonly HashSet<string> Decor = new() { "pistol", "tableau", "fusible_pose", "digicode", "vanne_murale" };
 
-        public static void EnsureBuilt() { if (new[] { "pistol", "tableau", "digicode", "vanne_murale" }.Any(id => !Prefab(id))) Build(); BloodFactory.EnsureBuilt(); Spark(); }
+        public static void EnsureBuilt() { if (new[] { "pistol", "tableau", "digicode", "vanne_murale", "stethoscope" }.Any(id => !Prefab(id))) Build(); BloodFactory.EnsureBuilt(); Spark(); }
 
         [InitializeOnLoadMethod]
         static void Auto() => EditorApplication.delayCall += () => { if (!EditorApplication.isPlayingOrWillChangePlaymode) Spark(); };

@@ -178,8 +178,8 @@ namespace Ashgrid.EditorTools
                     wait = Time.time + 1.5f;
                     break;
                 case 9:
-                    Object.FindObjectsByType<SceneExit>().First(x => string.IsNullOrEmpty(x.targetScene)).Interact(p);
-                    Check(ended, "le monte-charge termine le niveau");
+                    var next = Object.FindObjectsByType<SceneExit>().First(x => x.targetScene == "Sanatorium");
+                    Check(Application.CanStreamedLevelBeLoaded(next.targetScene) && next.targetSpawn == "tunnel", "le monte-charge mène au sanatorium");
                     Finish();
                     break;
             }

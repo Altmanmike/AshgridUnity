@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 675ac6c8de501ed4eae496da7ceba7d3, type: 3}
+  m_Name: sana_autopsie
+  m_EditorClassIdentifier: Ashgrid.Runtime::Ashgrid.DocumentDefinition
+  id: sana_autopsie
+  title: Compte rendu d'autopsie
+  text: "Sujet : femme, 31 ans, galerie de cure, retrouv\xE9e assise.\n\nPoumons
+    : noirs, secs, propres comme un conduit de chemin\xE9e. Il n'y a plus rien \xE0
+    infecter.\n\nRemarque : pendant l'examen, les poumons se sont remplis d'air.
+    Deux fois. J'ai referm\xE9.\n\nLe directeur parle d'un \xAB R\xE9seau \xBB sous
+    le b\xE2timent, qui respirerait \xE0 leur place."

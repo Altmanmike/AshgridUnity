@@ -21,12 +21,12 @@ namespace Ashgrid.EditorTools
     /// puis contrôlés : chevauchements, murs traversés, passages de porte encombrés.
     /// Scène : Assets/Ashgrid/Scenes/Clinique.unity.
     /// </summary>
-    public static class ClinicBuilder
+    public static partial class ClinicBuilder
     {
         public const string ScenePath = "Assets/Ashgrid/Scenes/Clinique.unity";
         const float C = PrefabFactory.Cell, S = PrefabFactory.S;
         public const float FloorGap = 10f;
-        const int Rows = 10;
+        
 
         // Cases de 2,5 m, nord en haut : x = colonne × 2,5 ; z = (9 − rangée) × 2,5 (bord sud).
         // Les trois plans ont la même trame : le monte-charge est au bout est de la rangée 5, à chaque étage.
@@ -368,8 +368,8 @@ namespace Ashgrid.EditorTools
             void Bad(string what) { problems++; Debug.LogWarning($"[Placement] {cur.name} : {what}"); }
             char Cell(float x, float z)
             {
-                int c = Mathf.FloorToInt(x / C), r = Rows - 1 - Mathf.FloorToInt(z / C);
-                return r < 0 || r >= Rows || c < 0 || c >= cur.plan[0].Length ? '.' : cur.plan[r][c];
+                int rows = cur.plan.Length, c = Mathf.FloorToInt(x / C), r = rows - 1 - Mathf.FloorToInt(z / C);
+                return r < 0 || r >= rows || c < 0 || c >= cur.plan[0].Length ? '.' : cur.plan[r][c];
             }
             var all = cur.placed.Select(g => (g, b: BoundsOf(g))).ToList();
             for (int i = 0; i < all.Count; i++)
@@ -387,7 +387,13 @@ namespace Ashgrid.EditorTools
                 }
                 foreach (var d in cur.defs)
                 {
-                    float x0 = d.c * C, x1 = x0 + (d.set == "Porte_large" ? C : 1.3f), z = (Rows - 1 - d.r) * C;
+                    float w = d.set is "Porte_large" or "Libre" ? C : 1.3f, x0 = d.c * C, x1 = x0 + w, z = (cur.plan.Length - 1 - d.r) * C;
+                    if (d.side)
+                    {
+                        float x = x0 + C;
+                        if (b.min.y < 2f && b.max.z > z && b.min.z < z + w && b.max.x > x - 1.15f && b.min.x < x + 1.15f) Bad($"{who} encombre la porte {d.c},{d.r} (côté)");
+                        continue;
+                    }
                     if (b.min.y < 2f && b.max.x > x0 && b.min.x < x1 && b.max.z > z - 1.15f && b.min.z < z + 1.15f)
                         Bad($"{who} encombre la porte {d.c},{d.r}");
                 }
@@ -545,8 +551,7 @@ namespace Ashgrid.EditorTools
             var eb = end.AddComponent<BoxCollider>(); eb.isTrigger = true; eb.size = new Vector3(0.3f, 0.5f, 0.4f);
             var exit = end.AddComponent<SceneExit>();
             exit.prompt = "Descendre au poste de transformation"; exit.range = 1.8f;
-            exit.endTitle = "Le circuit est fermé";
-            exit.endText = "Le monte-charge s'enfonce vers le poste de transformation. Quelque part en dessous, une enfant écoute.\n\nÀ suivre.";
+            exit.targetScene = "Sanatorium"; exit.targetSpawn = "tunnel";   // le monte-charge descend dans le tunnel Corvane, vers Haute-Veille
 
             // --- énigmes ---
             ItemDefinition I(string id) => data.items.Get(id);
@@ -821,9 +826,9 @@ namespace Ashgrid.EditorTools
         }
 
         /// <summary>Portes et plateaux des tiroirs, aux cotes de la scène d'exemple du pack. Quelques-uns sont ouverts.</summary>
-        static void Drawers(float[] walls)
+        static void Drawers(float[] walls, float wall = 12.5f)
         {
-            const float x = 12.5f + 0.0625f;
+            float x = wall + 0.0625f;
             int n = 0;
             foreach (float wz in walls)
                 for (int col = 0; col < 3; col++)
@@ -943,7 +948,7 @@ namespace Ashgrid.EditorTools
         /// <summary>Petits modèles assemblés pour les objets nouveaux (clé, volant, axe, noyaux).</summary>
         static GameObject ItemModel(Transform parent, string id, Vector3 at, Quaternion rot, float scale)
         {
-            if (ObjectFactory.Prefab(id) is { } made)
+            if ((ObjectFactory.Prefab(id) ?? (id.EndsWith("_key") ? ObjectFactory.Prefab("cons_key") : null)) is { } made)
             {
                 var real = (GameObject)PrefabUtility.InstantiatePrefab(made, parent);
                 real.name = "Modele " + id;
@@ -1034,8 +1039,8 @@ namespace Ashgrid.EditorTools
             var atk = e.gameObject.AddComponent<BossAttack>();
             (atk.kind, atk.windupClip, atk.strikeClip, atk.crashClip) = id switch
             {
-                "boss_porter" => (BossAttack.Kind.Charge, SoundForge.Clip("boss_charge"), SoundForge.Clip("alert"), SoundForge.Clip("clang")),
-                "boss_brood" => (BossAttack.Kind.Leap, SoundForge.Clip("boss_leap"), SoundForge.Clip("screech"), SoundForge.Clip("thud")),
+                "boss_porter" or "boss_stoker" => (BossAttack.Kind.Charge, SoundForge.Clip("boss_charge"), SoundForge.Clip("alert"), SoundForge.Clip("clang")),
+                "boss_brood" or "boss_matron" => (BossAttack.Kind.Leap, SoundForge.Clip("boss_leap"), SoundForge.Clip("screech"), SoundForge.Clip("thud")),
                 _ => (BossAttack.Kind.Discharge, SoundForge.Clip("boss_arc"), SoundForge.Clip("arc"), null),
             };
             b.reward = KeyItem(cur.liveRoot, data, rewardId, e.transform.position);

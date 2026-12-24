@@ -12,16 +12,21 @@ namespace Ashgrid
     public class LevelMap : MonoBehaviour
     {
         [Serializable] public class Room { public string key; public string name; }
-        [Serializable] public class Way { public int c, r; public bool wide; public Door door; }
+        [Serializable] public class Way { public int c, r; public bool wide; [Tooltip("Sur le bord est de la case, plutôt que sur son bord sud.")] public bool side; public Door door; }
         [Serializable]
         public class Floor
         {
             public string name;
             public float y;
+            [Tooltip("Une aile de travers : le coin sud-ouest de son plan, et son angle (degrés).")]
+            public Vector3 origin; public float angle;
+            public Vector3 Local(Vector3 p) => Quaternion.Euler(0f, -angle, 0f) * (p - origin);
             [Tooltip("Une lettre par case ; le nord en haut ; « . » : rien.")]
             public string[] rows;
             public Room[] rooms;
             public Way[] ways;
+            [Tooltip("Les passages sans porte : non dessinés, mais la lumière y passe.")]
+            public Way[] gaps = new Way[0];
             public int Cols => rows[0].Length;
             public char At(int c, int r) => r < 0 || r >= rows.Length || c < 0 || c >= Cols ? '.' : rows[r][c];
         }
@@ -82,7 +87,19 @@ namespace Ashgrid
             if (floors == null || floors.Length == 0) return false;
             for (int i = 1; i < floors.Length; i++)
                 if (Mathf.Abs(p.y - 1f - floors[i].y) < Mathf.Abs(p.y - 1f - floors[floor].y)) floor = i;
-            var f = floors[floor];
+            // au même étage, une autre aile : celle dont le plan contient ce point
+            for (int i = 0; i < floors.Length; i++)
+            {
+                if (Mathf.Abs(floors[i].y - floors[floor].y) > 0.5f) continue;
+                if (On(floors[i], p, out at, out room)) { floor = i; return true; }
+            }
+            return false;
+        }
+
+        bool On(Floor f, Vector3 p, out Vector2 at, out char room)
+        {
+            room = '.';
+            p = f.Local(p);
             at = new Vector2(p.x / cell, f.rows.Length - p.z / cell);
             for (int i = 0; i < 9 && room == '.'; i++)
             {

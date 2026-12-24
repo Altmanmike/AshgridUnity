@@ -78,13 +78,14 @@ namespace Ashgrid
             // les portes : claires si elles s'ouvrent, rouges si quelque chose les retient (dès qu'on a vu l'un des deux côtés)
             foreach (var way in fl.ways)
             {
-                char a = fl.At(way.c, way.r), b = fl.At(way.c, way.r + 1);
+                char a = fl.At(way.c, way.r), b = way.side ? fl.At(way.c + 1, way.r) : fl.At(way.c, way.r + 1);
                 if (!known.ContainsKey(a) && !known.ContainsKey(b)) continue;
                 bool seen = map.Seen(mapFloor, a) || map.Seen(mapFloor, b);
                 float dw = k * (way.wide ? 0.8f : 0.42f), dx = o.x + way.c * k + k * (way.wide ? 0.1f : 0.05f);
-                var at = new Rect(dx, o.y + (way.r + 1) * k - 4f, dw, 8f);
+                var at = way.side ? new Rect(o.x + (way.c + 1) * k - 4f, o.y + (way.r + 1) * k - (dx - o.x - way.c * k) - dw, 8f, dw)
+                                  : new Rect(dx, o.y + (way.r + 1) * k - 4f, dw, 8f);
                 Tint(at, Texture2D.whiteTexture, new Color(0.05f, 0.08f, 0.09f, 1f));
-                Tint(new Rect(at.x, at.y + 2f, at.width, 4f), Texture2D.whiteTexture, seen && way.door && way.door.Held ? MapLocked : new Color(0.45f, 0.95f, 1f, seen ? 0.9f : 0.35f));
+                Tint(way.side ? new Rect(at.x + 2f, at.y, 4f, at.height) : new Rect(at.x, at.y + 2f, at.width, 4f), Texture2D.whiteTexture, seen && way.door && way.door.Held ? MapLocked : new Color(0.45f, 0.95f, 1f, seen ? 0.9f : 0.35f));
             }
 
             // les noms, au milieu de chaque pièce
@@ -112,7 +113,7 @@ namespace Ashgrid
                 float size = Mathf.Clamp(k * 0.42f, 20f, 34f), pulse = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 4f);
                 Tint(new Rect(p.x - size, p.y - size, size * 2f, size * 2f), disc, new Color(1f, 1f, 1f, 0.10f + 0.10f * pulse));
                 var old = GUI.matrix;
-                GUIUtility.RotateAroundPivot(player.transform.eulerAngles.y, p);
+                GUIUtility.RotateAroundPivot(player.transform.eulerAngles.y - fl.angle, p);
                 Tint(new Rect(p.x - size / 2f, p.y - size / 2f, size, size), arrow, Color.white);
                 GUI.matrix = old;
             }

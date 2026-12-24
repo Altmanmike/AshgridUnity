@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 675ac6c8de501ed4eae496da7ceba7d3, type: 3}
+  m_Name: sana_plaques
+  m_EditorClassIdentifier: Ashgrid.Runtime::Ashgrid.DocumentDefinition
+  id: sana_plaques
+  title: "Mot gliss\xE9 sous un oreiller"
+  text: "S\u0153ur Agn\xE8s,\n\nJeanne a enfin obtenu de changer de lit avec Odile
+    : le bruit de la porte la rendait folle. On a d\xE9plac\xE9 les malades, pas
+    les plaques. Le directeur n'a pas \xE0 le savoir.\n\nC'est \xE0 Jeanne que j'ai
+    confi\xE9 la cl\xE9 de la grande salle. C'est la seule qui dort vraiment.\n\nLes
+    autres ne dorment pas. Elles attendent qu'on les touche."

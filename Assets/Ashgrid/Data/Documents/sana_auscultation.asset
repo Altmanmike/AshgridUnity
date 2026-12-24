@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 675ac6c8de501ed4eae496da7ceba7d3, type: 3}
+  m_Name: sana_auscultation
+  m_EditorClassIdentifier: Ashgrid.Runtime::Ashgrid.DocumentDefinition
+  id: sana_auscultation
+  title: "Le\xE7on du m\xE9decin-chef"
+  text: "Un b\xE2timent chauff\xE9 \xE0 la vapeur est un malade couch\xE9. Posez
+    le st\xE9thoscope sur ses conduites.\n\nUN SOUFFLE CLAIR : la conduite est saine.
+    On la chauffe.\nUN R\xC2LE : elle est prise. On l'isole, sinon tout l'\xE9tage
+    tousse.\nRIEN : elle est morte. Laissez-la ouverte. Les morts prennent la pression
+    que les vivants ne supportent pas.\n\nEnsuite seulement, l\xE2chez la vapeur.
+    La porte de la chaufferie ne c\xE8de qu'\xE0 la bonne pression."

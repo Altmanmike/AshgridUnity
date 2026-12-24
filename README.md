@@ -4,7 +4,7 @@ Survival horror à la troisième personne, dans les urgences d'un hôpital aband
 Le jeu reprend le concept d'ASHGRID, un prototype pour navigateur, dans un hôpital. Le concept complet est dans [docs/CONCEPT_HOPITAL.md](docs/CONCEPT_HOPITAL.md).
 
 - Unity **6000.4.9f1**, pipeline **HDRP 17.4**, espace colorimétrique Linear
-- Scènes, dans `Assets/Ashgrid/Scenes` : `Hopital_RDC.unity` (niveau 1, écran titre), `Clinique.unity` (niveau 2 : trois étages, trois boss) et `SalleTest.unity` (salle de test en graybox)
+- Scènes, dans `Assets/Ashgrid/Scenes` : `Hopital_RDC.unity` (niveau 1, écran titre), `Clinique.unity` (niveau 2 : trois étages, trois boss), `Sanatorium.unity` (niveau 3 : trois étages et une aile tournée, deux boss ; voir `docs/NIVEAU3.md`) et `SalleTest.unity` (salle de test en graybox)
 
 ## Pack requis, absent du dépôt
 
@@ -20,9 +20,9 @@ Tout est généré par des scripts d'éditeur (`Assets/Ashgrid/Editor`), dans le
 1. `Données/Importer depuis Ashgrid (JSON)` : objets, recettes, documents et monstres ;
 2. `Pack hôpital/Fabriquer les prefabs du jeu`, `Personnages/Fabriquer les personnages`, `Armes/Fabriquer le pied-de-biche` et `Armes/Fabriquer le fusil à pompe`, `Objets/Fabriquer les objets à ramasser` ;
 3. `Sons/Générer les sons` : presque tous les sons sont synthétisés ; les voix des Grillés et les armes à feu sont des enregistrements libres (voir Crédits) ;
-4. `Scènes/Construire l'hôpital (rez-de-chaussée)`, puis la clinique (`ClinicBuilder.BuildBothBatch` construit les deux en mode batch).
+4. `Scènes/Construire l'hôpital (rez-de-chaussée)`, puis la clinique (`ClinicBuilder.BuildBothBatch` construit les deux en mode batch) et le sanatorium (`ClinicBuilder.SanaBatch`).
 
-Le contrôle `Ashgrid.EditorTools.PlayCheck.RunBatch` lance une partie en mode batch. Il photographie une poursuite, un combat au pied-de-biche et l'éclairage de nuit, puis écrit son rapport dans `Logs/Ashgrid/`. `ClinicCheck.RunBatch` joue toute la clinique : énigmes, boss, fusil à pompe, langues et journal. `ObjectFactory.CheckBatch` photographie chaque objet à ramasser à sa place.
+Le contrôle `Ashgrid.EditorTools.PlayCheck.RunBatch` lance une partie en mode batch. Il photographie une poursuite, un combat au pied-de-biche et l'éclairage de nuit, puis écrit son rapport dans `Logs/Ashgrid/`. `ClinicCheck.RunBatch` joue toute la clinique : énigmes, boss, fusil à pompe, langues et journal. `SanatoriumCheck.RunBatch` joue tout le sanatorium. `ObjectFactory.CheckBatch` photographie chaque objet à ramasser à sa place.
 
 ## Langues et options
 
@@ -47,6 +47,7 @@ Le jeu est en français, en anglais et en espagnol. La langue se choisit sur l'�
 ## Crédits
 
 - Décor : « HE - Abandoned Hospital v.2 », Artur G. (Asset Store, non inclus)
+- Sanatorium : plan d'après celui de [Romanäs](https://commons.wikimedia.org/wiki/Category:Roman%C3%A4s_sanatorium) (Suède, domaine public) ; 43 meubles et 18 matières de [Poly Haven](https://polyhaven.com), licence CC0 ; chaudières, étuve, fourneau, baignoires, fenêtres et escalier faits pour le jeu
 - Pied-de-biche : « Crowbar 01 », [Poly Haven](https://polyhaven.com), licence CC0
 - Fusil à pompe : d'après « [Shotgun](https://opengameart.org/content/shotgun-1) », par MikeMoon, licence CC0 ; bois « walnut_veneer », Poly Haven, licence CC0
 - Pistolet, pince, tournevis et rouleaux : « service_pistol », « pliers », « screwdriver » et « medical_tape », Poly Haven, licence CC0

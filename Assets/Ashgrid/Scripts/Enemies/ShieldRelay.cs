@@ -8,10 +8,11 @@ namespace Ashgrid
         public Boss boss;
         public Light glow;
         public AudioSource audioSource;
+        public string prompt = "Couper le relais";
         public AudioClip cutClip, rearmClip;
 
         public bool Live { get; private set; } = true;
-        public override string Prompt => "Couper le relais";
+        public override string Prompt => prompt;
         public override bool CanInteract(Player p) => base.CanInteract(p) && Live && boss && !boss.Defeated;
 
         public override void Interact(Player p)

@@ -121,6 +121,7 @@ namespace Ashgrid.EditorTools
                 "1 et 2 (ou la molette) pour changer d'arme. Laissez-les approcher : à deux ou trois mètres, il ne pardonne pas.");
             Gun("shell", "Cartouches", "Calibre 12, chevrotine. Neuf plombs chacune.", "▮", 12, ItemUse.Ammo, null);
             ClinicData.Items(db, byId);
+            SanatoriumData.Items(db, byId);
             EditorUtility.SetDirty(db);
             res.items = db;
 
@@ -145,6 +146,7 @@ namespace Ashgrid.EditorTools
             }
 
             ClinicData.Documents(res);
+            SanatoriumData.Documents(res);
 
             // héros
             var heroes = new List<HeroDefinition>();
@@ -189,6 +191,7 @@ namespace Ashgrid.EditorTools
             }
 
             ClinicData.Enemies(res);
+            SanatoriumData.Enemies(res);
 
             // sons de pas (clips à brancher à la main)
             res.steps = Asset<FootstepBank>(Root + "/SonsDePas.asset");

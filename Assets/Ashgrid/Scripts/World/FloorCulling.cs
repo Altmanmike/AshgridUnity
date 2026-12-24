@@ -7,6 +7,8 @@ namespace Ashgrid
     {
         public GameObject[] floors;
         public float[] heights;
+        [Tooltip("Distance en hauteur au-delà de laquelle un étage s'éteint.")]
+        public float margin = 5f;
 
         void Update()
         {
@@ -14,7 +16,7 @@ namespace Ashgrid
             if (!p) return;
             for (int i = 0; i < floors.Length; i++)
             {
-                bool on = Mathf.Abs(p.transform.position.y - heights[i]) < 5f;
+                bool on = Mathf.Abs(p.transform.position.y - heights[i]) < margin;
                 if (floors[i] && floors[i].activeSelf != on) floors[i].SetActive(on);
             }
         }

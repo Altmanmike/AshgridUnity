@@ -501,6 +501,14 @@ namespace Ashgrid
         }
 
         /// <summary>Le Grillé qui faisait le mort se relève (objet pris, bruit tout près).</summary>
+        /// <summary>Il part d'un pas tranquille vers cet endroit (la veilleuse qu'un lit appelle). En chemin, il voit et entend comme d'habitude.</summary>
+        public void Send(Vector3 where)
+        {
+            if (Current is State.Dead or State.Dormant or State.Rising or State.Chase or State.Attack) return;
+            target = where; lostT = 0f;
+            Enter(State.Investigate);
+        }
+
         public void Wake()
         {
             if (Current != State.Dormant) return;

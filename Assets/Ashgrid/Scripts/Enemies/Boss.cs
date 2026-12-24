@@ -15,6 +15,10 @@ namespace Ashgrid
         public string title = "Boss";
         [Tooltip("L'arène, en coordonnées du monde : y entrer réveille le boss et bloque les portes.")]
         public Bounds arena;
+        [Tooltip("L'arène tournée autour de son centre (degrés), pour une aile en biais.")]
+        public float arenaYaw;
+        [Tooltip("Il ne se lève que si ce drapeau est posé (vide : dès qu'on entre).")]
+        public string wakeFlag;
         public Door[] seals;
         [Tooltip("Objet désactivé dans la scène, qui apparaît à la mort du boss.")]
         public GameObject reward;
@@ -93,8 +97,8 @@ namespace Ashgrid
             var p = gm ? gm.Player : null;
             if (Defeated || !p) return;
             Relays();
-            bool inside = !p.IsDead && arena.Contains(p.transform.position + Vector3.up);
-            if (inside && brain.Current == EnemyBrain.State.Dormant) brain.Wake();
+            bool inside = !p.IsDead && InArena(p.transform.position + Vector3.up);
+            if (inside && brain.Current == EnemyBrain.State.Dormant && (string.IsNullOrEmpty(wakeFlag) || gm.Flags.Has(wakeFlag))) brain.Wake();
             bool fighting = brain.Current is not (EnemyBrain.State.Dormant or EnemyBrain.State.Dead);
             if (fighting && inside) { Active = this; Seal(true); }
             else if (Active == this) { Active = null; Seal(false); }
@@ -108,6 +112,8 @@ namespace Ashgrid
                 onEnraged?.Invoke();
             }
         }
+
+        public bool InArena(Vector3 point) => arena.Contains(arena.center + Quaternion.Euler(0f, -arenaYaw, 0f) * (point - arena.center));
 
         void Relays()
         {

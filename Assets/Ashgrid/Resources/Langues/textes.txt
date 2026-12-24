@@ -1115,6 +1115,540 @@ fr: Morgue
 en: Morgue
 es: Morgue
 
+# --- Sanatorium de Haute-Veille (niveau 3) ---
+
+fr: Tirer le cordon d'appel
+en: Pull the call cord
+es: Tirar del cordón de llamada
+
+fr: Loin à l'ouest, une sonnette répond. Puis un trousseau de clés.
+en: Far to the west, a bell answers. Then a ring of keys.
+es: Lejos, al oeste, responde un timbre. Luego, un manojo de llaves.
+
+fr: La sonnette tinte dans le vide.
+en: The bell rings for no one.
+es: El timbre suena para nadie.
+
+fr: « Aile ouest. La veilleuse garde la clé. » Derrière, quelqu'un marche.
+en: “West wing. The night nurse keeps the key.” Behind it, someone is walking.
+es: «Ala oeste. La enfermera de noche guarda la llave.» Detrás, alguien camina.
+
+fr: Prendre sa température
+en: Take her temperature
+es: Tomarle la temperatura
+
+fr: Fouiller sa main
+en: Search her hand
+es: Registrar su mano
+
+fr: Sa main est vide. Ses doigts se referment.
+en: Her hand is empty. Her fingers close.
+es: Su mano está vacía. Sus dedos se cierran.
+
+fr: Ses doigts s'ouvrent sans résister.
+en: Her fingers open without a struggle.
+es: Sus dedos se abren sin resistirse.
+
+fr: 41,8. Elle brûle. Ses yeux bougent sous les paupières.
+en: 41.8 °C. She is burning. Her eyes move under the lids.
+es: 41,8. Está ardiendo. Sus ojos se mueven bajo los párpados.
+
+fr: 12,0. La température de la nuit.
+en: 12.0 °C. The temperature of the night.
+es: 12,0. La temperatura de la noche.
+
+fr: 36,9. Une température de vivante.
+en: 36.9 °C. The temperature of the living.
+es: 36,9. Una temperatura de viva.
+
+fr: 12,0. Le mercure n'a pas bougé.
+en: 12.0 °C. The mercury has not moved.
+es: 12,0. El mercurio no se ha movido.
+
+fr: 43,1. Le verre se fend.
+en: 43.1 °C. The glass cracks.
+es: 43,1. El cristal se raja.
+
+fr: Ouvrir la fenêtre
+en: Open the window
+es: Abrir la ventana
+
+fr: Fermer la fenêtre
+en: Close the window
+es: Cerrar la ventana
+
+fr: Le vent entre à l'ouest et file aussitôt par le sud.
+en: The wind comes in from the west and slips straight out to the south.
+es: El viento entra por el oeste y se escapa enseguida por el sur.
+
+fr: Le vent traverse la salle et ressort à l'est.
+en: The wind crosses the room and leaves to the east.
+es: El viento cruza la sala y sale por el este.
+
+fr: Le vent s'engouffre par la porte du palier et se perd dans l'escalier.
+en: The wind rushes through the landing door and is lost in the stairwell.
+es: El viento se cuela por la puerta del rellano y se pierde en la escalera.
+
+fr: Le vent traverse la salle d'un bloc. La porte du réfectoire claque, grande ouverte.
+en: The wind crosses the room in one block. The refectory door slams wide open.
+es: El viento atraviesa la sala de golpe. La puerta del refectorio se abre de par en par.
+
+fr: Le bois a gonflé. L'épaule n'y suffit pas : il faudrait une force qui pousse partout à la fois.
+en: The wood has swollen. A shoulder is not enough: it would take a force that pushes everywhere at once.
+es: La madera se ha hinchado. El hombro no basta: haría falta una fuerza que empuje en todas partes a la vez.
+
+fr: Une double porte de chêne. « Grande salle ». Fermée à clé.
+en: An oak double door. “Great Room”. Locked.
+es: Una doble puerta de roble. «Gran sala». Cerrada con llave.
+
+fr: Une porte de service, peinte en vert. Fermée à clé.
+en: A service door, painted green. Locked.
+es: Una puerta de servicio, pintada de verde. Cerrada con llave.
+
+fr: Verrouillée de l'autre côté.
+en: Bolted from the other side.
+es: Cerrada por el otro lado.
+
+fr: Tirer le verrou
+en: Draw the bolt
+es: Correr el cerrojo
+
+fr: Le verrou glisse. Le raccourci est ouvert.
+en: The bolt slides back. The shortcut is open.
+es: El cerrojo se desliza. El atajo queda abierto.
+
+fr: Ausculter la conduite
+en: Listen to the pipe
+es: Auscultar la tubería
+
+fr: La conduite est tiède. À l'oreille nue, rien de clair.
+en: The pipe is lukewarm. To the naked ear, nothing clear.
+es: La tubería está tibia. A simple oído, nada claro.
+
+fr: Un souffle clair, régulier, comme un dormeur. La conduite du HALL va bien.
+en: A clear, steady breath, like someone asleep. The HALL pipe is well.
+es: Un soplo claro y regular, como alguien que duerme. La tubería del VESTÍBULO está sana.
+
+fr: Rien. Pas même le vôtre. La conduite des CUISINES est morte depuis longtemps.
+en: Nothing. Not even your own. The KITCHENS pipe has been dead for a long time.
+es: Nada. Ni siquiera el suyo. La tubería de las COCINAS lleva mucho tiempo muerta.
+
+fr: Un râle. Des bulles qui éclatent, un sifflement à l'expiration. La conduite de l'AILE OUEST est prise.
+en: A rattle. Bubbles bursting, a whistle on the way out. The WEST WING pipe is infected.
+es: Un estertor. Burbujas que estallan, un silbido al espirar. La tubería del ALA OESTE está enferma.
+
+fr: Un souffle ample et calme. La conduite de la GRANDE SALLE est saine.
+en: A deep, calm breath. The GREAT ROOM pipe is healthy.
+es: Un soplo amplio y tranquilo. La tubería de la GRAN SALA está sana.
+
+fr: Un râle épais. La conduite des BAINS est pleine de quelque chose qui n'est pas de l'eau.
+en: A thick rattle. The BATHS pipe is full of something that is not water.
+es: Un estertor espeso. La tubería de los BAÑOS está llena de algo que no es agua.
+
+fr: Ouvrir la conduite
+en: Open the pipe
+es: Abrir la tubería
+
+fr: Fermer la conduite
+en: Shut the pipe
+es: Cerrar la tubería
+
+fr: Lâcher la vapeur
+en: Release the steam
+es: Soltar el vapor
+
+fr: La vapeur circule. Le bâtiment respire.
+en: The steam is flowing. The building breathes.
+es: El vapor circula. El edificio respira.
+
+fr: Une conduite malade se met à râler. La vapeur vous revient au visage.
+en: A sick pipe starts to rattle. The steam blows back in your face.
+es: Una tubería enferma empieza a roncar. El vapor le vuelve a la cara.
+
+fr: Une conduite saine étouffe derrière le mur. La pression retombe.
+en: A healthy pipe is choking behind the wall. The pressure drops.
+es: Una tubería sana se ahoga tras la pared. La presión cae.
+
+fr: La pression ne trouve pas d'issue. Tout tremble.
+en: The pressure finds no way out. Everything shakes.
+es: La presión no encuentra salida. Todo tiembla.
+
+fr: Le bâtiment inspire. Au bout du couloir, la porte de la chaufferie se décolle.
+en: The building breathes in. At the end of the corridor, the boiler room door comes unstuck.
+es: El edificio inspira. Al fondo del pasillo, la puerta de la sala de calderas se despega.
+
+fr: La pression colle la porte à son cadre. Le tableau de distribution commande les conduites.
+en: Pressure holds the door to its frame. The distribution board controls the pipes.
+es: La presión pega la puerta al marco. El cuadro de distribución controla las tuberías.
+
+fr: Se glisser dans l'étuve
+en: Crawl through the steam chamber
+es: Deslizarse por la estufa
+
+fr: Ça sent le linge bouilli et autre chose. Vous ressortez côté propre.
+en: It smells of boiled linen and something else. You come out on the clean side.
+es: Huele a ropa hervida y a algo más. Sale por el lado limpio.
+
+fr: Le battant se referme derrière vous.
+en: The hatch closes behind you.
+es: La compuerta se cierra detrás de usted.
+
+fr: Fermer le tirage
+en: Close the damper
+es: Cerrar el tiro
+
+fr: Descendre par le monte-charbon
+en: Go down in the coal hoist
+es: Bajar por el montacarbón
+
+fr: Il est derrière vous.
+en: He is behind you.
+es: Está detrás de usted.
+
+fr: Pas encore.
+en: Not yet.
+es: Todavía no.
+
+fr: Le bâtiment respire
+en: The building breathes
+es: El edificio respira
+
+fr: Le monte-charbon descend plus bas que les plans. Dans votre poche, le bracelet est de plus en plus chaud.\n\nEn dessous, une enfant compte les étages avec vous.\n\nÀ suivre.
+en: The coal hoist goes deeper than the plans. In your pocket, the bracelet is getting warmer.\n\nBelow, a child is counting the floors with you.\n\nTo be continued.
+es: El montacarbón baja más de lo que dicen los planos. En su bolsillo, la pulsera está cada vez más caliente.\n\nAbajo, una niña cuenta los pisos con usted.\n\nContinuará.
+
+fr: Sœur Agnès
+en: Sister Agnes
+es: Sor Inés
+
+fr: Elle n'a plus de voix. Elle n'a plus que ses mains.
+en: She has no voice left. Only her hands.
+es: Ya no tiene voz. Solo le quedan las manos.
+
+fr: Le Chauffeur
+en: The Stoker
+es: El Fogonero
+
+fr: Les feux grondent. Il n'a plus rien d'un homme.
+en: The fires roar. There is nothing of a man left in him.
+es: Los fuegos rugen. Ya no queda nada de hombre en él.
+
+fr: La Veilleuse
+en: The Night Nurse
+es: La enfermera de noche
+
+fr: BERTHE
+en: BERTHE
+es: BERTHE
+
+fr: AGATHE
+en: AGATHE
+es: AGATHE
+
+fr: ODILE
+en: ODILE
+es: ODILE
+
+fr: JEANNE
+en: JEANNE
+es: JEANNE
+
+fr: MARTHE
+en: MARTHE
+es: MARTHE
+
+fr: HALL
+en: HALL
+es: VESTÍBULO
+
+fr: AILE OUEST
+en: WEST WING
+es: ALA OESTE
+
+fr: CUISINES
+en: KITCHENS
+es: COCINAS
+
+fr: GRANDE SALLE
+en: GREAT ROOM
+es: GRAN SALA
+
+fr: BAINS
+en: BATHS
+es: BAÑOS
+
+fr: Aile ouest : la veilleuse garde la clé sur elle.
+en: West wing: the night nurse keeps the key on her.
+es: Ala oeste: la enfermera de noche lleva la llave encima.
+
+fr: Grande salle, à l'étage : la porte est fermée à clé.
+en: Great room, upstairs: the door is locked.
+es: Gran sala, en el piso de arriba: la puerta está cerrada con llave.
+
+fr: Réfectoire : le bois a gonflé, l'épaule n'y suffit pas.
+en: Refectory: the wood has swollen, a shoulder is not enough.
+es: Refectorio: la madera se ha hinchado, el hombro no basta.
+
+fr: Salle d'autopsie : une porte de service, peinte en vert.
+en: Autopsy room: a service door, painted green.
+es: Sala de autopsias: una puerta de servicio, pintada de verde.
+
+fr: Chaufferie : trouver la bonne pression au tableau de distribution.
+en: Boiler room: find the right pressure at the distribution board.
+es: Sala de calderas: encontrar la presión correcta en el cuadro de distribución.
+
+fr: Tableau de distribution : ausculter les cinq conduites avant de lâcher la vapeur.
+en: Distribution board: listen to all five pipes before releasing the steam.
+es: Cuadro de distribución: auscultar las cinco tuberías antes de soltar el vapor.
+
+fr: Bains : le verrou est de l'autre côté.
+en: Baths: the bolt is on the other side.
+es: Baños: el cerrojo está al otro lado.
+
+fr: Descendre par le monte-charbon, au fond de la chaufferie.
+en: Go down in the coal hoist, at the back of the boiler room.
+es: Bajar por el montacarbón, al fondo de la sala de calderas.
+
+fr: Traverser la chaufferie.
+en: Cross the boiler room.
+es: Cruzar la sala de calderas.
+
+fr: Rejoindre la chaufferie par le couloir des tuyaux.
+en: Reach the boiler room through the pipe corridor.
+es: Llegar a la sala de calderas por el pasillo de las tuberías.
+
+fr: Fouiller le réfectoire.
+en: Search the refectory.
+es: Registrar el refectorio.
+
+fr: Trouver un passage au-delà de la grande salle.
+en: Find a way beyond the great room.
+es: Encontrar un paso más allá de la gran sala.
+
+fr: Monter à la grande salle.
+en: Go up to the great room.
+es: Subir a la gran sala.
+
+fr: Fouiller l'aile ouest et la galerie de cure.
+en: Search the west wing and the cure gallery.
+es: Registrar el ala oeste y la galería de cura.
+
+fr: Suivre la trace de Mira dans le sanatorium de Haute-Veille.
+en: Follow Mira's trail through the Haute-Veille sanatorium.
+es: Seguir el rastro de Mira en el sanatorio de Haute-Veille.
+
+fr: Couloir est
+en: East corridor
+es: Pasillo este
+
+fr: Vestibule
+en: Vestibule
+es: Vestíbulo
+
+fr: Grand hall
+en: Great hall
+es: Gran vestíbulo
+
+fr: Couloir médical
+en: Medical corridor
+es: Pasillo médico
+
+fr: Médecin adjoint
+en: Assistant physician
+es: Médico adjunto
+
+fr: Laboratoire
+en: Laboratory
+es: Laboratorio
+
+fr: Cabinet du médecin-chef
+en: Chief physician's office
+es: Despacho del médico jefe
+
+fr: Chambre noire
+en: Darkroom
+es: Cuarto oscuro
+
+fr: Office
+en: Pantry
+es: Antecocina
+
+fr: Lave-bassins
+en: Sluice room
+es: Lavachatas
+
+fr: Infirmière de nuit
+en: Night nurse
+es: Enfermera de noche
+
+fr: Petit salon
+en: Small parlour
+es: Salita
+
+fr: Passage
+en: Passage
+es: Pasaje
+
+fr: Bureau de l'économe
+en: Steward's office
+es: Despacho del ecónomo
+
+fr: Cuisine
+en: Kitchen
+es: Cocina
+
+fr: Repas du personnel
+en: Staff dining room
+es: Comedor del personal
+
+fr: Boulangerie
+en: Bakery
+es: Panadería
+
+fr: Buanderie
+en: Laundry
+es: Lavandería
+
+fr: Palier
+en: Landing
+es: Rellano
+
+fr: Grande salle
+en: Great room
+es: Gran sala
+
+fr: Réfectoire
+en: Refectory
+es: Refectorio
+
+fr: Monte-charge
+en: Service lift
+es: Montacargas
+
+fr: Tunnel Corvane
+en: Corvane tunnel
+es: Túnel Corvane
+
+fr: Bas de l'escalier
+en: Foot of the stairs
+es: Pie de la escalera
+
+fr: Hall bas
+en: Lower hall
+es: Vestíbulo inferior
+
+fr: Étuves
+en: Steam chambers
+es: Estufas
+
+fr: Séchoir
+en: Drying room
+es: Secadero
+
+fr: Bains des femmes
+en: Women's baths
+es: Baños de mujeres
+
+fr: Douches
+en: Showers
+es: Duchas
+
+fr: Bains des hommes
+en: Men's baths
+es: Baños de hombres
+
+fr: Salle d'autopsie
+en: Autopsy room
+es: Sala de autopsias
+
+fr: Couloir des tuyaux
+en: Pipe corridor
+es: Pasillo de las tuberías
+
+fr: Chaufferie
+en: Boiler room
+es: Sala de calderas
+
+fr: Couloir ouest
+en: West corridor
+es: Pasillo oeste
+
+fr: Coude du couloir
+en: Bend in the corridor
+es: Recodo del pasillo
+
+fr: Vestiaire de la galerie
+en: Gallery cloakroom
+es: Guardarropa de la galería
+
+fr: Galerie de cure
+en: Cure gallery
+es: Galería de cura
+
+fr: Escalier effondré
+en: Collapsed stairs
+es: Escalera derrumbada
+
+fr: Réserve de l'aile
+en: Wing storeroom
+es: Almacén del ala
+
+fr: Aile ouest
+en: West wing
+es: Ala oeste
+
+fr: Chambre 4
+en: Room 4
+es: Habitación 4
+
+fr: Chambre 5
+en: Room 5
+es: Habitación 5
+
+fr: Chambre 6
+en: Room 6
+es: Habitación 6
+
+fr: Chambre 7
+en: Room 7
+es: Habitación 7
+
+fr: Chambre 8
+en: Room 8
+es: Habitación 8
+
+fr: Chambre 9
+en: Room 9
+es: Habitación 9
+
+fr: Chambre 10
+en: Room 10
+es: Habitación 10
+
+fr: Chambre 11
+en: Room 11
+es: Habitación 11
+
+fr: Chambre 12
+en: Room 12
+es: Habitación 12
+
+fr: Chambre 13
+en: Room 13
+es: Habitación 13
+
+fr: Chambre 14
+en: Room 14
+es: Habitación 14
+
+fr: Les malades de la galerie dorment encore. On peut prendre leur température.
+en: The patients in the gallery are still asleep. Their temperature can be taken.
+es: Las enfermas de la galería aún duermen. Se les puede tomar la temperatura.
+
+fr: Les murs aussi ont des poumons : les conduites de vapeur s'auscultent.
+en: Walls have lungs too: you can listen to the steam pipes.
+es: Las paredes también tienen pulmones: las tuberías de vapor se pueden auscultar.
+
 # --- Objets ---
 
 fr: Alcool à 90°
@@ -1573,6 +2107,46 @@ fr: Calibre 12, chevrotine. Neuf plombs chacune.
 en: 12 gauge buckshot. Nine pellets each.
 es: Calibre 12, postas. Nueve en cada uno.
 
+fr: Thermomètre médical
+en: Medical thermometer
+es: Termómetro médico
+
+fr: Verre et mercure. Il se glisse sous une langue sans réveiller personne, si on est doux.
+en: Glass and mercury. It slides under a tongue without waking anyone, if you are gentle.
+es: Vidrio y mercurio. Se desliza bajo una lengua sin despertar a nadie, si se hace con cuidado.
+
+fr: Clé de la grande salle
+en: Great room key
+es: Llave de la gran sala
+
+fr: Une clé de laiton, au ruban rouge. Elle est tiède.
+en: A brass key with a red ribbon. It is lukewarm.
+es: Una llave de latón con una cinta roja. Está tibia.
+
+fr: Stéthoscope
+en: Stethoscope
+es: Estetoscopio
+
+fr: Le sien. Le caoutchouc a gardé la forme de son cou.
+en: Hers. The rubber has kept the shape of her neck.
+es: El suyo. La goma ha guardado la forma de su cuello.
+
+fr: Clé de service
+en: Service key
+es: Llave de servicio
+
+fr: Une clé d'acier, au ruban vert. Étiquette : « Salle d'autopsie — couloir des tuyaux ».
+en: A steel key with a green ribbon. Label: “Autopsy room — pipe corridor”.
+es: Una llave de acero con una cinta verde. Etiqueta: «Sala de autopsias — pasillo de las tuberías».
+
+fr: Bracelet de Mira
+en: Mira's bracelet
+es: Pulsera de Mira
+
+fr: Un bracelet d'hôpital, trop petit. « LASK, Mira ». Le fermoir est encore chaud.
+en: A hospital bracelet, far too small. “LASK, Mira”. The clasp is still warm.
+es: Una pulsera de hospital, demasiado pequeña. «LASK, Mira». El cierre aún está caliente.
+
 # --- Documents ---
 
 fr: Consigne de l'accueil
@@ -1694,6 +2268,86 @@ es: Diario del equipo de línea
 fr: Poste 7 — équipe Kessler.\n\nKessler ne redescend plus du poste. Il s'est branché lui-même sur la ligne : les câbles lui sortent du dos. Il dit qu'il entend la ville. Il dit que le Réseau a besoin d'un monteur.\n\nIl tire son courant des trois relais du poste (A au nord-ouest, B contre le mur est, C au sud). Tant qu'un relais tient, les balles glissent sur lui comme sur un isolateur. Le boîtier dans son dos est son point faible.\n\nQuand il lève le bras gauche, il va arquer : se mettre derrière un transformateur, tout de suite.\n\nLe disjoncteur général, dans le local de commande, coupe tout le Réseau de Saltmarrow. Il est verrouillé tant que la ligne est en charge.
 en: Post 7 — Kessler's crew.\n\nKessler no longer comes down from the substation. He plugged himself into the line: the cables come out of his back. He says he can hear the town. He says the Grid needs a lineman.\n\nHe draws his current from the substation's three relays (A to the north-west, B against the east wall, C to the south). While one relay holds, bullets slide off him like off an insulator. The box on his back is his weak point.\n\nWhen he raises his left arm, he is about to arc: get behind a transformer, at once.\n\nThe main breaker, in the control room, cuts the whole Saltmarrow Grid. It stays locked while the line is live.
 es: Puesto 7 — equipo Kessler.\n\nKessler ya no baja de la subestación. Se conectó él mismo a la línea: los cables le salen de la espalda. Dice que oye la ciudad. Dice que la Red necesita un montador.\n\nToma la corriente de los tres relés de la subestación (A al noroeste, B contra el muro este, C al sur). Mientras un relé aguante, las balas resbalan sobre él como sobre un aislador. La caja de su espalda es su punto débil.\n\nCuando levanta el brazo izquierdo, va a soltar un arco: hay que ponerse detrás de un transformador, enseguida.\n\nEl disyuntor general, en la sala de control, corta toda la Red de Saltmarrow. Está bloqueado mientras la línea tenga carga.
+
+fr: Règlement de Haute-Veille
+en: Rules of Haute-Veille
+es: Reglamento de Haute-Veille
+
+fr: SANATORIUM DE HAUTE-VEILLE, fondé en 1907\n\nLe repos est un traitement. Le silence est un traitement. L'air froid est un traitement.\n\nL'aile ouest reste fermée la nuit. La veilleuse garde la clé sur elle.\n\nLes malades ne quittent pas leur lit. S'ils ont besoin de quelque chose, ils sonnent. Elle vient toujours.
+en: HAUTE-VEILLE SANATORIUM, founded 1907\n\nRest is a treatment. Silence is a treatment. Cold air is a treatment.\n\nThe west wing stays locked at night. The night nurse keeps the key on her.\n\nPatients do not leave their beds. If they need something, they ring. She always comes.
+es: SANATORIO DE HAUTE-VEILLE, fundado en 1907\n\nEl reposo es un tratamiento. El silencio es un tratamiento. El aire frío es un tratamiento.\n\nEl ala oeste permanece cerrada de noche. La enfermera de noche lleva la llave encima.\n\nLos enfermos no se levantan de la cama. Si necesitan algo, llaman al timbre. Ella siempre viene.
+
+fr: Cahier de la veilleuse
+en: The night nurse's notebook
+es: Cuaderno de la enfermera de noche
+
+fr: Je n'ouvre l'aile ouest à personne. Ni au directeur, ni au pasteur, ni à ceux qui crient derrière la porte.\n\nJe n'ouvre que si un lit m'appelle. Alors je déverrouille, je vais jusqu'au lit, je regarde qui souffre.\n\nJe n'aime pas trouver un lit vide. Je n'aime pas trouver quelqu'un qui n'est pas malade.
+en: I open the west wing for no one. Not for the director, not for the pastor, not for those who scream behind the door.\n\nI only open if a bed calls me. Then I unlock, I walk to the bed, I look at who is suffering.\n\nI do not like finding an empty bed. I do not like finding someone who is not sick.
+es: No abro el ala oeste a nadie. Ni al director, ni al pastor, ni a los que gritan detrás de la puerta.\n\nSolo abro si una cama me llama. Entonces abro, voy hasta la cama y miro quién sufre.\n\nNo me gusta encontrar una cama vacía. No me gusta encontrar a alguien que no está enfermo.
+
+fr: Mot glissé sous un oreiller
+en: Note slipped under a pillow
+es: Nota bajo una almohada
+
+fr: Sœur Agnès,\n\nJeanne a enfin obtenu de changer de lit avec Odile : le bruit de la porte la rendait folle. On a déplacé les malades, pas les plaques. Le directeur n'a pas à le savoir.\n\nC'est à Jeanne que j'ai confié la clé de la grande salle. C'est la seule qui dort vraiment.\n\nLes autres ne dorment pas. Elles attendent qu'on les touche.
+en: Sister Agnes,\n\nJeanne has finally been allowed to swap beds with Odile: the noise of the door was driving her mad. We moved the patients, not the name plates. The director need not know.\n\nIt is Jeanne I gave the great room key to. She is the only one who truly sleeps.\n\nThe others are not asleep. They are waiting to be touched.
+es: Sor Inés:\n\nJeanne por fin ha conseguido cambiar de cama con Odile: el ruido de la puerta la volvía loca. Cambiamos a las enfermas, no las placas. El director no tiene por qué saberlo.\n\nEs a Jeanne a quien confié la llave de la gran sala. Es la única que duerme de verdad.\n\nLas demás no duermen. Esperan a que alguien las toque.
+
+fr: Feuille de température
+en: Temperature chart
+es: Hoja de temperatura
+
+fr: JEANNE V. — entrée le 4 octobre\n\nMatin 39,8 — soir 40,1\nMatin 38,7 — soir 38,9\nMatin 37,4 — soir 37,2\nMatin 36,9 — soir 36,9\nMatin 36,9 — soir 36,9\n\nGuérie. La seule de l'année. Ne pas l'annoncer aux autres.
+en: JEANNE V. — admitted 4 October\n\nMorning 39.8 — evening 40.1\nMorning 38.7 — evening 38.9\nMorning 37.4 — evening 37.2\nMorning 36.9 — evening 36.9\nMorning 36.9 — evening 36.9\n\nCured. The only one this year. Do not tell the others.
+es: JEANNE V. — ingreso: 4 de octubre\n\nMañana 39,8 — tarde 40,1\nMañana 38,7 — tarde 38,9\nMañana 37,4 — tarde 37,2\nMañana 36,9 — tarde 36,9\nMañana 36,9 — tarde 36,9\n\nCurada. La única del año. No decírselo a las demás.
+
+fr: Cahier de la gouvernante
+en: The housekeeper's notebook
+es: Cuaderno del ama de llaves
+
+fr: La porte du réfectoire a encore gonflé. Trois hommes n'ont pas pu l'ouvrir. Le vent, lui, y arrive très bien.\n\nIci il vient toujours de l'ouest. Laissez-le entrer par ce côté et ne lui laissez aucune autre sortie : ni fenêtre au sud, ni fenêtre à l'est, ni porte du palier. Il ira chercher celle qui résiste.\n\nRange les verres avant.
+en: The refectory door has swollen again. Three men could not open it. The wind manages it very well.\n\nHere it always comes from the west. Let it in on that side and leave it no other way out: no window to the south, no window to the east, no landing door. It will go looking for the one that resists.\n\nPut the glasses away first.
+es: La puerta del refectorio ha vuelto a hincharse. Tres hombres no pudieron abrirla. El viento sí que puede.\n\nAquí siempre viene del oeste. Déjelo entrar por ese lado y no le deje ninguna otra salida: ni ventana al sur, ni ventana al este, ni puerta del rellano. Irá a buscar la que se resiste.\n\nGuarde antes las copas.
+
+fr: Leçon du médecin-chef
+en: The chief physician's lesson
+es: Lección del médico jefe
+
+fr: Un bâtiment chauffé à la vapeur est un malade couché. Posez le stéthoscope sur ses conduites.\n\nUN SOUFFLE CLAIR : la conduite est saine. On la chauffe.\nUN RÂLE : elle est prise. On l'isole, sinon tout l'étage tousse.\nRIEN : elle est morte. Laissez-la ouverte. Les morts prennent la pression que les vivants ne supportent pas.\n\nEnsuite seulement, lâchez la vapeur. La porte de la chaufferie ne cède qu'à la bonne pression.
+en: A building heated by steam is a patient lying down. Put the stethoscope to its pipes.\n\nA CLEAR BREATH: the pipe is healthy. Heat it.\nA RATTLE: it is infected. Isolate it, or the whole floor will cough.\nNOTHING: it is dead. Leave it open. The dead take the pressure the living cannot bear.\n\nOnly then, release the steam. The boiler room door gives way only at the right pressure.
+es: Un edificio calentado con vapor es un enfermo acostado. Ponga el estetoscopio en sus tuberías.\n\nUN SOPLO CLARO: la tubería está sana. Se calienta.\nUN ESTERTOR: está enferma. Se aísla, o toserá toda la planta.\nNADA: está muerta. Déjela abierta. Los muertos soportan la presión que los vivos no aguantan.\n\nSolo entonces, suelte el vapor. La puerta de la sala de calderas solo cede con la presión justa.
+
+fr: Étiquette d'un pot de peinture
+en: Label on a paint pot
+es: Etiqueta de un bote de pintura
+
+fr: PEINTURE AU RADIUM — usage du laboratoire\n\nInvisible sous une lampe. Éteignez, attendez, regardez.\n\n(À la main, en dessous :) J'ai marché dedans en portant mes affaires à la buanderie. Tant pis. Il faudrait être dans le noir pour me suivre, et ici personne n'éteint sa lampe.
+en: RADIUM PAINT — laboratory use\n\nInvisible under a lamp. Switch off, wait, look.\n\n(Handwritten below:) I stepped in it while carrying my things to the laundry. Too bad. You would have to be in the dark to follow me, and nobody here turns off their lamp.
+es: PINTURA DE RADIO — uso de laboratorio\n\nInvisible bajo una lámpara. Apague, espere, mire.\n\n(A mano, debajo:) La pisé llevando mis cosas a la lavandería. Qué se le va a hacer. Habría que estar a oscuras para seguirme, y aquí nadie apaga su lámpara.
+
+fr: Compte rendu d'autopsie
+en: Autopsy report
+es: Informe de autopsia
+
+fr: Sujet : femme, 31 ans, galerie de cure, retrouvée assise.\n\nPoumons : noirs, secs, propres comme un conduit de cheminée. Il n'y a plus rien à infecter.\n\nRemarque : pendant l'examen, les poumons se sont remplis d'air. Deux fois. J'ai refermé.\n\nLe directeur parle d'un « Réseau » sous le bâtiment, qui respirerait à leur place.
+en: Subject: female, 31, cure gallery, found sitting up.\n\nLungs: black, dry, clean as a chimney flue. There is nothing left to infect.\n\nNote: during the examination, the lungs filled with air. Twice. I closed her up.\n\nThe director speaks of a “Network” under the building that breathes in their place.
+es: Sujeto: mujer, 31 años, galería de cura, hallada sentada.\n\nPulmones: negros, secos, limpios como un conducto de chimenea. Ya no queda nada que infectar.\n\nObservación: durante el examen, los pulmones se llenaron de aire. Dos veces. Volví a cerrar.\n\nEl director habla de una «Red» bajo el edificio, que respiraría en su lugar.
+
+fr: Consigne de la chaufferie
+en: Boiler room instructions
+es: Instrucciones de la sala de calderas
+
+fr: Le chauffeur ne sort plus. Il a dit qu'il ne quitterait pas ses feux, et il a tenu parole.\n\nTant que ses deux foyers tirent, rien ne l'arrête : ni les cris, ni les balles. Fermez les deux tirages. Il s'essouffle avec eux.\n\nLes tirages se rouvrent seuls. Ne traînez pas.
+en: The stoker no longer comes out. He said he would never leave his fires, and he kept his word.\n\nAs long as both furnaces draw, nothing stops him: not screams, not bullets. Close both dampers. He runs out of breath with them.\n\nThe dampers reopen by themselves. Do not linger.
+es: El fogonero ya no sale. Dijo que no abandonaría sus fuegos y ha cumplido su palabra.\n\nMientras sus dos hogares tiren, nada lo detiene: ni los gritos ni las balas. Cierre los dos tiros. Él se ahoga con ellos.\n\nLos tiros se abren solos. No se entretenga.
+
+fr: Dessin au charbon
+en: Charcoal drawing
+es: Dibujo al carbón
+
+fr: Un dessin d'enfant, sur le mur puis sur la feuille. Une maison avec beaucoup de fenêtres. Dessous, très loin dessous, une petite fille et quelque chose de grand qui dort.\n\n« Il fait froid en bas mais il me parle. Il dit que papa a fermé le circuit. Il dit que quelqu'un vient. »\n\nMira
+en: A child's drawing, on the wall and then on the paper. A house with many windows. Below it, very far below, a little girl and something big, asleep.\n\n“It's cold down here but he talks to me. He says daddy closed the circuit. He says someone is coming.”\n\nMira
+es: Un dibujo infantil, en la pared y luego en la hoja. Una casa con muchas ventanas. Debajo, muy por debajo, una niña y algo grande que duerme.\n\n«Hace frío aquí abajo, pero me habla. Dice que papá cerró el circuito. Dice que viene alguien.»\n\nMira
 
 # --- Combinaisons ---
 
