@@ -23,7 +23,7 @@ namespace Ashgrid
 
         void Start()
         {
-            foreach (var m in FindObjectsByType<TextMesh>(FindObjectsInactive.Include)) labels.Add((m, m.text));
+            foreach (var m in FindObjectsByType<TextMesh>(FindObjectsInactive.Include)) { labels.Add((m, m.text)); BehindWalls(m); }
             foreach (var r in FindObjectsByType<MeshRenderer>(FindObjectsInactive.Include))
             {
                 if (!r.name.StartsWith("Affiche : ")) continue;
@@ -35,6 +35,22 @@ namespace Ashgrid
             v.isGlobal = true; v.priority = 50f; v.sharedProfile = profile;
             GameSettings.Changed += Apply;
             Apply();
+        }
+
+        static Material ink;
+
+        /// <summary>L'écriture d'origine d'Unity se dessine par-dessus les murs. Celle-ci reste cachée derrière.</summary>
+        static void BehindWalls(TextMesh m)
+        {
+            if (!m.font) m.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            if (!ink)
+            {
+                var shader = Resources.Load<Shader>("Etiquette");
+                if (!shader) return;
+                ink = new Material(shader) { name = "Étiquette" };
+            }
+            ink.mainTexture = m.font.material.mainTexture;
+            m.GetComponent<MeshRenderer>().sharedMaterial = ink;
         }
 
         void OnDestroy()

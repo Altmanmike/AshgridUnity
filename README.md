@@ -42,7 +42,7 @@ Le jeu est en français, en anglais et en espagnol. La langue se choisit sur l'�
 | Frapper (pied-de-biche, sinon couteau) | clic gauche sans viser, ou V |
 | Lampe | F |
 | Interagir | E |
-| Inventaire, journal, pause | Tab (ou I), J, Échap |
+| Inventaire, journal, carte, pause | Tab (ou I), J, M, Échap |
 
 ## Crédits
 
@@ -51,6 +51,8 @@ Le jeu est en français, en anglais et en espagnol. La langue se choisit sur l'�
 - Fusil à pompe : d'après « [Shotgun](https://opengameart.org/content/shotgun-1) », par MikeMoon, licence CC0 ; bois « walnut_veneer », Poly Haven, licence CC0
 - Pistolet, pince, tournevis et rouleaux : « service_pistol », « pliers », « screwdriver » et « medical_tape », Poly Haven, licence CC0
 - Tableau électrique : « power_box_01 », Poly Haven, licence CC0 (logement du fusible ajouté)
+- Digicode : d'après « [Security Keypad](https://opengameart.org/content/security-keypad) », par LeeZH, licence CC0 (matières, écran et chiffres ajoutés)
+- Vanne et conduite de vidange : « modular_pipes », Poly Haven, licence CC0 (volant retiré, logement carré ajouté)
 - Autres objets à ramasser : modélisés sous Blender d'après les icônes (`Assets/Ashgrid/Objets`)
 - Personnages : modélisés par l'auteur avec Meshy
 - Icônes, illustrations et panneaux : dessinés par l'auteur avec Gemini

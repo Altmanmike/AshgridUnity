@@ -12,6 +12,8 @@ namespace Ashgrid
         public Vector3 FocusPosition => focusPoint ? focusPoint.position : transform.position;
         /// <summary>Le point qui doit être visible du héros pour qu'on puisse s'en servir.</summary>
         public virtual Vector3 SightPosition => FocusPosition;
+        /// <summary>Si ce point est masqué, on essaie aussi un peu plus haut (m) : un objet au creux d'un matelas.</summary>
+        public virtual float SightLift => 0f;
         /// <summary>Assez près pour qu'on le propose. <paramref name="origin"/> : le buste du héros.</summary>
         public virtual bool InReach(Vector3 origin) => Vector3.Distance(FocusPosition, origin) <= range + 0.3f;
         public abstract string Prompt { get; }

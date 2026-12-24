@@ -12,6 +12,7 @@ namespace Ashgrid
     ///   spasmes du « mort » qui va se relever. Tout se fait en repère monde : peu importe les axes des os.
     /// Le paramètre « Speed » de l'Animator est réglé par <see cref="EnemyBrain"/> ou <see cref="PlayerMotor"/>.
     /// </summary>
+    [DefaultExecutionOrder(-10)]   // avant les poses d'armes, qui partent de celle-ci
     public class CharacterAnimation : MonoBehaviour
     {
         public Animator animator;
@@ -53,6 +54,7 @@ namespace Ashgrid
             if (!animator) animator = GetComponentInChildren<Animator>();
             lastPos = transform.position;
             seed = Random.Range(0f, 100f);
+            if (!brain && animator) FindStance();
             if (brain && animator)
             {
                 // les gestes s'ajoutent à la pose du clip : l'Animator doit la réécrire à chaque image
@@ -64,6 +66,71 @@ namespace Ashgrid
                 rArm = Bone(root, "RightArm"); rFore = Bone(root, "RightForeArm"); rHand = Bone(root, "RightHand");
             }
         }
+
+        // --- le héros à l'arrêt ------------------------------------------------------------------------
+        // Le modèle n'a que deux clips, marche et course. Debout, il reprend la pose de repos de son squelette
+        // (jambes droites, pieds à plat), les bras le long du corps, et respire.
+
+        struct Joint { public Transform bone; public Quaternion rest; }
+        readonly System.Collections.Generic.List<Joint> stance = new();
+        Transform hips, chestBone;
+        Vector3 hipsRest;
+        float standW;
+
+        /// <summary>1 : tout à fait immobile, debout.</summary>
+        public float Standing => standW;
+
+        void FindStance()
+        {
+            var skin = animator.GetComponentInChildren<SkinnedMeshRenderer>(true);
+            if (!skin || !skin.sharedMesh) return;
+            var bones = skin.bones; var bind = skin.sharedMesh.bindposes;
+            var world = new System.Collections.Generic.Dictionary<Transform, Matrix4x4>();
+            for (int i = 0; i < bones.Length && i < bind.Length; i++) if (bones[i]) world[bones[i]] = skin.transform.localToWorldMatrix * bind[i].inverse;
+            foreach (var (b, m) in world)
+            {
+                var parent = b.parent && world.TryGetValue(b.parent, out var pm) ? pm : b.parent ? b.parent.localToWorldMatrix : Matrix4x4.identity;
+                var local = parent.inverse * m;
+                stance.Add(new Joint { bone = b, rest = local.rotation });
+                if (b.name == "Hips") { hips = b; hipsRest = local.GetColumn(3); }
+            }
+            var root = animator.transform;
+            chestBone = Bone(root, "Spine01"); head = Bone(root, "Head");
+            lArm = Bone(root, "LeftArm"); lFore = Bone(root, "LeftForeArm"); lHand = Bone(root, "LeftHand");
+            rArm = Bone(root, "RightArm"); rFore = Bone(root, "RightForeArm"); rHand = Bone(root, "RightHand");
+            if (!hips || !lHand || !rHand) stance.Clear();
+        }
+
+        void Stand(float dt)
+        {
+            if (stance.Count == 0 || dt <= 0f) return;
+            standW = Mathf.MoveTowards(standW, speed < 0.12f ? 1f : 0f, dt * (speed < 0.12f ? 4f : 7f));
+            if (standW <= 0f) return;
+            float w = standW * standW * (3f - 2f * standW);
+            // la pose voulue, puis le mélange avec celle du clip
+            for (int i = 0; i < stance.Count; i++) { clip[i] = stance[i].bone.localRotation; stance[i].bone.localRotation = stance[i].rest; }
+            var hipsClip = hips.localPosition; hips.localPosition = hipsRest;
+            float breath = Mathf.Sin(Time.time * 1.6f);
+            var right = transform.right; var up = Vector3.up; var fwd = transform.forward;
+            if (chestBone) chestBone.rotation = Quaternion.AngleAxis(-0.7f * breath, right) * chestBone.rotation;
+            if (head) head.rotation = Quaternion.AngleAxis(0.6f * breath, right) * Quaternion.AngleAxis((Mathf.PerlinNoise(Time.time * 0.13f, seed) - 0.5f) * 7f, up) * head.rotation;
+            Hang(lArm, lFore, lHand, -right, up, fwd, breath);
+            Hang(rArm, rFore, rHand, right, up, fwd, breath);
+            for (int i = 0; i < stance.Count; i++) stance[i].bone.localRotation = Quaternion.Slerp(clip[i], stance[i].bone.localRotation, w);
+            hips.localPosition = Vector3.Lerp(hipsClip, hipsRest, w);
+        }
+
+        readonly Quaternion[] clip = new Quaternion[128];
+
+        /// <summary>Un bras qui pend : le coude à peine plié, la main un peu devant la cuisse.</summary>
+        static void Hang(Transform arm, Transform fore, Transform hand, Vector3 outward, Vector3 up, Vector3 fwd, float breath)
+        {
+            Aim(arm, fore, -up + outward * (0.20f + 0.006f * breath) - fwd * 0.04f);
+            Aim(fore, hand, -up + outward * 0.06f + fwd * 0.20f);
+        }
+
+        static void Aim(Transform bone, Transform tip, Vector3 dir) =>
+            bone.rotation = Quaternion.FromToRotation(tip.position - bone.position, dir) * bone.rotation;
 
         static Transform Bone(Transform root, string name)
         {
@@ -83,7 +150,7 @@ namespace Ashgrid
 
             if (!animator) return;
             if (lie > 0.02f) { animator.speed = 0f; return; }   // couché : figé
-            float rate = speed < 0.05f ? idleRate : speed / Mathf.Clamp(speed, walkRef, runRef);
+            float rate = speed < 0.05f ? (brain ? idleRate : 0f) : speed / Mathf.Clamp(speed, walkRef, runRef);
             animator.speed = Mathf.Max(idleRate, rate);
         }
 
@@ -138,8 +205,9 @@ namespace Ashgrid
 
         void LateUpdate()
         {
-            if (!brain || !head) return;
             float dt = Time.deltaTime;
+            if (!brain) { Stand(dt); return; }
+            if (!head) return;
             if (dt <= 0f) return;
             var s = brain.Current;
             float t = Time.time + seed;

@@ -61,6 +61,9 @@ namespace Ashgrid
         }
         bool FlagsOk => requiredFlags == null || FlagsMet >= requiredFlags.Length;
 
+        /// <summary>Quelque chose la retient encore : clé, courant, énigme (pour la carte).</summary>
+        public bool Held => !IsOpen && (!Unlocked || !FlagsOk || !string.IsNullOrEmpty(requiredPower) && !PowerGrid.IsOn(requiredPower));
+
         string unlockFlag, openFlag;
         Vector3 closedPos;
         Quaternion closedRot, closedRotB;

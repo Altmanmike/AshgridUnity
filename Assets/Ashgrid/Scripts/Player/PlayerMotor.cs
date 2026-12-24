@@ -46,7 +46,7 @@ namespace Ashgrid
             velocity = Vector3.MoveTowards(velocity, target, acceleration * Time.deltaTime);
 
             // le corps regarde la visée, ou la direction de marche
-            Vector3 face = aiming ? fwd * Vector3.forward : (wish.sqrMagnitude > 0.01f ? wish : Vector3.zero);
+            Vector3 face = aiming ? Quaternion.Euler(0f, player.Cam ? player.Cam.FacingYaw : yaw, 0f) * Vector3.forward : (wish.sqrMagnitude > 0.01f ? wish : Vector3.zero);
             if (face.sqrMagnitude > 0.001f)
                 transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(face), turnSpeed * Time.deltaTime);
 

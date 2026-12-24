@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Ashgrid
 {
-    /// <summary>L'inventaire du héros : 8 cases, combinaisons, objets d'énigme qui ne se jettent pas.</summary>
+    /// <summary>L'inventaire du héros : 12 cases, combinaisons, objets d'énigme qui ne se jettent pas.</summary>
     public class Inventory : MonoBehaviour
     {
         public ItemContainer Bag { get; private set; }
@@ -12,7 +12,7 @@ namespace Ashgrid
         void Awake()
         {
             var gm = GameManager.Instance;
-            int cap = gm && gm.tuning ? gm.tuning.slots : 8;
+            int cap = gm && gm.tuning ? gm.tuning.slots : 12;
             Bag = new ItemContainer("inventaire", "INVENTAIRE", cap);
             Bag.Changed += () => Changed?.Invoke();
         }

@@ -109,6 +109,9 @@ namespace Ashgrid
         public void OpenKeypad(KeypadLock k) { if (k) KeypadOpened?.Invoke(k); }
         public void OpenLift(Lift l) { if (l) LiftOpened?.Invoke(l); }
         public void EndLevel(string title, string text) => LevelEnded?.Invoke(Format(title), Format(text));
+        /// <summary>La carte du niveau s'ouvre.</summary>
+        public event Action MapOpened;
+        public void OpenMap() => MapOpened?.Invoke();
         public void OpenStorage(string id) { var c = Storage(id); if (c != null) StorageOpened?.Invoke(c); }
     }
 }

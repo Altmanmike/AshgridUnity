@@ -69,7 +69,7 @@ namespace Ashgrid.EditorTools
             t.walk = d.tuning.walk; t.run = d.tuning.run; t.aimWalk = d.tuning.aimWalk;
             t.noiseWalk = d.tuning.noiseWalk; t.noiseRun = d.tuning.noiseRun; t.noiseShot = d.tuning.noiseShot;
             t.magazine = d.tuning.mag; t.startMagazine = d.tuning.startMag; t.bulletDamage = d.tuning.dmg; t.headMultiplier = d.tuning.headMul;
-            t.knifeDamage = d.tuning.knife; t.focusTime = d.tuning.focusTime; t.battery = d.tuning.battery; t.slots = d.tuning.slots;
+            t.knifeDamage = d.tuning.knife; t.focusTime = d.tuning.focusTime; t.battery = d.tuning.battery; t.slots = Mathf.Max(12, d.tuning.slots);   // avec le fusil, 8 cases ne suffisent plus
             EditorUtility.SetDirty(t);
             res.tuning = t;
 

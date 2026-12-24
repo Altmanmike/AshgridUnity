@@ -227,9 +227,9 @@ fr: Tab / I
 en: Tab / I
 es: Tab / I
 
-fr: inventaire (8 cases)
-en: inventory (8 slots)
-es: inventario (8 huecos)
+fr: inventaire (12 cases)
+en: inventory (12 slots)
+es: inventario (12 huecos)
 
 fr: C (inventaire)
 en: C (inventory)
@@ -922,6 +922,198 @@ es: FC
 fr: SpO₂
 en: SpO₂
 es: SpO₂
+
+fr: Prendre la carte
+en: Take the map
+es: Coger el mapa
+
+fr: Au dos, quelqu'un a dessiné toutes les pièces. (M : ouvrir la carte)
+en: On the back, someone has drawn every room. (M: open the map)
+es: En el dorso, alguien dibujó todas las salas. (M: abrir el mapa)
+
+fr: CARTE
+en: MAP
+es: MAPA
+
+fr: Carte
+en: Map
+es: Mapa
+
+fr: Carte (M)
+en: Map (M)
+es: Mapa (M)
+
+fr: Fermer (M)
+en: Close (M)
+es: Cerrar (M)
+
+fr: carte : pièces, objets, énigmes
+en: map: rooms, items, puzzles
+es: mapa: salas, objetos, enigmas
+
+fr: Rien de connu à cet étage.
+en: Nothing known on this floor.
+es: Nada conocido en esta planta.
+
+fr: pièce terminée
+en: room cleared
+es: sala completada
+
+fr: il reste quelque chose
+en: something is left
+es: queda algo
+
+fr: pas encore visitée
+en: not visited yet
+es: sin visitar
+
+fr: porte bloquée
+en: blocked door
+es: puerta bloqueada
+
+fr: objet
+en: item
+es: objeto
+
+fr: document
+en: document
+es: documento
+
+fr: énigme
+en: puzzle
+es: enigma
+
+fr: danger
+en: danger
+es: peligro
+
+fr: sauvegarde
+en: save point
+es: guardado
+
+fr: rangement
+en: storage
+es: almacén
+
+fr: monte-charge
+en: service lift
+es: montacargas
+
+fr: Seules les pièces visitées apparaissent. Une carte est accrochée quelque part dans ce bâtiment.
+en: Only visited rooms are shown. A map hangs somewhere in this building.
+es: Solo aparecen las salas visitadas. Hay un mapa colgado en algún lugar de este edificio.
+
+fr: Inventaire plein : {0}
+en: Inventory full: {0}
+es: Inventario lleno: {0}
+
+fr: Inventaire plein : rangez, combinez ou jetez un objet.
+en: Inventory full: store, combine or discard an item.
+es: Inventario lleno: guarda, combina o tira un objeto.
+
+fr: Sas des ambulances
+en: Ambulance bay
+es: Entrada de ambulancias
+
+fr: Couloir des urgences
+en: Emergency corridor
+es: Pasillo de urgencias
+
+fr: Accueil
+en: Reception
+es: Recepción
+
+fr: Cafétéria Rusty's
+en: Rusty's cafeteria
+es: Cafetería Rusty's
+
+fr: Box d'examen
+en: Exam room
+es: Box de examen
+
+fr: Pharmacie
+en: Pharmacy
+es: Farmacia
+
+fr: Toilettes
+en: Toilets
+es: Aseos
+
+fr: Radiologie
+en: Radiology
+es: Radiología
+
+fr: Hall
+en: Hall
+es: Vestíbulo
+
+fr: Entrée
+en: Entrance
+es: Entrada
+
+fr: Salle de garde
+en: Staff room
+es: Sala de guardia
+
+fr: Consultations
+en: Consulting rooms
+es: Consultas
+
+fr: Salle d'examen
+en: Examination room
+es: Sala de examen
+
+fr: Chambre de Mira
+en: Mira's room
+es: Habitación de Mira
+
+fr: Couloir de l'étage
+en: Upper corridor
+es: Pasillo superior
+
+fr: Poste infirmier
+en: Nurses' station
+es: Puesto de enfermería
+
+fr: Bureau du Dr Lask
+en: Dr Lask's office
+es: Despacho del Dr. Lask
+
+fr: Chambre 1
+en: Room 1
+es: Habitación 1
+
+fr: Chambre 2
+en: Room 2
+es: Habitación 2
+
+fr: Chambre 3
+en: Room 3
+es: Habitación 3
+
+fr: Bloc opératoire
+en: Operating theatre
+es: Quirófano
+
+fr: Couloir du sous-sol
+en: Basement corridor
+es: Pasillo del sótano
+
+fr: Local technique
+en: Technical room
+es: Cuarto técnico
+
+fr: Réserve
+en: Storeroom
+es: Almacén
+
+fr: Hydrothérapie
+en: Hydrotherapy
+es: Hidroterapia
+
+fr: Morgue
+en: Morgue
+es: Morgue
 
 # --- Objets ---
 

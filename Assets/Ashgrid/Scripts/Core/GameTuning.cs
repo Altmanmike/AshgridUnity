@@ -56,6 +56,6 @@ namespace Ashgrid
         public float battery = 240f;
 
         [Header("Inventaire")]
-        public int slots = 8;
+        public int slots = 12;
     }
 }

@@ -253,6 +253,9 @@ namespace Ashgrid.EditorTools
                 f.lift.here = System.Array.IndexOf(floors, f);
                 f.lift.stops = floors.Select(o => new Lift.Stop { label = o.name, arrival = o.arrival }).ToArray();
             }
+            var map = game.AddComponent<LevelMap>();
+            map.cell = C;
+            map.floors = floors.Select(f => HospitalBuilder.MapFloor(f.name, f.y, f.plan, f.rooms, f.defs.Select(d => (d, f.Door(d))))).ToArray();
             // chaque étage a son orage : un seul suffit
             foreach (var storm in Object.FindObjectsByType<StormLightning>().Skip(1)) Object.DestroyImmediate(storm.gameObject);
             foreach (var storm in Object.FindObjectsByType<StormLightning>()) storm.transform.SetParent(game.transform);
@@ -513,6 +516,9 @@ namespace Ashgrid.EditorTools
                 HospitalBuilder.Put(model, cur.furniture, new Vector3(x, 0f, south + 0.375f), 180f, "Cuvette");
                 HospitalBuilder.Put("toilet_flushBox", cur.furniture, new Vector3(x, 0f, south + 0.31f), 180f, "Chasse d'eau");
             }
+            // une cache par terre dans la dernière cabine, et des bandages oubliés devant les lavabos
+            Supply(data, "ammo", 6, new Vector3(28.95f, 0f, south + 0.75f), "medicine_box_C");
+            Supply(data, "bandage", 1, new Vector3(29.0f, 0f, 8.7f));
             foreach (var x in new[] { 26.5f, 27.8f, 29.1f }) HospitalBuilder.Put("toiletBoxWall", cur.furniture, new Vector3(x, 0f, south + 0.06f), 180f, "Cloison de WC");
             Against(Side.East, 30f, 8.2f, "sink"); Against(Side.East, 30f, 9.2f, "sink");
             Decal("decal_C", 27.5f, 7.8f, 0f);
@@ -627,7 +633,7 @@ namespace Ashgrid.EditorTools
             Against(Side.North, 17.5f, 26.1f, "bed_B", "Lit"); Against(Side.North, 17.5f, 28.9f, "bed_B", "Lit");
             var night1 = Against(Side.North, 17.5f, 27.5f, "cupboard_B", "Chevet");
             Against(Side.East, 30f, 13.4f, "sink");
-            At("stool", 27.5f, 15.6f, 10f);
+            At("stool", 28.5f, 13.2f, 10f);   // près du lavabo : entre les lits, il barrait l'accès au chevet
 
             // Chambre 2 x 0..7,5 z 5..10
             foreach (float x in new[] { 1f, 3.75f, 6.5f }) Against(Side.South, 5f, x, "bed_B", "Lit");
@@ -650,7 +656,7 @@ namespace Ashgrid.EditorTools
             foreach (float x in new[] { 0.8f, 6.7f }) Against(Side.North, 17.5f, x, "locker_A", "Bibliothèque");
             Against(Side.East, 7.5f, 14.3f, "bench", "Banquette");
             Against(Side.West, 0f, 14f, "heater_A");
-            HospitalBuilder.Poster(t, "plan_ville", new Vector3(7.5f, 1.8f, 14.3f), Vector3.left, 1.1f);
+            HospitalBuilder.WallMapAt(t, new Vector3(7.5f, 1.8f, 14.3f), Vector3.left, 1.1f);
 
             // Couloir x 0..30 z 10..12,5
             Against(Side.North, 12.5f, 11f, "bench", "Banc du couloir");
@@ -676,13 +682,12 @@ namespace Ashgrid.EditorTools
             Decal("decal_C", 17.5f, 21.8f, 0f);
 
             // --- énigmes : le digicode du vestiaire ---
-            var steel = PrefabFactory.HdrpMat("Metal_peint_use", new Color(0.33f, 0.36f, 0.34f), 0.15f, 0.32f);
-            var pad = HospitalBuilder.Box(t, "Digicode du vestiaire", new Vector3(19.2f, 1.35f, 12.41f), new Vector3(0.18f, 0.28f, 0.06f), steel);
+            var pad = Fixture(t, "digicode", "Digicode du vestiaire", new Vector3(19.2f, 1.35f, 12.437f), new Vector3(0f, 0f, -0.025f), new Vector3(0.18f, 0.27f, 0.05f));
             var kp = pad.AddComponent<KeypadLock>();
             kp.saveId = "vestiaire"; kp.label = "Vestiaire stérile"; kp.code = ClinicData.LockerCode;
             kp.audioSource = SoundWiring.Source3D(pad, 1f, 12f);
             kp.beepClip = SoundForge.Clip("switch"); kp.okClip = SoundForge.Clip("unlock"); kp.wrongClip = SoundForge.Clip("locked");
-            kp.led = Glow(pad.transform, new Vector3(19.2f, 1.55f, 12.3f), Color.red, 1.5f, 1.2f);
+            kp.led = Glow(pad.transform, new Vector3(19.2f, 1.53f, 12.3f), Color.red, 1.5f, 1.2f);
             var locker = cur.Door(LockerDoor);
             locker.requiredFlags = new[] { "code:vestiaire" };
             locker.flagMessage = "Un digicode à quatre chiffres commande la serrure.";
@@ -762,9 +767,10 @@ namespace Ashgrid.EditorTools
             Decal("decal_C", 20.5f, 20.2f, 25f);
 
             // --- énigmes : la vanne, puis les disjoncteurs ---
-            var valve = HospitalBuilder.Box(t, "Vanne de vidange", new Vector3(20.6f, 1.1f, 17.32f), new Vector3(0.35f, 0.35f, 0.24f), steel);
-            foreach (float y in new[] { 0.45f, 2.4f })
-                HospitalBuilder.Box(t, "Conduite de vidange", new Vector3(20.6f, y, 17.36f), new Vector3(0.12f, y < 1f ? 0.95f : 2.3f, 0.12f), steel);
+            // la conduite descend du plafond au sol ; le volant manque, il reste le logement carré
+            var valve = Fixture(t, "vanne_murale", "Vanne de vidange", new Vector3(20.6f, 1.1f, 17.321f), new Vector3(0f, 0f, -0.11f), new Vector3(0.3f, 0.58f, 0.46f));
+            var pipe = valve.AddComponent<CapsuleCollider>();
+            pipe.radius = 0.07f; pipe.height = 3.05f; pipe.center = new Vector3(0f, 0.425f, 0f);
             var vs = valve.AddComponent<ItemSocket>();
             vs.requiredItem = data.items.Get("valve"); vs.saveId = "vanne";
             vs.examineMessage = "Une vanne de vidange. Le volant a disparu, il ne reste qu'un logement carré.";
@@ -772,7 +778,7 @@ namespace Ashgrid.EditorTools
             vs.afterMessage = "La morgue est vidée.";
             vs.audioSource = SoundWiring.Source3D(valve, 1.5f, 25f);
             vs.doneClip = SoundForge.Clip("slide");
-            vs.showWhenDone = ItemModel(t, "valve", new Vector3(20.6f, 1.1f, 17.14f), Quaternion.Euler(-90f, 0f, 0f), 1.4f);
+            vs.showWhenDone = ItemModel(t, "valve", new Vector3(20.6f, 1.1f, 16.911f), Quaternion.Euler(-90f, 0f, 0f), 1.15f);
             vs.showWhenDone.SetActive(false);
             var morgue = cur.Door(MorgueDoor);
             morgue.requiredFlags = new[] { "pose:vanne" };
@@ -897,6 +903,18 @@ namespace Ashgrid.EditorTools
             l.type = LightType.Point; l.color = c; l.range = range; l.intensity = candela; l.shadows = LightShadows.None;
             go.AddComponent<UnityEngine.Rendering.HighDefinition.HDAdditionalLightData>();
             return l;
+        }
+
+        /// <summary>Un appareil fixé au mur (modèle 3D), avec la boîte qui permet de le viser.</summary>
+        static GameObject Fixture(Transform parent, string model, string name, Vector3 at, Vector3 center, Vector3 size)
+        {
+            ObjectFactory.EnsureBuilt();
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(ObjectFactory.Prefab(model), parent);
+            go.name = name;
+            go.transform.position = at;
+            var box = go.AddComponent<BoxCollider>();
+            box.center = center; box.size = size;
+            return go;
         }
 
         static void Label(Transform parent, string text, Vector3 at)

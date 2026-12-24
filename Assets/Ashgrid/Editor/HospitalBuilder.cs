@@ -155,7 +155,10 @@ namespace Ashgrid.EditorTools
             var building = new GameObject("Batiment").transform;
             Shell(building);
             var doors = new GameObject("Portes").transform; doors.SetParent(building);
-            foreach (var d in Doors) PlaceDoor(doors, d, data);
+            var placed = Doors.Select(d => (d, PlaceDoor(doors, d, data))).ToArray();
+            var map = game.AddComponent<LevelMap>();
+            map.cell = C;
+            map.floors = new[] { MapFloor("Rez-de-chaussée", 0f, RdcPlan, RdcRooms, placed) };
 
             // --- mobilier ---
             var furniture = new GameObject("Mobilier").transform; furniture.SetParent(building);
@@ -400,13 +403,13 @@ namespace Ashgrid.EditorTools
             Poster(t, "menu_diner", new Vector3(28.75f, 1.85f, 17.5f), Vector3.back, 0.7f);        // Rusty's, au-dessus du comptoir
             Poster(t, "corvane_logo", new Vector3(16.25f, 2.25f, 17.5f), Vector3.back, 0.8f);      // accueil, mur nord
             Poster(t, "avis_disparition", new Vector3(15f, 1.55f, 12.9f), Vector3.right, 0.6f);    // accueil, mur ouest
-            Poster(t, "plan_ville", new Vector3(10f, 1.6f, 16f), Vector3.left, 1.1f);              // sas, mur est
+            WallMapAt(t, new Vector3(10f, 1.6f, 16f), Vector3.left, 1.1f);              // sas, mur est
         }
 
-        internal static void Poster(Transform parent, string image, Vector3 edge, Vector3 facing, float width)
+        internal static GameObject Poster(Transform parent, string image, Vector3 edge, Vector3 facing, float width)
         {
             var tex = UiImporter.Poster(image);
-            if (!tex) return;
+            if (!tex) return null;
             var go = GameObject.CreatePrimitive(PrimitiveType.Quad);
             go.name = "Affiche : " + image;
             Object.DestroyImmediate(go.GetComponent<Collider>());
@@ -420,7 +423,28 @@ namespace Ashgrid.EditorTools
             EditorUtility.SetDirty(m);
             go.GetComponent<Renderer>().sharedMaterial = m;
             GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic | StaticEditorFlags.ContributeGI);
+            return go;
         }
+
+        /// <summary>La carte au mur : une affiche qu'on peut prendre.</summary>
+        internal static void WallMapAt(Transform parent, Vector3 edge, Vector3 facing, float width)
+        {
+            var go = Poster(parent, "plan_ville", edge, facing, width);
+            if (!go) return;
+            go.name = "Carte au mur";
+            GameObjectUtility.SetStaticEditorFlags(go, 0);
+            var box = go.AddComponent<BoxCollider>(); box.isTrigger = true; box.size = new Vector3(1f, 1f, 0.12f);
+            var map = go.AddComponent<WallMap>();
+            map.takeClip = SoundForge.Clip("pickup");
+        }
+
+        /// <summary>Le plan d'un étage, pour l'écran de la carte.</summary>
+        internal static LevelMap.Floor MapFloor(string name, float y, string[] plan, Dictionary<char, Room> rooms, IEnumerable<(DoorDef def, Door door)> doors) => new()
+        {
+            name = name, y = y, rows = plan,
+            rooms = rooms.Select(r => new LevelMap.Room { key = r.Key.ToString(), name = r.Value.name }).ToArray(),
+            ways = doors.Select(d => new LevelMap.Way { c = d.def.c, r = d.def.r, wide = d.def.set == "Porte_large", door = d.door }).ToArray(),
+        };
 
         // --- lumières -------------------------------------------------------------------
 

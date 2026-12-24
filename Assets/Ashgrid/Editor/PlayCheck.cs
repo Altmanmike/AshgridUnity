@@ -191,13 +191,109 @@ namespace Ashgrid.EditorTools
             else if (night == 2 && t > 1.8f)
             {
                 File.WriteAllBytes($"{Out}/jeu_nuit_lampe.png", PackPreview.Grab(cam, 960, 540).EncodeToPNG());
-                bool ok = FusePanel(gm, p);
+                night = 3; nightT = Time.time;
+            }
+            else if (night >= 3 && Stance(p, t))
+            {
+                bool ok = FusePanel(gm, p) & stanceOk;
                 var stuck = ClinicCheck.GlassLeft();
                 report.AppendLine($"[Portes] vitres figées : {(stuck.Count == 0 ? "aucune" : string.Join(", ", stuck))}");
                 if (stuck.Count > 0 || husk && husk.Feigning == husk.Blood && husk.Current == EnemyBrain.State.Dead) ok = false;
-                Finish(ok ? 0 : 4, ok ? "terminé" : "ÉCHEC : voir [Tableau], [Portes] ou [Sang]");
+                Finish(ok ? 0 : 4, ok ? "terminé" : "ÉCHEC : voir [Repos], [Visée], [Tableau], [Portes] ou [Sang]");
             }
         }
+
+        static bool stanceOk = true;
+        static Vector3 footL, footR, hand;
+        static float facing;
+
+        /// <summary>À l'arrêt, les pieds ne bougent pas ; en visant, la vue vient se placer dans le dos du héros.</summary>
+        static bool Stance(Player p, float t)
+        {
+            Transform B(string n) => p.GetComponentsInChildren<Transform>().First(x => x.name == n);
+            if (night == 3)
+            {
+                p.Teleport(new Vector3(17.6f, 0f, 13.4f), 90f);
+                night = 4;
+            }
+            else if (night == 4 && t > 1.2f) { footL = B("LeftFoot").position; footR = B("RightFoot").position; hand = B("LeftHand").position; night = 5; }
+            else if (night == 5 && t > 2.4f)
+            {
+                float feet = Mathf.Max(Vector3.Distance(footL, B("LeftFoot").position), Vector3.Distance(footR, B("RightFoot").position));
+                bool ok = feet < 0.002f && B("LeftToeBase").position.y < 0.12f;
+                report.AppendLine($"[Repos] pieds : {feet * 1000f:0.0} mm de mouvement en 1,2 s, main : {Vector3.Distance(hand, B("LeftHand").position) * 1000f:0.0} mm, orteils à {B("LeftToeBase").position.y:0.00} m {(ok ? "(ok)" : "ÉCHEC")}");
+                stanceOk &= ok;
+                var lamp = new GameObject("Lampe photo").AddComponent<Light>();
+                lamp.gameObject.AddComponent<HDAdditionalLightData>();
+                lamp.type = LightType.Point; lamp.lightUnit = UnityEngine.Rendering.LightUnit.Candela; lamp.intensity = 40f; lamp.range = 6f;
+                lamp.transform.position = p.transform.position + new Vector3(1.6f, 2f, -1.4f);
+                int i = 0;
+                foreach (var from in new[] { new Vector3(2.2f, 1.2f, -0.7f), new Vector3(0.1f, 1.2f, -2.3f) })
+                {
+                    close.transform.position = p.transform.position + from; close.transform.LookAt(p.transform.position + Vector3.up * 0.9f);
+                    File.WriteAllBytes($"{Out}/repos_{i++}.png", PackPreview.Grab(close, 500, 700).EncodeToPNG());
+                }
+                Object.DestroyImmediate(lamp.gameObject);
+                facing = p.transform.eulerAngles.y;
+                p.Cam.SnapBehind(facing + 130f);
+                p.Weapon.ForceAim = true;
+                night = 6; nightT = Time.time;
+            }
+            else if (night == 6 && t > 1f)
+            {
+                float cam = Mathf.Abs(Mathf.DeltaAngle(p.Cam.Yaw, facing)), body = Mathf.Abs(Mathf.DeltaAngle(p.transform.eulerAngles.y, facing));
+                bool ok = p.Weapon.Aiming && cam < 2f && body < 2f;
+                report.AppendLine($"[Visée] vue tournée de 130° puis visée : écart de la vue {cam:0.0}°, du héros {body:0.0}° {(ok ? "(ok)" : "ÉCHEC")}");
+                stanceOk &= ok;
+                p.Weapon.ForceAim = false;
+                // le plus loin devant le héros, le plus proche dans son dos
+                duo = EnemyBrain.All.Where(e => e.Current != EnemyBrain.State.Dead).OrderByDescending(e => e.Current == EnemyBrain.State.Dormant).Take(2).ToArray();
+                foreach (var e in duo) e.Wake();
+                if (duo.Length < 2) { report.AppendLine("[Visée] ÉCHEC : pas deux monstres debout pour l'essai"); stanceOk = false; return true; }
+                Put(duo[0], p.transform.position + Vector3.right * 5f); Put(duo[1], p.transform.position + Vector3.left * 3f);
+                p.Cam.SnapBehind(90f);
+                night = 7; nightT = Time.time;
+            }
+            else if (night == 7 && t > 0.1f) { p.Weapon.ForceAim = true; night = 8; nightT = Time.time; }
+            else if (night == 8 && t > 0.7f)
+            {
+                var hits = Physics.RaycastAll(p.Cam.AimRay, 20f, ~0, QueryTriggerInteraction.Ignore).Where(h => !h.transform.IsChildOf(p.transform)).OrderBy(h => h.distance).ToArray();
+                var on = hits.Length > 0 ? hits[0].transform.GetComponentInParent<EnemyBrain>() : null;
+                bool ok = p.Weapon.Aiming && on == duo[1];
+                report.AppendLine($"[Visée] un monstre à {Vector3.Distance(p.transform.position, duo[0].transform.position):0.0} m devant, un à {Vector3.Distance(p.transform.position, duo[1].transform.position):0.0} m derrière : le viseur est sur {(on == duo[1] ? "le plus proche" : on == duo[0] ? "le plus loin" : hits.Length > 0 ? hits[0].transform.name : "rien")} {(ok ? "(ok)" : "ÉCHEC")}");
+                File.WriteAllBytes($"{Out}/visee_auto.png", PackPreview.Grab(p.Cam.Camera, 960, 540).EncodeToPNG());
+                stanceOk &= ok;
+                p.Weapon.ForceAim = false;
+                // le plus proche passe derrière un mur : c'est l'autre qui doit être visé
+                bool hidden = false;
+                foreach (var side in new[] { Vector3.forward, Vector3.back })
+                    for (float d = 1.5f; d < 4.5f && !hidden; d += 0.5f)
+                    {
+                        var at = p.transform.position + side * d;
+                        if (!Physics.Linecast(p.ChestPosition, at + Vector3.up * 1.2f, out var wall, ~0, QueryTriggerInteraction.Ignore) || wall.transform.IsChildOf(p.transform) || wall.transform.GetComponentInParent<EnemyBrain>()) continue;
+                        if (!UnityEngine.AI.NavMesh.SamplePosition(at, out var spot, 0.3f, UnityEngine.AI.NavMesh.AllAreas)) continue;
+                        Put(duo[1], spot.position); hidden = true;
+                    }
+                if (!hidden) { report.AppendLine("[Visée] ÉCHEC : pas d'endroit derrière un mur pour l'essai"); stanceOk = false; return true; }
+                Put(duo[0], p.transform.position + Vector3.right * 5f);
+                night = 9; nightT = Time.time;
+            }
+            else if (night == 9 && t > 0.2f) { p.Weapon.ForceAim = true; night = 10; nightT = Time.time; }
+            else if (night == 10 && t > 0.1f)
+            {
+                bool ok = p.Cam.Aimed == duo[0];
+                report.AppendLine($"[Visée] un monstre à {Vector3.Distance(p.transform.position, duo[1].transform.position):0.0} m derrière un mur, un autre à {Vector3.Distance(p.transform.position, duo[0].transform.position):0.0} m en vue : {(p.Cam.Aimed == duo[0] ? "celui en vue" : p.Cam.Aimed ? "celui derrière le mur" : "aucun")} est visé {(ok ? "(ok)" : "ÉCHEC")}");
+                stanceOk &= ok;
+                p.Weapon.ForceAim = false;
+                foreach (var e in duo) e.gameObject.SetActive(false);
+                return true;
+            }
+            return false;
+        }
+
+        static EnemyBrain[] duo;
+
+        static void Put(EnemyBrain e, Vector3 at) { e.SpeedFactor = 0f; e.GetComponent<UnityEngine.AI.NavMeshAgent>().Warp(at); }
 
         /// <summary>Le tableau de la radiologie : contre le mur, proposé au héros, et le fusible apparaît dans son logement.</summary>
         static bool FusePanel(GameManager gm, Player p)

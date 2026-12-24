@@ -50,9 +50,9 @@ namespace Ashgrid.EditorTools
         public static GameObject Prefab(string id) => AssetDatabase.LoadAssetAtPath<GameObject>($"{PrefabDir}/{id}.prefab");
 
         /// <summary>Ce qui fait partie du décor : pas de boîte pour le viser.</summary>
-        static readonly HashSet<string> Decor = new() { "pistol", "tableau", "fusible_pose" };
+        static readonly HashSet<string> Decor = new() { "pistol", "tableau", "fusible_pose", "digicode", "vanne_murale" };
 
-        public static void EnsureBuilt() { if (!Prefab("pistol") || !Prefab("tableau")) Build(); BloodFactory.EnsureBuilt(); Spark(); }
+        public static void EnsureBuilt() { if (new[] { "pistol", "tableau", "digicode", "vanne_murale" }.Any(id => !Prefab(id))) Build(); BloodFactory.EnsureBuilt(); Spark(); }
 
         [InitializeOnLoadMethod]
         static void Auto() => EditorApplication.delayCall += () => { if (!EditorApplication.isPlayingOrWillChangePlaymode) Spark(); };
@@ -152,8 +152,9 @@ namespace Ashgrid.EditorTools
         // --- contrôle --------------------------------------------------------------------------------------------
 
         /// <summary>Comme en jeu (<see cref="Interactor"/>) : d'au moins un endroit où le héros peut se tenir, l'objet lui est proposé.</summary>
-        static bool Offered(Pickup pk)
+        static int Offered(Pickup pk)
         {
+            int from = 0;
             var near = new Collider[64];
             for (int i = 0; i < 48; i++)
             {
@@ -163,9 +164,9 @@ namespace Ashgrid.EditorTools
                 if (!pk.InReach(origin)) continue;
                 int n = Physics.OverlapSphereNonAlloc(origin, 2.2f, near, ~0, QueryTriggerInteraction.Collide);
                 if (!near.Take(n).Any(c => c.GetComponentInParent<Interactable>() == pk)) continue;
-                if (!Interactor.Hidden(origin, pk, null, ~0)) return true;
+                if (!Interactor.Hidden(origin, pk, null, ~0)) from++;
             }
-            return false;
+            return from;
         }
 
         /// <summary>
@@ -202,10 +203,11 @@ namespace Ashgrid.EditorTools
                         foreach (var r in rs) b.Encapsulate(r.bounds);
                         // ce qui le porte : le premier solide sous lui (les meubles sans volume de collision ne comptent pas)
                         float gap = Physics.Raycast(b.center + Vector3.up * 0.3f, Vector3.down, out var hit, 3f, ~0, QueryTriggerInteraction.Ignore) ? b.min.y - hit.point.y : 9f;
-                        bool offered = Offered(pk);
+                        int spots = Offered(pk);
+                        bool offered = spots >= 3;
                         bool ok = !cube && offered;
                         if (!ok) bad++;
-                        report.AppendLine($"[{(ok ? "ok" : "ÉCHEC")}] {scene} : {pk.item.id} {b.center:0.00}, écart au support {gap:0.000} m{(cube ? " : encore un volume de base" : "")}{(offered ? "" : " : JAMAIS PROPOSÉ au héros")}");
+                        report.AppendLine($"[{(ok ? "ok" : "ÉCHEC")}] {scene} : {pk.item.id} {b.center:0.00}, écart au support {gap:0.000} m{(cube ? " : encore un volume de base" : "")}{(offered ? "" : " : TROP DIFFICILE À PRENDRE")}, {spots} endroits sur 48");
                         if (!done.Add(pk.item.id)) continue;
                         var from = b.center + new Vector3(0.45f, 0.75f, -0.6f);
                         foreach (var a in new[] { 0f, 90f, 180f, 270f })   // du côté où rien ne cache l'objet

@@ -46,4 +46,4 @@ MonoBehaviour:
   playerHp: 100
   healAmount: 55
   battery: 240
-  slots: 8
+  slots: 12

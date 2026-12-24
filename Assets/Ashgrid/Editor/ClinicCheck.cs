@@ -83,6 +83,7 @@ namespace Ashgrid.EditorTools
                     Check(picks.All(k => !k.InReach(k.FocusPosition + Vector3.right * 1.75f)), "aucun objet n'est proposé à 1,75 m");
                     Options(gm);
                     Chest(gm, p);
+                    Map(gm, p);
                     gm.LevelEnded += (_, _) => ended = true;
                     p.Health.Hurt += amount => specialHp += amount;
                     p.Inventory.Bag.Clear();
@@ -98,6 +99,7 @@ namespace Ashgrid.EditorTools
                     Check(Objectives.Leads(gm).Count == 5, $"chaque porte essayée devient une piste ({Objectives.Leads(gm).Count} sur 5)");
                     break;
                 case 1:
+                    if (!Application.isBatchMode) { step = 1; if (Screens(gm, p)) Finish(); break; }   // ScreensWindow : les menus seulement
                     if (!BehindDoor(consult, p)) { step = 1; break; }
                     if (gunStep == 0)
                     {
@@ -121,7 +123,12 @@ namespace Ashgrid.EditorTools
                     int a = Slot(p, "valve_wheel"), b = Slot(p, "valve_stem");
                     p.Inventory.Combine(a, b, gm.recipes);
                     Check(Slot(p, "valve") >= 0, "volant + axe = volant monté");
-                    Find<ItemSocket>("Vanne").Interact(p);
+                    var valve = Find<ItemSocket>("Vanne");
+                    var vat = valve.transform.position;
+                    LitPhoto("vanne_vide", vat + new Vector3(-0.7f, 0.5f, -1.4f), vat);
+                    Check(!Interactor.Hidden(vat + new Vector3(0f, 0f, -1.2f), valve, null, ~0), "la vanne est proposée de face");
+                    valve.Interact(p);
+                    LitPhoto("vanne_posee", vat + new Vector3(-0.7f, 0.5f, -1.4f), vat);
                     morgue.Interact(p);
                     Check(morgue.IsOpen, "la vanne libère la morgue");
                     Enter(p, new Vector3(18.2f, Down, 19.6f));
@@ -135,6 +142,10 @@ namespace Ashgrid.EditorTools
                     Take(p, "tech_key"); tech.Interact(p);
                     Check(tech.IsOpen, "la clé ouvre le local technique");
                     var pad = Find<KeypadLock>("Digicode");
+                    var kat = pad.transform.position;
+                    LitPhoto("digicode", kat + new Vector3(-0.25f, 0.1f, -0.65f), kat);
+                    Check(!Interactor.Hidden(kat + new Vector3(0f, -0.2f, -1f), pad, null, ~0), "le digicode est proposé de face");
+                    Labels();
                     Check(!pad.TryCode("0000"), "mauvais code refusé");
                     Check(pad.TryCode(ClinicData.LockerCode), "bon code accepté");
                     locker.Interact(p);
@@ -196,6 +207,67 @@ namespace Ashgrid.EditorTools
             hud.CloseScreen();
         }
 
+        static int screenStep;
+
+        /// <summary>À lancer sans -batchmode (sans fenêtre, Unity ne dessine pas les menus) : photographie les écrans, puis quitte.</summary>
+        public static void ScreensWindow()
+        {
+            var game = EditorWindow.GetWindow(typeof(Editor).Assembly.GetType("UnityEditor.GameView"));
+            game.maximized = true; game.Focus();
+            RunBatch();
+        }
+
+        /// <summary>Les écrans tels que le joueur les voit : carte de chaque étage, malle, inventaire (clinique_ecran_*.png).</summary>
+        static bool Screens(GameManager gm, Player p)
+        {
+            var names = new[] { "carte", "malle", "inventaire" };
+            if (HudGui.Shot)
+            {
+                if (!HudGui.ShotDone) { if (--shotWait >= 0) return false; Check(false, "écran jamais dessiné"); return true; }
+                var rt = HudGui.Shot; var old = RenderTexture.active; RenderTexture.active = rt;
+                var img = new Texture2D(rt.width, rt.height, TextureFormat.RGB24, false);
+                img.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0); img.Apply(); RenderTexture.active = old;
+                File.WriteAllBytes($"{Out}/clinique_ecran_{names[screenStep]}.png", img.EncodeToPNG());
+                HudGui.Shot = null; Object.FindAnyObjectByType<HudGui>().CloseScreen();
+                report.AppendLine($"[info] écran photographié : {names[screenStep]}");
+                if (++screenStep >= names.Length) return true;
+            }
+            var heal = gm.items.Get("heal");
+            if (screenStep == 0) { p.Teleport(new Vector3(16.25f, 0f, 5f), 0f); Physics.SyncTransforms(); gm.OpenMap(); }
+            else
+            {
+                p.Health.SetHp(p.Health.MaxHp);
+                p.Inventory.Add(heal, 1); gm.Storage("malle").Add(heal, 1);
+                gm.OpenStorage("malle");
+                Object.FindAnyObjectByType<HudGui>().ClickSlot(screenStep == 1 ? gm.Storage("malle") : p.Inventory.Bag, 0, gm.Storage("malle"), 50f + screenStep);
+            }
+            HudGui.ShotDone = false; shotWait = 400;
+            HudGui.Shot = new RenderTexture(UnityEngine.Screen.width, UnityEngine.Screen.height, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+            return false;
+        }
+        static int shotWait;
+
+        /// <summary>La carte : chaque objet et chaque énigme dans une pièce, les pièces vues se colorent, la carte murale montre le reste.</summary>
+        static void Map(GameManager gm, Player p)
+        {
+            var map = LevelMap.Instance;
+            Check(map && map.floors.Length == 3, "la carte a trois étages");
+            int things = Object.FindObjectsByType<Pickup>().Length + Object.FindObjectsByType<DocumentNote>().Length + Object.FindObjectsByType<ItemSocket>().Length + 4 + Object.FindObjectsByType<Boss>().Length;
+            int marks = map.marks.Count(m => !m.Fixed);
+            Check(marks >= things - 3, $"tout est placé sur la carte ({marks} repères)");
+            Check(map.floors.All(f => f.rooms.All(r => f.rows.Any(row => row.Contains(r.key)))), "chaque pièce nommée existe sur le plan");
+            Check(!map.HasPlan && map.StateOf(2, 'J') == LevelMap.State.Hidden, "le bureau, jamais visité, est caché");
+            Object.FindAnyObjectByType<WallMap>().Interact(p);
+            Object.FindAnyObjectByType<HudGui>().CloseScreen();
+            Check(map.HasPlan && !Object.FindAnyObjectByType<WallMap>(), "la carte du mur se prend, et disparaît du mur");
+            gm.Flags.Set("piece:Clinique:1:T");
+            Check(map.StateOf(1, 'T') == LevelMap.State.Open && map.Left(1, 'T') == 2, $"toilettes : 2 objets à trouver ({map.Left(1, 'T')})");
+            foreach (var pk in Object.FindObjectsByType<Pickup>().Where(k => map.Locate(k.transform.position, out int f, out _, out char room) && f == 1 && room == 'T').ToArray()) pk.Interact(p);
+            Check(map.StateOf(1, 'T') == LevelMap.State.Done, "une fois vidée, la pièce est marquée terminée");
+            foreach (var k in "AXKD") gm.Flags.Set("piece:Clinique:1:" + k);
+            p.Inventory.Bag.Clear();
+        }
+
         static bool walked, glinted;
 
         static void LitPhoto(string name, Vector3 from, Vector3 to)
@@ -206,6 +278,30 @@ namespace Ashgrid.EditorTools
             l.transform.position = from + Vector3.up * 0.4f;
             Photo(name, from, to);
             Object.DestroyImmediate(l.gameObject);
+        }
+
+        /// <summary>Les étiquettes du sous-sol se lisent de face et ne traversent pas les murs. L'écriture d'Unity sert de témoin : elle, on la voit.</summary>
+        static void Labels()
+        {
+            var all = Object.FindObjectsByType<TextMesh>();
+            var cam = new GameObject("Photo").AddComponent<Camera>();
+            cam.gameObject.AddComponent<UnityEngine.Rendering.HighDefinition.HDAdditionalCameraData>();
+            cam.fieldOfView = 65f; cam.nearClipPlane = 0.05f; cam.enabled = false;
+            int Pink(Vector3 from)
+            {
+                cam.transform.position = from; cam.transform.LookAt(all[0].transform.position);
+                return PackPreview.Grab(cam, 960, 540).GetPixels32().Count(c => c.r > c.g + 50 && c.b > c.g + 50);
+            }
+            LitPhoto("disjoncteurs", all[0].transform.position + new Vector3(-0.6f, 0.2f, 2f), all[0].transform.position + Vector3.left * 0.6f);
+            var before = all.Select(m => (m.color, m.GetComponent<MeshRenderer>().sharedMaterial)).ToArray();
+            foreach (var m in all) m.color = Color.magenta;
+            var far = new[] { new Vector3(18.2f, Down + 1.6f, 19.6f), new Vector3(17f, Down + 1.6f, 14.6f), new Vector3(16f, Down + 1.6f, 8f) };
+            int front = Pink(all[0].transform.position + Vector3.forward * 1.8f), through = far.Sum(Pink);
+            foreach (var m in all) m.GetComponent<MeshRenderer>().sharedMaterial = m.font.material;
+            int old = far.Sum(Pink);
+            for (int i = 0; i < all.Length; i++) { all[i].color = before[i].color; all[i].GetComponent<MeshRenderer>().sharedMaterial = before[i].sharedMaterial; }
+            Object.DestroyImmediate(cam.gameObject);
+            Check(front > 200 && through == 0 && old > 0, $"les {all.Length} étiquettes ne traversent plus les murs (points visibles : {front} de face, {through} à travers les murs, {old} avec l'ancienne écriture)");
         }
 
         static float bledAt = -1f, bledWidth;

@@ -28,7 +28,11 @@ namespace Ashgrid
         /// <summary>Quelque chose se trouve entre le héros et l'objet. Le support contre lequel il est posé ne compte pas.</summary>
         public static bool Hidden(Vector3 origin, Interactable it, Transform self, LayerMask occluders)
         {
-            var at = it.SightPosition;
+            return Blocked(origin, it, it.SightPosition, self, occluders) && (it.SightLift <= 0f || Blocked(origin, it, it.SightPosition + Vector3.up * it.SightLift, self, occluders));
+        }
+
+        static bool Blocked(Vector3 origin, Interactable it, Vector3 at, Transform self, LayerMask occluders)
+        {
             if (!Physics.Linecast(origin, at, out var hit, occluders, QueryTriggerInteraction.Ignore)) return false;
             if (hit.transform.IsChildOf(it.transform) || self && hit.transform.IsChildOf(self)) return false;
             return (hit.point - at).sqrMagnitude > 0.05f * 0.05f;

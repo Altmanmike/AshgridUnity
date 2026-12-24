@@ -14,7 +14,7 @@ namespace Ashgrid
         public bool invertY;
 
         InputActionMap map;
-        InputAction move, look, lookStick, run, aim, fire, reload, interact, lamp, inventory, journal, knife, pause, gun1, gun2, wheel, swap;
+        InputAction move, look, lookStick, run, aim, fire, reload, interact, lamp, inventory, journal, chart, knife, pause, gun1, gun2, wheel, swap;
 
         public Vector2 Move => map != null && map.enabled ? Vector2.ClampMagnitude(move.ReadValue<Vector2>(), 1f) : Vector2.zero;
         /// <summary>Rotation de caméra demandée cette image (degrés).</summary>
@@ -41,6 +41,7 @@ namespace Ashgrid
         /// <summary>Lu même quand le jeu est en pause (pour fermer les écrans).</summary>
         public bool InventoryPressed => inventory.WasPressedThisFrame();
         public bool JournalPressed => journal.WasPressedThisFrame();
+        public bool MapPressed => chart.WasPressedThisFrame();
         public bool PausePressed => pause.WasPressedThisFrame();
 
         void Awake()
@@ -76,6 +77,9 @@ namespace Ashgrid
             inventory.AddBinding("<Gamepad>/buttonNorth");
             journal = ui.AddAction("Journal", InputActionType.Button, "<Keyboard>/j");
             journal.AddBinding("<Gamepad>/select");
+            // la lettre M du clavier, où qu'elle soit (AZERTY, QWERTY)
+            chart = ui.AddAction("Carte", InputActionType.Button, "<Keyboard>/#(m)");
+            chart.AddBinding("<Gamepad>/dpad/down");
             pause = ui.AddAction("Pause", InputActionType.Button, "<Keyboard>/escape");
             pause.AddBinding("<Gamepad>/start");
             ui.Enable();

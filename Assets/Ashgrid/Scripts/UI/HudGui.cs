@@ -8,7 +8,7 @@ namespace Ashgrid
     /// écran titre et choix du personnage, invites, munitions, viseur, sang, inventaire avec icônes,
     /// rangements, documents sur papier, pause, commandes et mort.
     /// </summary>
-    public class HudGui : MonoBehaviour
+    public partial class HudGui : MonoBehaviour
     {
         public HudArt art;
         [Tooltip("Montre l'écran titre au lancement (désactiver pour tester une scène directement).")]
@@ -24,7 +24,7 @@ namespace Ashgrid
         static bool titleDone;
         static string chosenHero;
 
-        enum Screen { None, Title, Hero, Keys, Inventory, Storage, Document, Pause, Dead, Keypad, End, Lift, Options, Journal }
+        enum Screen { None, Title, Hero, Keys, Inventory, Storage, Document, Pause, Dead, Keypad, End, Lift, Options, Journal, Map }
 
         GameManager gm;
         Player player;
@@ -59,6 +59,7 @@ namespace Ashgrid
             gm.Message += (t, s) => { messages.Add((t, Time.unscaledTime + s)); if (messages.Count > 3) messages.RemoveAt(0); };
             gm.DocumentOpened += d => { doc = d; fromJournal = false; Open(Screen.Document); };
             gm.KeypadOpened += k => { keypad = k; typed = ""; Open(Screen.Keypad); };
+            gm.MapOpened += OpenMap;
             gm.LiftOpened += l => { lift = l; Open(Screen.Lift); };
             gm.LevelEnded += (t, s) => { endTitle = t; endText = s; Open(Screen.End); };
             gm.StorageOpened += c => { storage = c; Open(Screen.Storage); };
@@ -87,12 +88,17 @@ namespace Ashgrid
             {
                 if (screen == Screen.None) Open(Screen.Inventory);
                 else if (screen == Screen.Document) CloseDocument();
-                else if (screen is Screen.Inventory or Screen.Storage or Screen.Journal) Close();
+                else if (screen is Screen.Inventory or Screen.Storage or Screen.Journal or Screen.Map) Close();
             }
             else if (input.JournalPressed)
             {
                 if (screen is Screen.None or Screen.Inventory) Open(Screen.Journal);
                 else if (screen == Screen.Journal) Close();
+            }
+            else if (input.MapPressed)
+            {
+                if (screen is Screen.None or Screen.Inventory or Screen.Journal) OpenMap();
+                else if (screen == Screen.Map) Close();
             }
             else if (input.PausePressed)
             {
@@ -100,7 +106,7 @@ namespace Ashgrid
                 else if (screen == Screen.Keys) screen = back;
                 else if (screen == Screen.Options) CloseOptions();
                 else if (screen == Screen.Document) CloseDocument();
-                else if (screen is Screen.Inventory or Screen.Storage or Screen.Journal or Screen.Pause or Screen.Keypad or Screen.Lift) Close();
+                else if (screen is Screen.Inventory or Screen.Storage or Screen.Journal or Screen.Map or Screen.Pause or Screen.Keypad or Screen.Lift) Close();
             }
             if (player.Weapon && (player.Weapon.Aiming || player.Weapon.Reloading || player.Weapon.JustSwapped)) ammoShowT = 2.5f;
             ammoShowT -= Time.unscaledDeltaTime;
@@ -247,6 +253,33 @@ namespace Ashgrid
             Styles();
             float w = UnityEngine.Screen.width, h = UnityEngine.Screen.height;
             GUI.depth = 0;
+#if UNITY_EDITOR
+            // contrôle automatique : l'écran est dessiné dans une image
+            if (Shot)
+            {
+                w = Shot.width; h = Shot.height;
+                if (Event.current.type == EventType.Repaint)
+                {
+                    var before = RenderTexture.active;
+                    RenderTexture.active = Shot;
+                    GL.PushMatrix(); GL.LoadPixelMatrix(0, w, h, 0); GL.Clear(true, true, Color.black);
+                    Screens(w, h);
+                    GL.PopMatrix();
+                    RenderTexture.active = before;
+                    ShotDone = true;
+                    return;
+                }
+            }
+#endif
+            Screens(w, h);
+        }
+
+#if UNITY_EDITOR
+        public static RenderTexture Shot; public static bool ShotDone;
+#endif
+
+        void Screens(float w, float h)
+        {
 
             if (SaveSystem.Loading) { LoadingScreen(w, h); return; }
             if (screen == Screen.None) GameplayHud(w, h);
@@ -259,6 +292,7 @@ namespace Ashgrid
                     case Screen.Keys: KeysScreen(w, h); return;
                     case Screen.Options: OptionsScreen(w, h); return;
                     case Screen.Journal: JournalScreen(w, h); break;
+                    case Screen.Map: MapScreen(w, h); break;
                     case Screen.Inventory: InventoryScreen(w, h, null); break;
                     case Screen.Storage: InventoryScreen(w, h, storage); break;
                     case Screen.Document: DocumentScreen(w, h); break;
@@ -453,9 +487,10 @@ namespace Ashgrid
                 { "R", "recharger" },
                 { "F", "allumer / éteindre la lampe d'épaule" },
                 { "E", "ouvrir, ramasser, lire, sauvegarder" },
-                { "Tab / I", "inventaire (8 cases)" },
+                { "Tab / I", "inventaire (12 cases)" },
                 { "C (inventaire)", "combiner deux objets" },
                 { "J", "journal : objectif et documents lus" },
+                { "M", "carte : pièces, objets, énigmes" },
                 { "Échap", "pause" },
             };
             var kst = new GUIStyle(label) { alignment = TextAnchor.MiddleRight, fontStyle = FontStyle.Bold, normal = { textColor = Cyan } };
@@ -641,11 +676,12 @@ namespace Ashgrid
             Write(new Rect(x, top + 232f, statusW, 24f), "OBJECTIF", new GUIStyle(title) { fontSize = 15 });
             Write(new Rect(x, top + 258f, statusW - 20f, 80f), Objectives.Current(gm), new GUIStyle(label) { fontSize = 15 });
             if (Button(new Rect(x, top + 344f, statusW - 20f, 40f), "Journal (J)")) { Open(Screen.Journal); return; }
+            if (Button(new Rect(x, top + 392f, statusW - 20f, 40f), "Carte (M)", LevelMap.Instance)) { OpenMap(); return; }
             x += statusW + 40f;
 
             // sac
             Write(new Rect(x, top - 6f, gridW, 30f), "INVENTAIRE", new GUIStyle(title) { fontSize = 15 });
-            var gridRect = new Rect(x, top + 30f, gridW, 2 * cell + gap);
+            var gridRect = new Rect(x, top + 30f, gridW, Mathf.CeilToInt(inv.Capacity / 4f) * (cell + gap) - gap);
             SlotGrid(inv, gridRect, 4, cell, gap, true, other);
             float y = gridRect.yMax + 16f;
             string text = detail;
@@ -661,7 +697,7 @@ namespace Ashgrid
             // actions
             bool has = selected >= 0 && !inv[selected].IsEmpty;
             var sl = has ? inv[selected] : default;
-            float bx = x, bw = 128f;
+            float bx = x, bw = other != null ? (gridW - 24f) / 4f : 128f;
             if (Button(new Rect(bx, y, bw, 40f), has && sl.item.use == ItemUse.Weapon ? "Prendre en main" : "Utiliser",
                 has && sl.item.use != ItemUse.None && (sl.item.use != ItemUse.Weapon || player.Weapon && player.Weapon.CanEquip(sl.item)))) Use(selected);
             bx += bw + 8f;
@@ -931,6 +967,8 @@ namespace Ashgrid
             Write(new Rect(0, y, w, 50f), "PAUSE", new GUIStyle(title) { fontSize = 28, alignment = TextAnchor.MiddleCenter });
             y += 80f;
             if (Button(new Rect(x, y, 280f, 46f), "Reprendre")) Close();
+            y += 56f;
+            if (Button(new Rect(x, y, 280f, 46f), "Carte", LevelMap.Instance)) { OpenMap(); return; }
             if (Button(new Rect(x, y + 56f, 280f, 46f), "Charger la sauvegarde", SaveSystem.Exists())) { Time.timeScale = 1f; gm.UiOpen = false; SaveSystem.Load(); }
             if (Button(new Rect(x, y + 112f, 280f, 46f), "Options")) { back = Screen.Pause; screen = Screen.Options; }
             if (Button(new Rect(x, y + 168f, 280f, 46f), "Commandes")) { back = Screen.Pause; screen = Screen.Keys; }
