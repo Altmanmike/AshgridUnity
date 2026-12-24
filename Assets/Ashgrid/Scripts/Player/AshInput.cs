@@ -14,7 +14,7 @@ namespace Ashgrid
         public bool invertY;
 
         InputActionMap map;
-        InputAction move, look, lookStick, run, aim, fire, reload, interact, lamp, inventory, knife, pause;
+        InputAction move, look, lookStick, run, aim, fire, reload, interact, lamp, inventory, journal, knife, pause, gun1, gun2, wheel, swap;
 
         public Vector2 Move => map != null && map.enabled ? Vector2.ClampMagnitude(move.ReadValue<Vector2>(), 1f) : Vector2.zero;
         /// <summary>Rotation de caméra demandée cette image (degrés).</summary>
@@ -23,8 +23,8 @@ namespace Ashgrid
             get
             {
                 if (map == null || !map.enabled) return Vector2.zero;
-                var d = look.ReadValue<Vector2>() * mouseSensitivity + lookStick.ReadValue<Vector2>() * (stickSensitivity * Time.deltaTime);
-                if (invertY) d.y = -d.y;
+                var d = (look.ReadValue<Vector2>() * mouseSensitivity + lookStick.ReadValue<Vector2>() * (stickSensitivity * Time.deltaTime)) * GameSettings.Sensitivity;
+                if (invertY != GameSettings.InvertY) d.y = -d.y;
                 return d;
             }
         }
@@ -35,8 +35,12 @@ namespace Ashgrid
         public bool InteractPressed => map.enabled && interact.WasPressedThisFrame();
         public bool LampPressed => map.enabled && lamp.WasPressedThisFrame();
         public bool KnifePressed => map.enabled && knife.WasPressedThisFrame();
+        /// <summary>Arme demandée : 1 (pistolet), 2 (fusil), -1 (l'autre : molette, croix droite de la manette), 0 (aucune).</summary>
+        public int GunPressed => !map.enabled ? 0 : gun1.WasPressedThisFrame() ? 1 : gun2.WasPressedThisFrame() ? 2
+            : swap.WasPressedThisFrame() || wheel.WasPressedThisFrame() ? -1 : 0;
         /// <summary>Lu même quand le jeu est en pause (pour fermer les écrans).</summary>
         public bool InventoryPressed => inventory.WasPressedThisFrame();
+        public bool JournalPressed => journal.WasPressedThisFrame();
         public bool PausePressed => pause.WasPressedThisFrame();
 
         void Awake()
@@ -59,11 +63,19 @@ namespace Ashgrid
             lamp = Button("Lampe", "<Keyboard>/f", "<Gamepad>/dpad/up");
             knife = Button("Couteau", "<Keyboard>/v", "<Gamepad>/rightShoulder");
 
+            gun1 = Button("Pistolet", "<Keyboard>/1", "<Keyboard>/numpad1");
+            gun2 = Button("Fusil", "<Keyboard>/2", "<Keyboard>/numpad2");
+            swap = map.AddAction("Changer d'arme", InputActionType.Button, "<Gamepad>/dpad/right");
+            wheel = map.AddAction("Molette", InputActionType.Button);
+            wheel.AddBinding("<Mouse>/scroll/up"); wheel.AddBinding("<Mouse>/scroll/down");
+
             // ces deux-là restent actives pendant les écrans
             var ui = new InputActionMap("Ecrans");
             inventory = ui.AddAction("Inventaire", InputActionType.Button, "<Keyboard>/tab");
             inventory.AddBinding("<Keyboard>/i");
             inventory.AddBinding("<Gamepad>/buttonNorth");
+            journal = ui.AddAction("Journal", InputActionType.Button, "<Keyboard>/j");
+            journal.AddBinding("<Gamepad>/select");
             pause = ui.AddAction("Pause", InputActionType.Button, "<Keyboard>/escape");
             pause.AddBinding("<Gamepad>/start");
             ui.Enable();

@@ -12,6 +12,7 @@ namespace Ashgrid.EditorTools
         public static void EnsureSounds()
         {
             if (!SoundForge.Present) SoundForge.Generate();
+            else SoundForge.GenerateMissing();
         }
 
         /// <summary>Pas : linoléum, carrelage, béton, tôle, flaque…</summary>
@@ -38,7 +39,8 @@ namespace Ashgrid.EditorTools
         public static void Player(GameObject go)
         {
             var w = go.GetComponent<PlayerWeapon>();
-            if (w) { w.shotClip = C("shot"); w.dryClip = C("dry"); w.reloadClip = C("reload"); w.knifeClip = C("swish"); w.meleeSwingClip = C("swish"); w.meleeHitClip = C("thud"); w.meleeWallClip = C("impact"); }
+            if (w) { w.shotClips = All("pistol_shot"); w.shotClip = C("pistol_shot"); w.dryClip = C("dry"); w.reloadClip = C("reload"); w.knifeClip = C("swish"); w.meleeSwingClip = C("swish"); w.meleeHitClip = C("thud"); w.meleeWallClip = C("impact");
+                w.blastClips = All("shotgun_shot"); w.pumpClip = C("shotgun_pump"); w.shellClips = All("shotgun_shell"); }
             var lamp = go.GetComponentInChildren<Flashlight>();
             if (lamp) lamp.clickClip = C("switch");
         }
@@ -64,8 +66,9 @@ namespace Ashgrid.EditorTools
             }
             else
             {
-                b.idleClips = All("groan"); b.chaseClips = All("groan");
-                b.alertClip = C("alert"); b.attackClip = C("husk_attack"); b.dieClip = C("husk_die");
+                // vrais enregistrements (CC0, voir README) : SoundForge ne les réécrit jamais
+                b.idleClips = All("zombie_groan"); b.chaseClips = All("zombie_groan");
+                b.alertClip = C("zombie_alert"); b.attackClip = C("zombie_attack"); b.dieClip = C("zombie_die");
             }
         }
 
@@ -98,11 +101,12 @@ namespace Ashgrid.EditorTools
         }
 
         /// <summary>Ambiance générale et acoustique des couloirs carrelés.</summary>
-        public static void Ambience(GameObject game, Vector3 center, float radius)
+        public static void Ambience(GameObject game, Vector3 center, float radius, string room = null)
         {
             var a = game.AddComponent<AmbientAudio>();
             a.drone = C("drone"); a.rain = C("rain"); a.wind = C("wind");
             a.heart = C("heart"); a.stinger = C("stinger"); a.hurt = C("hurt");
+            if (room != null) a.room = C(room);
             var rz = new GameObject("Acoustique (carrelage)");
             rz.transform.SetParent(game.transform);
             rz.transform.position = center;

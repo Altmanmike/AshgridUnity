@@ -38,6 +38,8 @@ namespace Ashgrid.EditorTools
             mats.Clear();
             if (!CharacterFactory.Prefab("Grille")) CharacterFactory.Build();
             if (!WeaponFactory.HandPrefab()) WeaponFactory.Build();
+            if (!WeaponFactory.ShotgunPrefab()) WeaponFactory.BuildShotgun();
+            ObjectFactory.EnsureBuilt();
             SoundWiring.EnsureSounds();
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -335,6 +337,27 @@ namespace Ashgrid.EditorTools
                     held.SetActive(false);
                     mp.held = held.transform;
                 }
+                // le fusil à pompe : tenu à deux mains, ou dans le dos quand le pistolet est en main
+                var gun = WeaponFactory.ShotgunPrefab();
+                if (gun)
+                {
+                    var held = (GameObject)PrefabUtility.InstantiatePrefab(gun, go.transform);
+                    held.name = "Fusil à pompe (en main)";
+                    held.SetActive(false);
+                    var sp = go.AddComponent<ShotgunPose>();
+                    sp.weapon = weapon; sp.animator = ca.animator; sp.held = held.transform;
+                    sp.pump = held.transform.Find("Modele/Pompe");
+                }
+                var pistol = ObjectFactory.Prefab("pistol");
+                if (pistol)
+                {
+                    var held = (GameObject)PrefabUtility.InstantiatePrefab(pistol, go.transform);
+                    held.name = "Pistolet (en main)";
+                    held.SetActive(false);
+                    var pp = go.AddComponent<PistolPose>();
+                    pp.weapon = weapon; pp.animator = ca.animator; pp.held = held.transform;
+                    pp.slide = held.transform.Find("Modele/Culasse");
+                }
             }
             else
             {
@@ -353,6 +376,14 @@ namespace Ashgrid.EditorTools
             var muzzle = new GameObject("Canon").transform;
             muzzle.SetParent(go.transform, false); muzzle.localPosition = new Vector3(0.25f, 1.4f, 0.55f);
             weapon.muzzle = muzzle;
+            // l'éclair du tir : une lumière brève au bout du canon
+            var flash = new GameObject("Éclair du tir");
+            flash.transform.SetParent(go.transform, false); flash.transform.localPosition = muzzle.localPosition;
+            var fire = flash.AddComponent<Light>();
+            flash.AddComponent<UnityEngine.Rendering.HighDefinition.HDAdditionalLightData>();
+            fire.type = LightType.Point; fire.lightUnit = UnityEngine.Rendering.LightUnit.Candela; fire.intensity = 260f; fire.range = 11f;
+            fire.color = new Color(1f, 0.72f, 0.38f); fire.shadows = LightShadows.None; fire.enabled = false;
+            weapon.muzzleFlash = fire;
 
             var lampGo = new GameObject("Lampe d'epaule");
             lampGo.transform.SetParent(go.transform, false);

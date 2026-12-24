@@ -107,6 +107,19 @@ namespace Ashgrid.EditorTools
                 db.items.Add(it);
                 byId[it.id] = it;
             }
+            // fusil à pompe et cartouches : trouvés à la clinique, avant le Brancardier
+            void Gun(string id, string name, string desc, string glyph, int stack, ItemUse use, string hint)
+            {
+                var it = Asset<ItemDefinition>($"{Root}/Items/{id}.asset");
+                it.id = id; it.displayName = name; it.description = desc; it.maxStack = stack; it.isKey = false; it.glyph = glyph;
+                it.icon = UiImporter.Icon(id); it.use = use; it.pickupHint = hint;
+                EditorUtility.SetDirty(it);
+                db.items.Add(it);
+                byId[id] = it;
+            }
+            Gun("shotgun", "Fusil à pompe", "Le fusil du gardien, canon raccourci. De près, il couche un Grillé d'un coup. De loin, il fait surtout du bruit.", "⌐", 1, ItemUse.Weapon,
+                "1 et 2 (ou la molette) pour changer d'arme. Laissez-les approcher : à deux ou trois mètres, il ne pardonne pas.");
+            Gun("shell", "Cartouches", "Calibre 12, chevrotine. Neuf plombs chacune.", "▮", 12, ItemUse.Ammo, null);
             ClinicData.Items(db, byId);
             EditorUtility.SetDirty(db);
             res.items = db;
@@ -156,11 +169,11 @@ namespace Ashgrid.EditorTools
                 e.hp = je.hp; e.speed = je.speed; e.chase = je.chase; e.sight = je.sight; e.sightLit = je.sightLit; e.damage = je.dmg;
                 switch (je.id)
                 {
-                    // Allures revues pour Unity : à la vitesse d'Ashgrid (1,45 m/s) le Grillé se semait au pas.
-                    // Il charge maintenant presque au trot, par à-coups, et se rue sur le héros tout près.
+                    // Le Grillé est lent, comme dans Ashgrid (1,45 m/s) : on le sème au pas (2,3 m/s).
+                    // Il ne se rue jamais (lungeRange 0) ; son danger, c'est le nombre, le noir et ceux qui se relèvent.
                     case "husk":
                         e.riseChance = 0.5f; e.attackRange = 1.25f; e.staggerPoints = 2f; e.attackCooldown = 1.0f;
-                        e.speed = 1.3f; e.chase = 2.9f; e.lunge = 1.65f; e.lungeRange = 4.5f; e.surge = 0.35f; e.screech = 0.75f;
+                        e.speed = 0.8f; e.chase = 1.4f; e.lunge = 1f; e.lungeRange = 0f; e.surge = 0.2f; e.screech = 0.75f;
                         break;
                     case "skitter":
                         e.sight = 0f; e.sightLit = 0f; e.hearing = 1.2f; e.attackRange = 3.2f; e.attackCooldown = 1.2f;

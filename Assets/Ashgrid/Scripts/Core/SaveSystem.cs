@@ -21,6 +21,9 @@ namespace Ashgrid
             public float yaw;
             public float hp;
             public int magazine;
+            /// <summary>Fusil à pompe : cartouches dans le tube (-1 : sauvegarde d'avant le fusil), et arme en main.</summary>
+            public int shells = -1;
+            public int gun;
             public float battery;
             public bool lampOn;
             public ItemContainer.Data inventory;
@@ -73,6 +76,8 @@ namespace Ashgrid
                 yaw = p.transform.eulerAngles.y,
                 hp = p.Health ? p.Health.Hp : 100f,
                 magazine = p.Weapon ? p.Weapon.Magazine : 0,
+                shells = p.Weapon ? p.Weapon.Shells : -1,
+                gun = p.Weapon ? (int)p.Weapon.Current : 0,
                 battery = p.Lamp ? p.Lamp.Battery : 0f,
                 lampOn = p.Lamp && p.Lamp.IsOn,
                 inventory = p.Inventory.Bag.ToData(),
@@ -174,7 +179,12 @@ namespace Ashgrid
             p.Teleport(at, yaw);
             p.Inventory.Bag.FromData(d.inventory, gm.items);
             if (p.Health) p.Health.SetHp(d.hp);
-            if (p.Weapon) p.Weapon.Magazine = d.magazine;
+            if (p.Weapon)
+            {
+                p.Weapon.Magazine = d.magazine;
+                if (d.shells >= 0) p.Weapon.Shells = d.shells;
+                p.Weapon.Restore(d.gun);
+            }
             if (p.Lamp) p.Lamp.Restore(d.battery, d.lampOn);
         }
     }

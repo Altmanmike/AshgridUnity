@@ -1,0 +1,1 @@
+Déposer ici les panneaux traduits, avec le même nom que l'original (exemple : plaque_accueil.png). Sans image ici, le panneau français reste affiché.

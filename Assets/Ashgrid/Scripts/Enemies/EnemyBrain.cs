@@ -11,7 +11,7 @@ namespace Ashgrid
     [RequireComponent(typeof(NavMeshAgent))]
     public class EnemyBrain : MonoBehaviour, IDamageable
     {
-        public enum State { Idle, Investigate, Chase, Attack, Search, Stagger, Dead, Dormant, Rising }
+        public enum State { Idle, Investigate, Chase, Attack, Search, Stagger, Dead, Dormant, Rising, Special }
 
         public EnemyArchetype archetype;
         [Tooltip("Fait le mort jusqu'à ce qu'on le réveille (morgue, salle commune).")]
@@ -47,6 +47,10 @@ namespace Ashgrid
         Vector3 knock;
         bool noticed, struck, rose, canRise;
         string deadFlag;
+        bool longDead, bled;
+        BloodPool blood;
+        /// <summary>Le sang qui coule de lui, une fois vraiment mort. Rien tant qu'il doit se relever.</summary>
+        public BloodPool Blood => blood;
 
         static readonly int SpeedId = Animator.StringToHash("Speed");
         static readonly int AttackId = Animator.StringToHash("Attack");
@@ -73,16 +77,16 @@ namespace Ashgrid
         /// <summary>Temps passé dans l'état courant (s).</summary>
         public float StateTime => stateT;
         /// <summary>Il se rue sur le héros.</summary>
-        public bool Lunging => lungeT > 0f;
+        public bool Lunging => lungeT > 0f || (Current == State.Special && specialSpeed > 0f);
         /// <summary>Il vient de repérer le héros et hurle avant de charger.</summary>
-        public bool Screeching => screechT > 0f;
+        public bool Screeching => screechT > 0f || (Current == State.Special && specialSpeed <= 0f);
         /// <summary>À terre mais pas mort pour de bon (il fait le mort, ou va se relever).</summary>
         public bool Feigning => Current == State.Dormant || (Current == State.Dead && riseAt >= 0f);
         /// <summary>Ce qu'il fixe du regard, s'il fixe quelque chose.</summary>
         public bool LookAt(out Vector3 point)
         {
             point = default;
-            if ((Current is State.Chase or State.Attack or State.Rising or State.Stagger) && player) { point = player.ChestPosition; return true; }
+            if ((Current is State.Chase or State.Attack or State.Rising or State.Stagger or State.Special) && player) { point = player.ChestPosition; return true; }
             if (Current == State.Investigate) { point = target + Vector3.up * 1.2f; return true; }
             return false;
         }
@@ -120,8 +124,13 @@ namespace Ashgrid
 
         bool LineTo(Vector3 to)
         {
-            // le premier obstacle qui n'est pas son propre corps (zones de touche sur les os)
-            var from = Eye; var d = to - from; float len = d.magnitude;
+            return Clear(Eye, to);
+        }
+
+        /// <summary>Le premier obstacle entre deux points, qui n'est ni son propre corps (zones de touche sur les os) ni le héros.</summary>
+        bool Clear(Vector3 from, Vector3 to)
+        {
+            var d = to - from; float len = d.magnitude;
             if (len < 1e-3f) return true;
             int n = Physics.RaycastNonAlloc(from, d / len, lineHits, len, sightBlockers, QueryTriggerInteraction.Ignore);
             Transform first = null; float best = float.MaxValue;
@@ -135,6 +144,32 @@ namespace Ashgrid
             return player && first.IsChildOf(player.transform);
         }
 
+        /// <summary>
+        /// Ses bras peuvent atteindre le héros : ni porte ni mur entre eux. Mesuré à hauteur de buste, au-dessus des meubles bas,
+        /// et dans les deux sens : un rayon qui part de l'intérieur d'une porte ne la voit pas.
+        /// </summary>
+        public bool CanTouch()
+        {
+            if (!player) return false;
+            var a = transform.position + Vector3.up * 1.3f; var b = player.transform.position + Vector3.up * 1.3f;
+            return Clear(a, b) && Clear(b, a);
+        }
+
+        const float LoudNoise = 14f;
+        UnityEngine.AI.NavMeshPath soundPath;
+
+        /// <summary>Le bruit a-t-il un passage jusqu'à lui (couloir, porte ouverte), sans trop de détour ? Une porte fermée coupe le chemin.</summary>
+        bool SoundGetsAround(Vector3 pos, float reach)
+        {
+            soundPath ??= new UnityEngine.AI.NavMeshPath();
+            if (!NavMesh.SamplePosition(pos, out var a, 1f, NavMesh.AllAreas) || !NavMesh.SamplePosition(transform.position, out var b, 1f, NavMesh.AllAreas)) return false;
+            if (!NavMesh.CalculatePath(a.position, b.position, NavMesh.AllAreas, soundPath) || soundPath.status != NavMeshPathStatus.PathComplete) return false;
+            float len = 0f;
+            var c = soundPath.corners;
+            for (int i = 1; i < c.Length; i++) len += Vector3.Distance(c[i - 1], c[i]);
+            return len <= reach;
+        }
+
         bool SeesPlayer(out float dist)
         {
             dist = float.MaxValue;
@@ -146,16 +181,19 @@ namespace Ashgrid
             if (dist > range) return false;
             var flat = new Vector3(to.x, 0f, to.z);
             bool inFov = Vector3.Angle(transform.forward, flat) < archetype.fieldOfView * 0.5f;
-            return (inFov || dist < 2.2f) && LineTo(player.ChestPosition);
+            return (inFov || dist < 2.2f) && LineTo(player.ChestPosition) && Clear(player.ChestPosition, Eye);
         }
 
         void Hear(Vector3 pos, float radius, GameObject source)
         {
-            if (Current is State.Dead or State.Dormant or State.Rising) return;
+            if (Current is State.Dead or State.Dormant or State.Rising or State.Special) return;
             float r = radius * archetype.hearing;
             // les murs étouffent
-            if (!LineTo(pos + Vector3.up * 0.5f)) r *= 0.45f;
+            bool muffled = !LineTo(pos + Vector3.up * 0.5f);
+            if (muffled) r *= 0.45f;
             if ((pos - transform.position).sqrMagnitude > r * r) return;
+            // des pas, même en courant, ne traversent ni un mur ni une porte fermée : seul un gros bruit (tir, choc) le peut
+            if (muffled && radius < LoudNoise && !SoundGetsAround(pos, r * 1.6f)) return;
             target = pos;
             lostT = 0f;
             if (Current is State.Idle or State.Search)
@@ -182,7 +220,7 @@ namespace Ashgrid
         {
             Current = s;
             stateT = 0f;
-            if (agent.isOnNavMesh) agent.isStopped = s is State.Attack or State.Stagger or State.Dead or State.Dormant or State.Rising or State.Idle;
+            if (agent.isOnNavMesh) agent.isStopped = s is State.Attack or State.Stagger or State.Dead or State.Dormant or State.Rising or State.Idle or State.Special;
             SetBool(DownId, s is State.Dead or State.Dormant);
         }
 
@@ -196,6 +234,7 @@ namespace Ashgrid
             screechT -= Time.deltaTime;
             if (Current == State.Dead) { DeadUpdate(); Animate(0f); return; }
             if (Current == State.Dormant) return;
+            if (Current == State.Special) { Animate(specialSpeed); return; }   // mené par BossAttack
             if (Current == State.Rising) { if (stateT > 1.6f) Enter(State.Chase); return; }
 
             float dist = float.MaxValue;
@@ -210,7 +249,7 @@ namespace Ashgrid
             {
                 dist = Vector3.Distance(transform.position, player.transform.position);
                 // aveugle : le toucher, tout près
-                if (archetype.Blind && dist < 1.6f && !player.IsDead) { target = player.transform.position; if (Current != State.Attack) Enter(State.Chase); }
+                if (archetype.Blind && dist < 1.6f && !player.IsDead && CanTouch()) { target = player.transform.position; if (Current != State.Attack) Enter(State.Chase); }
                 if (Current == State.Chase && (lostT += Time.deltaTime) > (archetype.Blind ? 7f : 6f)) Enter(State.Search);
             }
 
@@ -245,7 +284,7 @@ namespace Ashgrid
                     if (lungeT > 0f) speed = archetype.chase * archetype.lunge;
                     speed *= SpeedFactor;
                     Go(target, speed);
-                    if (dist < archetype.attackRange && coolT <= 0f && player && !player.IsDead) { Enter(State.Attack); struck = false; }
+                    if (dist < archetype.attackRange && coolT <= 0f && player && !player.IsDead && CanTouch()) { Enter(State.Attack); struck = false; }
                     else if (Arrived(0.6f) && dist > 2f) Enter(State.Search);
                     break;
                 case State.Investigate:
@@ -277,11 +316,68 @@ namespace Ashgrid
             if (!struck && stateT > 0.42f)
             {
                 struck = true;
-                if (player && dist < archetype.attackRange + 0.4f && player.Health)
-                    player.Health.TakeDamage(new DamageInfo { amount = archetype.damage, kind = DamageKind.Melee, point = player.ChestPosition, direction = transform.forward, source = gameObject });
+                if (player && dist < archetype.attackRange + 0.4f && player.Health && CanTouch())
+                    player.Health.TakeDamage(new DamageInfo { amount = archetype.damage * GameSettings.EnemyDamage, kind = DamageKind.Melee, point = player.ChestPosition, direction = transform.forward, source = gameObject });
             }
             if (stateT > 1.05f) { coolT = archetype.attackCooldown; Enter(State.Chase); }
         }
+
+        // --- attaque propre à un boss (BossAttack la conduit) ---------------------------------
+
+        float specialSpeed, hop, baseOffset;
+
+        /// <summary>Cède la main à l'attaque spéciale. Seulement pendant une poursuite.</summary>
+        public bool BeginSpecial()
+        {
+            if (Current != State.Chase || !agent.isOnNavMesh) return false;
+            lungeT = screechT = 0f; specialSpeed = 0f;
+            Enter(State.Special);
+            return true;
+        }
+
+        /// <summary>Reprend la poursuite après « recover » secondes à découvert.</summary>
+        public void EndSpecial(float recover)
+        {
+            if (Current != State.Special) return;
+            specialSpeed = 0f; knock = Vector3.zero;
+            lostT = 0f;
+            if (player) target = player.transform.position;
+            Enter(State.Stagger);
+            stateT = 0.85f - recover;
+        }
+
+        /// <summary>Avance sans chemin, arrêté par les murs et les meubles. Rend la distance vraiment parcourue.</summary>
+        public float Push(Vector3 delta, float speed)
+        {
+            specialSpeed = speed;
+            if (!agent.isOnNavMesh) return 0f;
+            var before = agent.nextPosition;
+            agent.Move(delta);
+            var d = agent.nextPosition - before; d.y = 0f;
+            return d.magnitude;
+        }
+
+        /// <summary>Hauteur au-dessus du sol pendant un bond (m).</summary>
+        public float Hop
+        {
+            get => hop;
+            set
+            {
+                if (Mathf.Approximately(hop, value)) return;
+                if (hop <= 0f) baseOffset = agent.baseOffset;
+                hop = Mathf.Max(0f, value);
+                agent.baseOffset = baseOffset + hop / Mathf.Max(0.01f, transform.lossyScale.y);
+            }
+        }
+
+        public void Turn(Vector3 dir, float degreesPerSecond)
+        {
+            if (dir.sqrMagnitude > 0.01f)
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(dir), degreesPerSecond * Time.deltaTime);
+        }
+
+        /// <summary>Rien entre ses yeux et ce point (le héros n'est pas un obstacle).</summary>
+        public bool ClearLine(Vector3 point) => LineTo(point);
 
         void Go(Vector3 p, float speed)
         {
@@ -326,20 +422,22 @@ namespace Ashgrid
             if (Current is State.Dead) return;
             if (Current is State.Dormant) Wake();
             if (Shielded) { Blocked?.Invoke(); return; }
-            Hp -= info.amount;
+            Hp -= info.amount / GameSettings.EnemyToughness;
             if (hurtClips != null && hurtClips.Length > 0) Say(hurtClips[Random.Range(0, hurtClips.Length)], 0.9f);
             Notice();
             if (player) target = player.transform.position;
             lostT = 0f;
             if (Hp <= 0f) { Die(info.part == BodyPart.Head); return; }
-            if (info.kind == DamageKind.Blunt && !archetype.heavy && archetype.staggerPoints < 50f)
+            // une gerbe reçue de près (au moins la moitié des plombs) bouscule comme un coup de barre, en plus fort
+            bool blast = info.kind == DamageKind.Shell && info.amount >= 28f;
+            if ((info.kind == DamageKind.Blunt || blast) && !archetype.heavy && archetype.staggerPoints < 50f)
             {
                 // pied-de-biche : il chancelle à chaque coup et recule d'un pas
                 staggerPts = 0f;
                 Enter(State.Stagger);
                 if (archetype.Blind) stateT = 0.2f;
                 var d = info.direction; d.y = 0f;
-                knock = d.sqrMagnitude > 1e-4f ? d.normalized * 2.2f : Vector3.zero;
+                knock = d.sqrMagnitude > 1e-4f ? d.normalized * (blast ? 3.6f : 2.2f) : Vector3.zero;
                 SetTrigger(HitId);
                 return;
             }
@@ -351,6 +449,7 @@ namespace Ashgrid
             {
                 staggerPts += info.part == BodyPart.Head ? 2f : info.part == BodyPart.Legs ? 1.5f : 1f;
                 if (info.kind == DamageKind.Blunt) staggerPts += 1f;
+                if (blast) staggerPts += 2f;   // deux coups de près font chanceler le Brancardier, même en pleine charge
                 if (staggerPts >= archetype.staggerPoints)
                 {
                     staggerPts = 0f;
@@ -358,24 +457,37 @@ namespace Ashgrid
                     if (info.part == BodyPart.Legs) stateT = -0.55f;   // plus long : il tombe à genoux
                     SetTrigger(HitId);
                 }
-                else if (Current != State.Attack) Enter(State.Chase);
+                else if (Current is not State.Attack and not State.Special && !(archetype.heavy && Current == State.Stagger)) Enter(State.Chase);
             }
         }
 
         void Die(bool head, bool silent = false)
         {
+            if (hop > 0f) { transform.position += Vector3.down * hop; Hop = 0f; }   // tué en plein bond : il retombe
             Enter(State.Dead);
             if (agent.isOnNavMesh) agent.ResetPath();
             agent.enabled = false;
             SetTrigger(DieId);
             if (!silent) Say(dieClip, 1f);
+            longDead = silent;
             if (head) canRise = false;
             riseAt = canRise && !rose ? Random.Range(7f, 13f) : -1f;
             if (riseAt < 0f && GameManager.Instance) GameManager.Instance.Flags.Set(deadFlag);
         }
 
+        /// <summary>Le corps vient de toucher le sol : le sang commence à couler sous le buste.</summary>
+        void Bleed()
+        {
+            bled = true;
+            var wound = transform.position;
+            foreach (var h in GetComponentsInChildren<Hitbox>(true))
+                if (h.part == BodyPart.Head) { wound = Vector3.Lerp(wound, h.transform.position, 0.72f); break; }   // entre les pieds et la tête : la poitrine
+            blood = BloodPool.Under(transform, wound, GetComponent<Boss>() ? 2.3f : 1.5f, longDead);
+        }
+
         void DeadUpdate()
         {
+            if (riseAt < 0f && !bled && stateT > 0.6f) Bleed();   // seulement s'il est mort pour de bon
             if (riseAt < 0f || stateT < riseAt || !player) return;
             // il n'était pas mort : il se relève quand on s'éloigne un peu
             if (Vector3.Distance(player.transform.position, transform.position) < 2f) return;

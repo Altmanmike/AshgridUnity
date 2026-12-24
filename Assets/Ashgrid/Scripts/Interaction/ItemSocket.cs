@@ -39,17 +39,17 @@ namespace Ashgrid
         void Refresh() { if (showWhenDone) showWhenDone.SetActive(Done); }
 
         public override string Prompt =>
-            Done ? "Examiner" : requiredItem && GM && GM.Player && GM.Player.Inventory.Has(requiredItem) ? $"Utiliser : {requiredItem.displayName}" : "Examiner";
+            Done ? "Examiner" : requiredItem && GM && GM.Player && GM.Player.Inventory.Has(requiredItem) ? Loc.F("Utiliser : {0}", Loc.T(requiredItem.displayName)) : "Examiner";
 
         public override void Interact(Player p)
         {
             if (Done) { Say(afterMessage); return; }
-            if (!requiredItem || !p.Inventory.Has(requiredItem)) { Say(examineMessage, 3f); return; }
+            if (!requiredItem || !p.Inventory.Has(requiredItem)) { Seen(string.IsNullOrEmpty(saveId) ? powerZone : saveId); Say(examineMessage, 3f); return; }
             if (consumeItem) p.Inventory.Take(requiredItem, 1);
             GM.Flags.Set(flag);
             if (!string.IsNullOrEmpty(powerZone)) PowerGrid.Set(powerZone, true);
             if (doneClip && audioSource) audioSource.PlayOneShot(doneClip);
-            Say(string.IsNullOrEmpty(doneMessage) ? $"{requiredItem.displayName} : en place." : doneMessage, 3.5f);
+            Say(string.IsNullOrEmpty(doneMessage) ? Loc.F("{0} : en place.", Loc.T(requiredItem.displayName)) : doneMessage, 3.5f);
             onDone?.Invoke();
         }
     }

@@ -158,6 +158,7 @@ namespace Ashgrid.EditorTools
             if (Time.time - endT < 1.2f) return;
             File.WriteAllBytes($"{Out}/coup_fin_cote.png", PackPreview.Grab(side, 640, 360).EncodeToPNG());
             report.AppendLine($"[Pied-de-biche] fin : {swings} coups, Grillé {(alive ? "debout" : "à terre")}");
+            if (husk && !alive) report.AppendLine($"[Sang] il {(husk.Feigning ? "va se relever" : "est mort")}, sang : {(husk.Blood ? "oui" : "non")} {(husk.Feigning == !husk.Blood ? "(ok)" : "ÉCHEC")}");
             meleeDone = true;
         }
 
@@ -190,8 +191,36 @@ namespace Ashgrid.EditorTools
             else if (night == 2 && t > 1.8f)
             {
                 File.WriteAllBytes($"{Out}/jeu_nuit_lampe.png", PackPreview.Grab(cam, 960, 540).EncodeToPNG());
-                Finish(0, "terminé");
+                bool ok = FusePanel(gm, p);
+                var stuck = ClinicCheck.GlassLeft();
+                report.AppendLine($"[Portes] vitres figées : {(stuck.Count == 0 ? "aucune" : string.Join(", ", stuck))}");
+                if (stuck.Count > 0 || husk && husk.Feigning == husk.Blood && husk.Current == EnemyBrain.State.Dead) ok = false;
+                Finish(ok ? 0 : 4, ok ? "terminé" : "ÉCHEC : voir [Tableau], [Portes] ou [Sang]");
             }
+        }
+
+        /// <summary>Le tableau de la radiologie : contre le mur, proposé au héros, et le fusible apparaît dans son logement.</summary>
+        static bool FusePanel(GameManager gm, Player p)
+        {
+            var s = Object.FindObjectsByType<ItemSocket>().First(x => x.powerZone == "radiologie");
+            var at = s.transform.position;
+            float back = Physics.Raycast(at + new Vector3(0f, 0.55f, 0.6f), Vector3.back, out var wall, 2f, ~0, QueryTriggerInteraction.Ignore) ? s.GetComponentsInChildren<Renderer>().Min(r => r.bounds.min.z) - wall.point.z : 9f;
+            bool seen = !Interactor.Hidden(new Vector3(at.x, 1.1f, at.z + 1.1f), s, null, ~0);
+            var lamp = new GameObject("Lampe photo").AddComponent<Light>();
+            lamp.gameObject.AddComponent<HDAdditionalLightData>();
+            lamp.type = LightType.Point; lamp.lightUnit = UnityEngine.Rendering.LightUnit.Candela; lamp.intensity = 12f; lamp.range = 4f;
+            lamp.transform.position = at + new Vector3(-0.5f, 0.6f, 1.3f);
+            close.transform.position = at + new Vector3(-0.25f, 0.15f, 1.25f); close.transform.LookAt(at + Vector3.right * 0.15f);
+            p.Teleport(at + new Vector3(-2.5f, -at.y, 1.2f), 90f);
+            File.WriteAllBytes($"{Out}/tableau_vide.png", PackPreview.Grab(close, 960, 640).EncodeToPNG());
+            bool empty = s.showWhenDone && !s.showWhenDone.activeSelf;
+            var fuse = gm.items.Get("fuse");
+            p.Inventory.Bag.Clear(); p.Inventory.Add(fuse, 1);
+            s.Interact(p);
+            bool full = s.Done && s.showWhenDone && s.showWhenDone.activeSelf && PowerGrid.IsOn("radiologie");
+            File.WriteAllBytes($"{Out}/tableau_plein.png", PackPreview.Grab(close, 960, 640).EncodeToPNG());
+            report.AppendLine($"[Tableau] écart au mur {back:0.000} m, proposé : {(seen ? "oui" : "NON")}, logement vide au départ : {(empty ? "oui" : "NON")}, fusible en place et courant rétabli : {(full ? "oui" : "NON")}");
+            return seen && empty && full && Mathf.Abs(back) < 0.03f;
         }
 
         static void Setup(GameManager gm)

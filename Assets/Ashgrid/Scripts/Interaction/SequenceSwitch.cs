@@ -9,7 +9,7 @@ namespace Ashgrid
         public UnityEngine.Light led;
 
         public bool On => sequence && sequence.IsOn(id);
-        public override string Prompt => On ? $"{label} : enclenché" : $"Enclencher : {label}";
+        public override string Prompt => Loc.F(On ? "{0} : enclenché" : "Enclencher : {0}", Loc.T(label));
 
         void Update() { if (led) led.enabled = On; }
 

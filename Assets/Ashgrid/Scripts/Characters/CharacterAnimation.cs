@@ -34,6 +34,7 @@ namespace Ashgrid
 
         EnemyBrain brain;
         Collider torso;
+        Collider[] bones;
         Vector3 lastPos;
         float speed, lie, lean, stateT, seed;
         EnemyBrain.State last;
@@ -48,6 +49,7 @@ namespace Ashgrid
         {
             brain = GetComponent<EnemyBrain>();
             torso = brain ? GetComponent<CapsuleCollider>() : null;
+            if (brain) bones = System.Array.ConvertAll(GetComponentsInChildren<Hitbox>(true), h => h.GetComponent<Collider>());
             if (!animator) animator = GetComponentInChildren<Animator>();
             lastPos = transform.position;
             seed = Random.Range(0f, 100f);
@@ -114,7 +116,22 @@ namespace Ashgrid
                 pivot.localPosition = new Vector3(0f, 0.14f * e, 0f);
             }
             // debout, le tronc arrête les balles et le héros ; couché, ce sont les os qui comptent
-            if (torso) torso.enabled = lie < 0.5f;
+            // (il ne redevient solide qu'une fois le héros écarté : jamais l'un dans l'autre)
+            if (torso) torso.enabled = lie < 0.5f && (torso.enabled || !HeroWithin(0.75f));
+            if (lie > 0.02f) LetHeroPass();
+        }
+
+        /// <summary>
+        /// À terre, son corps ne gêne pas le héros : tombé devant une porte, il l'enfermerait.
+        /// Les balles et les coups le touchent toujours. Répété tant que le héros est près :
+        /// Unity oublie cette exception quand un des deux est désactivé un instant (téléportation).
+        /// </summary>
+        void LetHeroPass()
+        {
+            if (bones == null || !HeroWithin(4f)) return;
+            var hero = GameManager.Instance.Player.GetComponent<CharacterController>();
+            if (!hero || !hero.enabled) return;
+            foreach (var b in bones) if (b && b.enabled && b.gameObject.activeInHierarchy) Physics.IgnoreCollision(hero, b, true);
         }
 
         // --- gestes, après l'Animator --------------------------------------------------------

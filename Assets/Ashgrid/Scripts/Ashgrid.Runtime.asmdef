@@ -2,7 +2,9 @@
     "name": "Ashgrid.Runtime",
     "rootNamespace": "Ashgrid",
     "references": [
-        "Unity.InputSystem"
+        "Unity.InputSystem",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.HighDefinition.Runtime"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

@@ -65,6 +65,9 @@ MonoBehaviour:
   requiredPower: 
   noPowerMessage: Pas de courant.
   saveId: 
+  requiredFlags: []
+  flagMessage: "C'est verrouill\xE9."
+  openWhenUnlocked: 0
   audioSource: {fileID: 2453025138468632019}
   openClip: {fileID: 0}
   closeClip: {fileID: 0}
@@ -307,6 +310,14 @@ PrefabInstance:
     - target: {fileID: 100000, guid: 63f1831b2d563d74ba51033500673c9d, type: 3}
       propertyPath: m_Name
       value: doors_B
+      objectReference: {fileID: 0}
+    - target: {fileID: 100002, guid: 63f1831b2d563d74ba51033500673c9d, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 100004, guid: 63f1831b2d563d74ba51033500673c9d, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 400000, guid: 63f1831b2d563d74ba51033500673c9d, type: 3}
       propertyPath: m_LocalScale.x

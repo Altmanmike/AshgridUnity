@@ -30,6 +30,19 @@ MonoBehaviour:
   spreadWide: 4.5
   spreadTight: 0.35
   reloadTime: 1.7
+  tube: 5
+  startShells: 3
+  pellets: 9
+  pelletDamage: 7
+  pelletHeadMultiplier: 1.5
+  pelletNear: 4
+  pelletFarAt: 13
+  pelletFar: 0.35
+  shotgunWide: 7
+  shotgunTight: 3.6
+  pumpTime: 0.95
+  shellTime: 0.55
+  noiseShotgun: 40
   playerHp: 100
   healAmount: 55
   battery: 240

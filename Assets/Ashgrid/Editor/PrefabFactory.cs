@@ -232,12 +232,49 @@ namespace Ashgrid.EditorTools
             return 4;
         }
 
+        /// <summary>
+        /// Dans le pack, les vitres des portes sont marquées « immobiles » : Unity les fond dans le décor et elles restent en place
+        /// quand le battant s'ouvre. Rien de ce qui bouge avec une porte ne doit l'être.
+        /// </summary>
+        static bool Loosen(GameObject moving)
+        {
+            bool any = false;
+            foreach (var t in moving.GetComponentsInChildren<Transform>(true))
+            {
+                if (GameObjectUtility.GetStaticEditorFlags(t.gameObject) == 0) continue;
+                GameObjectUtility.SetStaticEditorFlags(t.gameObject, 0);
+                any = true;
+            }
+            return any;
+        }
+
+        /// <summary>Corrige les portes déjà fabriquées, sans avoir à tout reconstruire.</summary>
+        [InitializeOnLoadMethod]
+        static void LoosenDoors() => EditorApplication.delayCall += () =>
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode) return;
+            foreach (var name in new[] { "Porte_A", "Porte_B", "Porte_double", "Porte_large" })
+            {
+                string path = $"{Out}/Ensembles/{name}.prefab";
+                var asset = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                if (!asset || !asset.TryGetComponent<Door>(out var made) || !made.leaf) continue;
+                if (!Leaves(made).Any(l => l.GetComponentsInChildren<Transform>(true).Any(t => GameObjectUtility.GetStaticEditorFlags(t.gameObject) != 0))) continue;
+                var root = PrefabUtility.LoadPrefabContents(path);
+                foreach (var l in Leaves(root.GetComponent<Door>()).ToArray()) Loosen(l.gameObject);
+                PrefabUtility.SaveAsPrefabAsset(root, path);
+                PrefabUtility.UnloadPrefabContents(root);
+            }
+        };
+
+        static System.Collections.Generic.IEnumerable<Transform> Leaves(Door d) => new[] { d.leaf, d.leafB }.Where(l => l);
+
         static void DoorSet(string name, string jamb, string door, Vector3 doorLocal, float doorRot, float width, bool twoWings)
         {
             var root = new GameObject(name);
             var j = Place(Pack("Brushes", jamb), root.transform, Vector3.zero, 0f);
             SetStatic(j, true);
             var d = Place(Pack("Doors", door), root.transform, doorLocal, doorRot);
+            Loosen(d);
             // le battant bouge : hors du NavMesh cuit (l'obstacle « carving » le remplace quand la porte est fermée)
             d.AddComponent<Unity.AI.Navigation.NavMeshModifier>().ignoreFromBuild = true;
             var comp = root.AddComponent<Door>();

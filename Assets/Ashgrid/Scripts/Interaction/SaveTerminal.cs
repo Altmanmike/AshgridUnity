@@ -19,7 +19,7 @@ namespace Ashgrid
             if (SaveSystem.Save(slot))
             {
                 if (saveClip && audioSource) audioSource.PlayOneShot(saveClip);
-                Say($"Partie sauvegardée ({SaveSystem.SaveCount}).", 3f);
+                Say(Loc.F("Partie sauvegardée ({0}).", SaveSystem.SaveCount), 3f);
             }
             else Say("Le terminal ne répond pas.");
         }

@@ -1,0 +1,1630 @@
+# Les textes du jeu en trois langues.
+# fr = le texte d'origine, qui sert de clé : ne pas le changer ici sans le changer aussi dans le jeu.
+# en, es = les traductions, à corriger librement. \n = retour à la ligne. {0}, {1}… = valeurs mises par le jeu.
+# {NOM} = nom du héros, {E} = accord français, {O} = accord espagnol (o / a).
+
+# --- Titre, pause et options ---
+
+fr: Centre hospitalier Saint-Volt · rez-de-chaussée
+en: Saint-Volt Hospital · ground floor
+es: Hospital Saint-Volt · planta baja
+
+fr: Nouvelle partie
+en: New game
+es: Nueva partida
+
+fr: Continuer
+en: Continue
+es: Continuar
+
+fr: Options
+en: Options
+es: Opciones
+
+fr: OPTIONS
+en: OPTIONS
+es: OPCIONES
+
+fr: Commandes
+en: Controls
+es: Controles
+
+fr: COMMANDES
+en: CONTROLS
+es: CONTROLES
+
+fr: Quitter
+en: Quit
+es: Salir
+
+fr: Casque recommandé. Le son est la moitié du jeu.
+en: Headphones recommended. Sound is half the game.
+es: Se recomiendan auriculares. El sonido es la mitad del juego.
+
+fr: CHOIX DU PERSONNAGE
+en: CHOOSE YOUR CHARACTER
+es: ELIGE PERSONAJE
+
+fr: DIFFICULTÉ
+en: DIFFICULTY
+es: DIFICULTAD
+
+fr: Entrer dans l'hôpital
+en: Enter the hospital
+es: Entrar en el hospital
+
+fr: Retour
+en: Back
+es: Volver
+
+fr: Langue
+en: Language
+es: Idioma
+
+fr: Difficulté
+en: Difficulty
+es: Dificultad
+
+fr: Facile
+en: Easy
+es: Fácil
+
+fr: Normal
+en: Normal
+es: Normal
+
+fr: Difficile
+en: Hard
+es: Difícil
+
+fr: Coups moins forts, monstres moins résistants, plus de munitions.
+en: Weaker hits, less resilient monsters, more ammunition.
+es: Golpes más débiles, monstruos menos resistentes, más munición.
+
+fr: Coups plus forts, monstres plus résistants, moins de munitions.
+en: Harder hits, tougher monsters, less ammunition.
+es: Golpes más fuertes, monstruos más resistentes, menos munición.
+
+fr: Le jeu tel qu'il a été réglé.
+en: The game as it was tuned.
+es: El juego tal como fue ajustado.
+
+fr: Volume
+en: Volume
+es: Volumen
+
+fr: Sensibilité de la souris
+en: Mouse sensitivity
+es: Sensibilidad del ratón
+
+fr: Luminosité
+en: Brightness
+es: Brillo
+
+fr: Axe vertical
+en: Vertical axis
+es: Eje vertical
+
+fr: Inversé
+en: Inverted
+es: Invertido
+
+fr: Valeurs par défaut
+en: Restore defaults
+es: Valores predeterminados
+
+fr: PAUSE
+en: PAUSED
+es: PAUSA
+
+fr: Reprendre
+en: Resume
+es: Reanudar
+
+fr: Charger la sauvegarde
+en: Load save
+es: Cargar partida
+
+fr: Quitter vers le titre
+en: Quit to title
+es: Salir al título
+
+fr: VOUS ÊTES MORT{E}
+en: YOU ARE DEAD
+es: HAS MUERTO
+
+fr: Recommencer
+en: Restart
+es: Reintentar
+
+fr: CHARGEMENT…
+en: LOADING…
+es: CARGANDO…
+
+fr: Temps de jeu : {0}
+en: Play time: {0}
+es: Tiempo de juego: {0}
+
+fr: Retour au titre
+en: Back to title
+es: Volver al título
+
+# --- Commandes ---
+
+fr: Z Q S D
+en: W A S D
+es: W A S D
+
+fr: se déplacer (marcher, silencieux)
+en: move (walking is silent)
+es: moverse (caminar es silencioso)
+
+fr: Maj
+en: Shift
+es: Mayús
+
+fr: courir (bruyant)
+en: run (noisy)
+es: correr (hace ruido)
+
+fr: Souris
+en: Mouse
+es: Ratón
+
+fr: regarder
+en: look around
+es: mirar
+
+fr: Clic droit (maintenir)
+en: Right click (hold)
+es: Clic derecho (mantener)
+
+fr: viser — la mire se resserre si vous restez immobile
+en: aim — the crosshair tightens if you stand still
+es: apuntar — la mira se cierra si no te mueves
+
+fr: Clic gauche
+en: Left click
+es: Clic izquierdo
+
+fr: tirer en visant
+en: fire while aiming
+es: disparar al apuntar
+
+fr: V
+en: V
+es: V
+
+fr: coup de couteau
+en: knife attack
+es: cuchillada
+
+fr: R
+en: R
+es: R
+
+fr: recharger
+en: reload
+es: recargar
+
+fr: F
+en: F
+es: F
+
+fr: allumer / éteindre la lampe d'épaule
+en: shoulder lamp on / off
+es: encender / apagar la linterna de hombro
+
+fr: E
+en: E
+es: E
+
+fr: ouvrir, ramasser, lire, sauvegarder
+en: open, pick up, read, save
+es: abrir, recoger, leer, guardar
+
+fr: Tab / I
+en: Tab / I
+es: Tab / I
+
+fr: inventaire (8 cases)
+en: inventory (8 slots)
+es: inventario (8 huecos)
+
+fr: C (inventaire)
+en: C (inventory)
+es: C (inventario)
+
+fr: combiner deux objets
+en: combine two items
+es: combinar dos objetos
+
+fr: J
+en: J
+es: J
+
+fr: journal : objectif et documents lus
+en: journal: objective and documents read
+es: diario: objetivo y documentos leídos
+
+fr: Échap
+en: Esc
+es: Esc
+
+fr: pause
+en: pause
+es: pausa
+
+# --- Inventaire ---
+
+fr: {0} / {1} places
+en: {0} / {1} slots
+es: {0} / {1} huecos
+
+fr: ÉTAT
+en: CONDITION
+es: ESTADO
+
+fr: Bien
+en: Fine
+es: Bien
+
+fr: Attention
+en: Caution
+es: Atención
+
+fr: Danger
+en: Danger
+es: Peligro
+
+fr: Pistolet : {0} / {1} · réserve {2}
+en: Pistol: {0} / {1} · reserve {2}
+es: Pistola: {0} / {1} · reserva {2}
+
+fr: Fusil à pompe : {0} / {1} · réserve {2}
+en: Shotgun: {0} / {1} · reserve {2}
+es: Escopeta: {0} / {1} · reserva {2}
+
+fr: Prendre en main
+en: Equip
+es: Equipar
+
+fr: 1, 2 ou molette
+en: 1, 2 or mouse wheel
+es: 1, 2 o rueda del ratón
+
+fr: pistolet, fusil à pompe
+en: pistol, pump shotgun
+es: pistola, escopeta
+
+fr: Aucune cartouche dans l'inventaire.
+en: No shells in the inventory.
+es: No hay cartuchos en el inventario.
+
+fr: Pas d'arme pour ces munitions.
+en: No weapon for this ammunition.
+es: No hay arma para esta munición.
+
+fr: 1 et 2 (ou la molette) pour changer d'arme. Laissez-les approcher : à deux ou trois mètres, il ne pardonne pas.
+en: 1 and 2 (or the mouse wheel) to switch weapons. Let them come close: at two or three metres, it is merciless.
+es: 1 y 2 (o la rueda) para cambiar de arma. Deja que se acerquen: a dos o tres metros, no perdona.
+
+fr: Lampe : {0} %
+en: Lamp: {0}%
+es: Linterna: {0} %
+
+fr: Lampe : {0} % (éteinte)
+en: Lamp: {0}% (off)
+es: Linterna: {0} % (apagada)
+
+fr: LAMPE FAIBLE
+en: LAMP LOW
+es: LINTERNA BAJA
+
+fr: INVENTAIRE
+en: INVENTORY
+es: INVENTARIO
+
+fr: Utiliser
+en: Use
+es: Usar
+
+fr: Combiner (C)
+en: Combine (C)
+es: Combinar (C)
+
+fr: Ranger (X)
+en: Store (X)
+es: Guardar (X)
+
+fr: Jeter
+en: Discard
+es: Tirar
+
+fr: Fermer (Tab)
+en: Close (Tab)
+es: Cerrar (Tab)
+
+fr: Combiner avec… (choisissez une autre case)
+en: Combine with… (choose another slot)
+es: Combinar con… (elige otro hueco)
+
+fr: Vous n'en avez pas besoin.
+en: You don't need it.
+es: No lo necesitas.
+
+fr: Ça va mieux.
+en: That's better.
+es: Mejor así.
+
+fr: Lampe rechargée.
+en: Lamp recharged.
+es: Linterna recargada.
+
+fr: MALLE
+en: TRUNK
+es: BAÚL
+
+fr: COFFRE DE LA BANALISÉE
+en: CAR BOOT
+es: MALETERO DEL COCHE
+
+fr: Ça ne va pas ensemble.
+en: These don't go together.
+es: No encajan.
+
+fr: Plus de place pour le résultat.
+en: No room for the result.
+es: No hay sitio para el resultado.
+
+fr: Inventaire plein.
+en: Inventory full.
+es: Inventario lleno.
+
+fr: Plus de place : il en reste {0}.
+en: No more room: {0} left behind.
+es: No queda sitio: quedan {0}.
+
+fr: Plus de munitions.
+en: Out of ammunition.
+es: Sin munición.
+
+fr: Aucune balle dans l'inventaire.
+en: No rounds in the inventory.
+es: No hay balas en el inventario.
+
+# --- Journal ---
+
+fr: JOURNAL
+en: JOURNAL
+es: DIARIO
+
+fr: Journal (J)
+en: Journal (J)
+es: Diario (J)
+
+fr: OBJECTIF
+en: OBJECTIVE
+es: OBJETIVO
+
+fr: PISTES
+en: LEADS
+es: PISTAS
+
+fr: DOCUMENTS LUS
+en: DOCUMENTS READ
+es: DOCUMENTOS LEÍDOS
+
+fr: Rien pour l'instant.
+en: Nothing yet.
+es: Nada por ahora.
+
+fr: Fermer (J)
+en: Close (J)
+es: Cerrar (J)
+
+fr: Tab ou clic pour fermer
+en: Tab or click to close
+es: Tab o clic para cerrar
+
+fr: Tab ou clic pour revenir au journal
+en: Tab or click to return to the journal
+es: Tab o clic para volver al diario
+
+fr: Fouiller les urgences, sur la piste du Dr Lask.
+en: Search the emergency ward, on Dr Lask's trail.
+es: Registrar urgencias, tras la pista del Dr. Lask.
+
+fr: Refaire un fusible 400 A pour rallumer la radiologie.
+en: Rebuild a 400 A fuse to power up radiology.
+es: Rehacer un fusible de 400 A para dar luz a radiología.
+
+fr: Poser le fusible 400 A dans le tableau de la radiologie.
+en: Fit the 400 A fuse into the radiology panel.
+es: Colocar el fusible de 400 A en el cuadro de radiología.
+
+fr: Traverser la radiologie et prendre la galerie vers la clinique.
+en: Go through radiology and take the gallery to the clinic.
+es: Cruzar radiología y tomar la galería hacia la clínica.
+
+fr: Explorer la clinique Corvane.
+en: Explore the Corvane clinic.
+es: Explorar la clínica Corvane.
+
+fr: Réunir les trois noyaux du Dr Lask ({0} sur 3).
+en: Gather Dr Lask's three cores ({0} of 3).
+es: Reunir los tres núcleos del Dr. Lask ({0} de 3).
+
+fr: Visser le noyau sur son socle, dans le hall.
+en: Screw the core into its socket, in the hall.
+es: Enroscar el núcleo en su zócalo, en el vestíbulo.
+
+fr: Descendre par le monte-charge, derrière la porte aux trois socles.
+en: Go down by the lift, behind the door with the three sockets.
+es: Bajar por el montacargas, tras la puerta de los tres zócalos.
+
+fr: Consultations : la porte est fermée à clé.
+en: Consultations: the door is locked.
+es: Consultas: la puerta está cerrada con llave.
+
+fr: Morgue : l'eau retient la porte. Il faut vidanger.
+en: Morgue: water is holding the door. It must be drained.
+es: Morgue: el agua retiene la puerta. Hay que vaciarla.
+
+fr: Hydrothérapie : la vanne n'a plus de volant.
+en: Hydrotherapy: the valve has lost its wheel.
+es: Hidroterapia: a la válvula le falta el volante.
+
+fr: Local technique : il faut une clé Corvane.
+en: Plant room: a Corvane key is needed.
+es: Cuarto técnico: hace falta una llave de Corvane.
+
+fr: Vestiaire stérile : trouver les quatre chiffres du digicode.
+en: Sterile changing room: find the four digits for the keypad.
+es: Vestuario estéril: encontrar las cuatro cifras del teclado.
+
+fr: Bloc opératoire : rétablir le courant.
+en: Operating theatre: restore the power.
+es: Quirófano: restablecer la corriente.
+
+# --- Actions ---
+
+fr: Ouvrir
+en: Open
+es: Abrir
+
+fr: Fermer
+en: Close
+es: Cerrar
+
+fr: Annuler
+en: Cancel
+es: Cancelar
+
+fr: Examiner
+en: Examine
+es: Examinar
+
+fr: Lire
+en: Read
+es: Leer
+
+fr: Prendre
+en: Take
+es: Coger
+
+fr: Sauvegarder
+en: Save
+es: Guardar partida
+
+fr: Entrer un code
+en: Enter a code
+es: Introducir un código
+
+fr: Appeler le monte-charge
+en: Call the lift
+es: Llamar al montacargas
+
+fr: MONTE-CHARGE
+en: GOODS LIFT
+es: MONTACARGAS
+
+fr: Prendre le monte-charge
+en: Take the lift
+es: Tomar el montacargas
+
+fr: Couper le relais
+en: Cut the relay
+es: Cortar el relé
+
+fr: Utiliser : {0}
+en: Use: {0}
+es: Usar: {0}
+
+fr: Prendre : {0}
+en: Take: {0}
+es: Coger: {0}
+
+fr: Ouvrir : {0}
+en: Open: {0}
+es: Abrir: {0}
+
+fr: Enclencher : {0}
+en: Switch on: {0}
+es: Activar: {0}
+
+fr: {0} : enclenché
+en: {0}: switched on
+es: {0}: activado
+
+fr: {0} : le voyant s'allume.
+en: {0}: the light comes on.
+es: {0}: se enciende el piloto.
+
+fr: {0} : ça s'ouvre.
+en: {0}: it opens.
+es: {0}: se abre.
+
+fr: {0} : en place.
+en: {0}: in place.
+es: {0}: en su sitio.
+
+fr: C'est fermé.
+en: It's locked.
+es: Está cerrado.
+
+fr: C'est verrouillé.
+en: It's locked.
+es: Está bloqueado.
+
+fr: C'est fait.
+en: Done.
+es: Hecho.
+
+fr: Pas de courant.
+en: No power.
+es: No hay corriente.
+
+fr: Il manque quelque chose.
+en: Something is missing.
+es: Falta algo.
+
+fr: Bloquée. Impossible de sortir.
+en: Jammed. There is no way out.
+es: Bloqueada. Imposible salir.
+
+fr: Code refusé.
+en: Code rejected.
+es: Código rechazado.
+
+fr: Le voyant est vert.
+en: The light is green.
+es: El piloto está en verde.
+
+fr: Le voyant passe au vert. La porte est déverrouillée.
+en: The light turns green. The door is unlocked.
+es: El piloto se pone verde. La puerta está desbloqueada.
+
+fr: Digicode
+en: Keypad
+es: Teclado
+
+fr: L'écran reste noir.
+en: The screen stays black.
+es: La pantalla sigue en negro.
+
+fr: Partie sauvegardée ({0}).
+en: Game saved ({0}).
+es: Partida guardada ({0}).
+
+fr: Le terminal ne répond pas.
+en: The terminal does not respond.
+es: El terminal no responde.
+
+fr: Le monte-charge n'a pas de courant.
+en: The lift has no power.
+es: El montacargas no tiene corriente.
+
+fr: Le monte-charge ne répond pas.
+en: The lift does not respond.
+es: El montacargas no responde.
+
+fr: Tout disjoncte. Une décharge remonte dans le bras.
+en: Everything trips. A shock runs up your arm.
+es: Salta todo. Una descarga sube por el brazo.
+
+# --- Boss ---
+
+fr: Boss
+en: Boss
+es: Jefe
+
+fr: Le Brancardier
+en: The Porter
+es: El Camillero
+
+fr: La Couveuse
+en: The Brood Mother
+es: La Incubadora
+
+fr: Dr Vane, le Chirurgien
+en: Dr Vane, the Surgeon
+es: Dr. Vane, el Cirujano
+
+fr: Grillé
+en: Burnt
+es: Quemado
+
+fr: Rampeur
+en: Crawler
+es: Reptador
+
+fr: The Lineman
+en: The Lineman
+es: The Lineman
+
+fr: PROTÉGÉ PAR LES RELAIS
+en: SHIELDED BY THE RELAYS
+es: PROTEGIDO POR LOS RELÉS
+
+fr: La protection tombe. Maintenant !
+en: The shield is down. Now!
+es: La protección cae. ¡Ahora!
+
+fr: Les coups glissent sur lui. Quelque chose l'alimente…
+en: The blows slide off him. Something is feeding him…
+es: Los golpes le resbalan. Algo lo alimenta…
+
+fr: Il baisse la tête. Il va charger tout droit.
+en: He lowers his head. He is going to charge straight ahead.
+es: Baja la cabeza. Va a embestir en línea recta.
+
+fr: Elle s'est tournée vers le bruit.
+en: She has turned towards the noise.
+es: Se ha vuelto hacia el ruido.
+
+fr: Ses câbles crépitent. Ne restez pas devant lui.
+en: His cables crackle. Don't stay in front of him.
+es: Sus cables crepitan. No te quedes delante de él.
+
+fr: Il s'est assommé. Maintenant !
+en: He has stunned himself. Now!
+es: Se ha aturdido. ¡Ahora!
+
+fr: Elle appelle. Près des tiroirs, on lui répond.
+en: She calls out. By the drawers, something answers.
+es: Llama. Junto a los cajones, algo le responde.
+
+fr: Le Brancardier hurle. Il accélère.
+en: The Porter howls. He speeds up.
+es: El Camillero aúlla. Acelera.
+
+fr: « Patient suivant. »
+en: “Next patient.”
+es: «Siguiente paciente.»
+
+# --- Niveau 1 : l'hôpital ---
+
+fr: Portes automatiques de la radiologie. Sans courant, elles ne bougent pas.
+en: Radiology's automatic doors. Without power, they won't move.
+es: Puertas automáticas de radiología. Sin corriente, no se mueven.
+
+fr: Portes automatiques. Sans courant, elles ne bougent pas.
+en: Automatic doors. Without power, they won't move.
+es: Puertas automáticas. Sin corriente, no se mueven.
+
+fr: Tableau « RADIOLOGIE ». Le logement du fusible 400 A est vide.
+en: “RADIOLOGY” panel. The 400 A fuse holder is empty.
+es: Cuadro «RADIOLOGÍA». El hueco del fusible de 400 A está vacío.
+
+fr: Le fusible claque en place. Derrière la porte, les néons de la radiologie se rallument.
+en: The fuse snaps into place. Behind the door, the lights in radiology come back on.
+es: El fusible encaja con un chasquido. Tras la puerta, los neones de radiología vuelven a encenderse.
+
+fr: Le fusible tient. Le compteur tourne.
+en: The fuse is holding. The meter is running.
+es: El fusible aguanta. El contador gira.
+
+fr: Prendre la galerie vers la clinique Corvane
+en: Take the gallery to the Corvane clinic
+es: Tomar la galería hacia la clínica Corvane
+
+# --- Salle de test ---
+
+fr: Tableau « RADIOLOGIE ». Un logement vide : il manque un fusible 400 A.
+en: “RADIOLOGY” panel. An empty holder: a 400 A fuse is missing.
+es: Cuadro «RADIOLOGÍA». Un hueco vacío: falta un fusible de 400 A.
+
+fr: Le fusible claque en place. Les néons de la salle reviennent.
+en: The fuse snaps into place. The room's lights come back on.
+es: El fusible encaja con un chasquido. Vuelven los neones de la sala.
+
+fr: Un rideau métallique. Le treuil attend une manivelle.
+en: A metal shutter. The winch is waiting for a crank.
+es: Una persiana metálica. El torno espera una manivela.
+
+fr: La manivelle entre dans le treuil. Le rideau remonte en grinçant.
+en: The crank fits the winch. The shutter grinds upwards.
+es: La manivela entra en el torno. La persiana sube chirriando.
+
+# --- Niveau 2 : la clinique ---
+
+fr: Sous-sol
+en: Basement
+es: Sótano
+
+fr: Rez-de-chaussée
+en: Ground floor
+es: Planta baja
+
+fr: Étage
+en: Upper floor
+es: Planta alta
+
+fr: AIR
+en: AIR
+es: AIRE
+
+fr: EAU
+en: WATER
+es: AGUA
+
+fr: GAZ
+en: GAS
+es: GAS
+
+fr: LUMIÈRE
+en: LIGHT
+es: LUZ
+
+fr: Vestiaire stérile
+en: Sterile changing room
+es: Vestuario estéril
+
+fr: Reprendre la galerie vers les urgences
+en: Take the gallery back to the emergency ward
+es: Volver por la galería hacia urgencias
+
+fr: Descendre au poste de transformation
+en: Go down to the substation
+es: Bajar a la subestación
+
+fr: « Consultations ». Fermé à clé.
+en: “Consultations”. Locked.
+es: «Consultas». Cerrado con llave.
+
+fr: La clé tourne. Derrière, des roues grincent, puis plus rien.
+en: The key turns. Behind the door, wheels squeak, then nothing.
+es: La llave gira. Detrás chirrían unas ruedas, y luego nada.
+
+fr: « Local technique ». Une serrure Corvane, à panneton.
+en: “Plant room”. A Corvane lock, for a bit key.
+es: «Cuarto técnico». Una cerradura Corvane, de paletón.
+
+fr: Le panneton accroche, puis cède.
+en: The key catches, then gives.
+es: El paletón se engancha y luego cede.
+
+fr: Un digicode à quatre chiffres commande la serrure.
+en: A four-digit keypad controls the lock.
+es: Un teclado de cuatro cifras controla la cerradura.
+
+fr: Portes automatiques du bloc. Sans courant, elles ne bougent pas.
+en: The theatre's automatic doors. Without power, they won't move.
+es: Puertas automáticas del quirófano. Sin corriente, no se mueven.
+
+fr: De l'eau filtre sous la porte. La pression la tient fermée. Il faut vidanger.
+en: Water seeps under the door. The pressure holds it shut. It must be drained.
+es: El agua se filtra bajo la puerta. La presión la mantiene cerrada. Hay que vaciar.
+
+fr: Une vanne de vidange. Le volant a disparu, il ne reste qu'un logement carré.
+en: A drain valve. The wheel is gone; only a square slot remains.
+es: Una válvula de vaciado. El volante ha desaparecido, solo queda un hueco cuadrado.
+
+fr: La vanne cède. Derrière la porte, l'eau s'en va en grondant.
+en: The valve gives. Behind the door, the water rumbles away.
+es: La válvula cede. Tras la puerta, el agua se va con un estruendo.
+
+fr: La morgue est vidée.
+en: The morgue has been drained.
+es: La morgue está vacía de agua.
+
+fr: Les quatre voyants tiennent. Deux étages plus haut, les ventilateurs du bloc repartent.
+en: All four lights hold. Two floors up, the theatre's fans start again.
+es: Los cuatro pilotos aguantan. Dos plantas más arriba, los ventiladores del quirófano arrancan de nuevo.
+
+fr: Aucune serrure. Trois câbles partent de la porte vers les trois socles. ({0} sur {1})
+en: No lock. Three cables run from the door to the three sockets. ({0} of {1})
+es: Ninguna cerradura. Tres cables van de la puerta a los tres zócalos. ({0} de {1})
+
+fr: Un logement hexagonal, noirci par le feu. Gravé : « CENDRE ».
+en: A hexagonal slot, blackened by fire. Engraved: “ASH”.
+es: Un hueco hexagonal, ennegrecido por el fuego. Grabado: «CENIZA».
+
+fr: Un logement hexagonal. Vos cheveux se dressent. Gravé : « FOUDRE ».
+en: A hexagonal slot. Your hair stands on end. Engraved: “LIGHTNING”.
+es: Un hueco hexagonal. Se te eriza el pelo. Grabado: «RAYO».
+
+fr: Un logement hexagonal. Vos pas ne résonnent plus, ici. Gravé : « SILENCE ».
+en: A hexagonal slot. Your footsteps no longer echo here. Engraved: “SILENCE”.
+es: Un hueco hexagonal. Tus pasos ya no resuenan aquí. Grabado: «SILENCIO».
+
+fr: Le Noyau de Cendre se visse. Une odeur de brûlé, puis de la chaleur.
+en: The Ash Core screws in. A smell of burning, then warmth.
+es: El Núcleo de Ceniza se enrosca. Olor a quemado, y luego calor.
+
+fr: Le Noyau de Foudre se visse. Les néons sursautent.
+en: The Lightning Core screws in. The lights jump.
+es: El Núcleo del Rayo se enrosca. Los neones dan un salto.
+
+fr: Le Noyau du Silence se visse. L'orage, dehors, s'éloigne d'un coup.
+en: The Silence Core screws in. Outside, the storm is suddenly far away.
+es: El Núcleo del Silencio se enrosca. Fuera, la tormenta se aleja de golpe.
+
+fr: Le noyau est vissé à fond. Il ne bougera plus.
+en: The core is screwed tight. It won't move again.
+es: El núcleo está enroscado a fondo. Ya no se moverá.
+
+fr: Le circuit est fermé
+en: The circuit is closed
+es: El circuito está cerrado
+
+fr: Le monte-charge s'enfonce vers le poste de transformation. Quelque part en dessous, une enfant écoute.\n\nÀ suivre.
+en: The lift sinks towards the substation. Somewhere below, a child is listening.\n\nTo be continued.
+es: El montacargas desciende hacia la subestación. En algún lugar, abajo, una niña escucha.\n\nContinuará.
+
+# --- Personnages et conseils ---
+
+fr: Inspecteur
+en: Inspector
+es: Inspector
+
+fr: Inspectrice
+en: Inspector
+es: Inspectora
+
+fr: Brigade des routes de Dunmere. Ancien démineur, carrure de déménageur. Blouson de cuir noir, tee-shirt, rangers. Parle peu, compte ses balles.
+en: Dunmere Highway Brigade. Former bomb disposal expert, built like a furniture mover. Black leather jacket, T-shirt, combat boots. Says little, counts his bullets.
+es: Brigada de carreteras de Dunmere. Antiguo artificiero, corpulento como un armario. Cazadora de cuero negro, camiseta, botas militares. Habla poco, cuenta sus balas.
+
+fr: Brigade des routes de Dunmere. Douze ans de terrain, ancienne boxeuse. Blouson de cuir noir, jean, rangers. Tire vite, ne recule jamais.
+en: Dunmere Highway Brigade. Twelve years in the field, former boxer. Black leather jacket, jeans, combat boots. Shoots fast, never backs down.
+es: Brigada de carreteras de Dunmere. Doce años de calle, antigua boxeadora. Cazadora de cuero negro, vaqueros, botas militares. Dispara rápido, no retrocede nunca.
+
+fr: Clic gauche sans viser (ou V) pour frapper. Chaque coup fait reculer un Grillé ; à la tête, il ne se relève pas.
+en: Left click without aiming (or V) to strike. Each blow drives one of the Burnt back; hit in the head, it stays down.
+es: Clic izquierdo sin apuntar (o V) para golpear. Cada golpe hace retroceder a un Quemado; en la cabeza, no se vuelve a levantar.
+
+fr: Trois socles attendent dans le hall de la clinique.
+en: Three sockets are waiting in the clinic's hall.
+es: Tres zócalos esperan en el vestíbulo de la clínica.
+
+fr: Un clic : lire. Double clic ou X : prendre ou ranger.
+en: One click: read. Double click or X: take or store.
+es: Un clic: leer. Doble clic o X: coger o guardar.
+
+fr: Prendre (X)
+en: Take (X)
+es: Coger (X)
+
+fr: Plus de place ici.
+en: No room left here.
+es: No queda sitio aquí.
+
+fr: Plus assez de place : une partie seulement est rangée.
+en: Not enough room: only part of it is stored.
+es: No hay sitio suficiente: solo se guarda una parte.
+
+fr: FC
+en: HR
+es: FC
+
+fr: SpO₂
+en: SpO₂
+es: SpO₂
+
+# --- Objets ---
+
+fr: Alcool à 90°
+en: Rubbing alcohol
+es: Alcohol de 90°
+
+fr: Un petit flacon. Ça va piquer.
+en: A small bottle. This is going to sting.
+es: Un frasco pequeño. Va a escocer.
+
+fr: Balles 9 mm
+en: 9 mm rounds
+es: Balas de 9 mm
+
+fr: Des balles. Jamais assez.
+en: Bullets. Never enough of them.
+es: Balas. Nunca hay suficientes.
+
+fr: Badge du Dr Lask
+en: Dr Lask's badge
+es: Placa del Dr. Lask
+
+fr: Badge Corvane. Le lecteur du portail l'a révoqué : il faut le reprogrammer.
+en: A Corvane badge. The gate reader has revoked it: it needs reprogramming.
+es: Placa de Corvane. El lector de la verja la ha revocado: hay que reprogramarla.
+
+fr: Badge reprogrammé
+en: Reprogrammed badge
+es: Placa reprogramada
+
+fr: Badge du Dr Lask, niveau sous-station réactivé. Le lecteur du portail de la sous-station l'acceptera.
+en: Dr Lask's badge, substation level reactivated. The reader on the substation gate will accept it.
+es: Placa del Dr. Lask, nivel subestación reactivado. El lector de la verja de la subestación la aceptará.
+
+fr: Bande de gaze
+en: Gauze bandage
+es: Venda de gasa
+
+fr: Une bande propre. Seule, elle ne fait que cacher la plaie.
+en: A clean bandage. On its own, it only hides the wound.
+es: Una venda limpia. Por sí sola, solo tapa la herida.
+
+fr: Batterie de lampe
+en: Lamp battery
+es: Batería de linterna
+
+fr: Recharge complète de la lampe d'épaule.
+en: Fully recharges the shoulder lamp.
+es: Recarga por completo la linterna de hombro.
+
+fr: Capuchons de laiton
+en: Brass caps
+es: Capuchones de latón
+
+fr: Deux capuchons qui ferment un fusible industriel, un à chaque bout.
+en: Two caps that close an industrial fuse, one at each end.
+es: Dos capuchones que cierran un fusible industrial, uno en cada extremo.
+
+fr: Carte de codes Corvane
+en: Corvane code card
+es: Tarjeta de códigos Corvane
+
+fr: Carte reconstituée : « NIVEAU SOUS-STATION — CODE 7 · 4 · 1 · 9 ». Elle se lit dans un encodeur.
+en: The restored card: “SUBSTATION LEVEL — CODE 7 · 4 · 1 · 9”. It is read by an encoder.
+es: Tarjeta reconstruida: «NIVEL SUBESTACIÓN — CÓDIGO 7 · 4 · 1 · 9». Se lee en un codificador.
+
+fr: Carte de codes incomplète
+en: Incomplete code card
+es: Tarjeta de códigos incompleta
+
+fr: Le haut et le milieu s'emboîtent. Il manque le bas.
+en: The top and the middle fit together. The bottom is missing.
+es: La parte de arriba y la del medio encajan. Falta la de abajo.
+
+fr: Le haut et le bas, mais un trou au milieu. Il manque une bande.
+en: The top and the bottom, but a gap in the middle. One strip is missing.
+es: La parte de arriba y la de abajo, pero un hueco en medio. Falta una tira.
+
+fr: Le milieu et le bas. Il manque le haut.
+en: The middle and the bottom. The top is missing.
+es: La parte del medio y la de abajo. Falta la de arriba.
+
+fr: Pile au lithium
+en: Lithium cell
+es: Pila de litio
+
+fr: Pile plate, encore chargée. Format des appareils Corvane.
+en: A flat cell, still charged. The size Corvane devices use.
+es: Pila plana, aún cargada. El formato de los aparatos de Corvane.
+
+fr: Pile 9 V
+en: 9 V battery
+es: Pila de 9 V
+
+fr: Pile carrée à pressions. Elle a l'air encore bonne.
+en: A square battery with snap contacts. It still looks good.
+es: Pila cuadrada con broches. Parece que aún funciona.
+
+fr: Câble coaxial
+en: Coaxial cable
+es: Cable coaxial
+
+fr: Un mètre de câble d'antenne blindé, fiches à vis.
+en: One metre of shielded aerial cable, with screw-on plugs.
+es: Un metro de cable de antena blindado, con conectores de rosca.
+
+fr: Clé des consultations
+en: Consultation wing key
+es: Llave de consultas
+
+fr: Une clé de porte en laiton, au ruban bleu. Étiquette : « Aile ouest ».
+en: A brass door key on a blue ribbon. Label: “West wing”.
+es: Una llave de puerta de latón, con una cinta azul. Etiqueta: «Ala oeste».
+
+fr: Bobine de fil de cuivre
+en: Coil of copper wire
+es: Bobina de hilo de cobre
+
+fr: Fil de cuivre épais, section 10 mm². Assez pour un élément fusible.
+en: Thick copper wire, 10 mm² gauge. Enough for a fuse element.
+es: Hilo de cobre grueso, de 10 mm² de sección. Suficiente para un elemento fusible.
+
+fr: Noyau de Cendre
+en: Ash Core
+es: Núcleo de Ceniza
+
+fr: Une ampoule Corvane, trop chaude. Des braises y couvent sans jamais s'éteindre.
+en: A Corvane ampoule, far too hot. Embers smoulder inside and never go out.
+es: Una ampolla de Corvane, demasiado caliente. Dentro arden brasas que nunca se apagan.
+
+fr: Noyau du Silence
+en: Silence Core
+es: Núcleo del Silencio
+
+fr: Une ampoule Corvane pleine d'un liquide noir, hérissé de pointes. Près d'elle, on n'entend plus rien.
+en: A Corvane ampoule full of black liquid bristling with spikes. Near it, you hear nothing at all.
+es: Una ampolla de Corvane llena de un líquido negro erizado de púas. Cerca de ella no se oye nada.
+
+fr: Noyau de Foudre
+en: Lightning Core
+es: Núcleo del Rayo
+
+fr: Une ampoule Corvane. Un éclair y cherche la sortie, encore et encore.
+en: A Corvane ampoule. A bolt of lightning looks for the way out, again and again.
+es: Una ampolla de Corvane. Un relámpago busca la salida, una y otra vez.
+
+fr: Manivelle du rideau
+en: Shutter crank
+es: Manivela de la persiana
+
+fr: Manivelle complète. Elle entre dans le treuil d'un rideau métallique.
+en: A complete crank. It fits the winch of a metal shutter.
+es: Manivela completa. Encaja en el torno de una persiana metálica.
+
+fr: Poignée de manivelle
+en: Crank handle
+es: Empuñadura de manivela
+
+fr: Une poignée en bois tournante, avec un trou pour une goupille.
+en: A rotating wooden handle, with a hole for a pin.
+es: Una empuñadura giratoria de madera, con un agujero para un pasador.
+
+fr: Manivelle sans goupille
+en: Crank without a pin
+es: Manivela sin pasador
+
+fr: La poignée tient sur la tige… tant qu'on ne tourne pas. Il faut la bloquer.
+en: The handle stays on the rod… as long as nobody turns it. It needs locking in place.
+es: La empuñadura aguanta en la varilla… mientras no se gire. Hay que bloquearla.
+
+fr: Goupille d'acier
+en: Steel pin
+es: Pasador de acero
+
+fr: Une goupille fendue. Elle bloque une pièce sur un axe.
+en: A split pin. It locks a part onto a shaft.
+es: Un pasador hendido. Bloquea una pieza en un eje.
+
+fr: Tige de manivelle
+en: Crank rod
+es: Varilla de manivela
+
+fr: Une tige d'acier coudée, percée à un bout. Il manque une poignée.
+en: A bent steel rod, drilled at one end. It is missing a handle.
+es: Una varilla de acero acodada, perforada en un extremo. Le falta una empuñadura.
+
+fr: Pince à sertir
+en: Crimping tool
+es: Alicates de engastar
+
+fr: Grosse pince d'électricien. Elle écrase le laiton sur le cuivre.
+en: A big electrician's tool. It crushes brass onto copper.
+es: Grandes alicates de electricista. Aplastan el latón sobre el cobre.
+
+fr: Pied-de-biche
+en: Crowbar
+es: Palanca
+
+fr: Soixante centimètres d'acier, recourbés au bout. Quand le chargeur est vide, c'est tout ce qui reste entre un Grillé et ta gorge. Trois coups au corps, deux à la tête.
+en: Two feet of steel, hooked at the end. When the magazine is empty, it is all that stands between one of the Burnt and your throat. Three blows to the body, two to the head.
+es: Sesenta centímetros de acero, curvados en la punta. Con el cargador vacío, es lo único que queda entre un Quemado y tu garganta. Tres golpes al cuerpo, dos a la cabeza.
+
+fr: Câble de données
+en: Data cable
+es: Cable de datos
+
+fr: Câble Corvane à fiche plate, pour relier un encodeur à un lecteur de badge.
+en: A Corvane cable with a flat plug, to link an encoder to a badge reader.
+es: Cable de Corvane con clavija plana, para conectar un codificador a un lector de placas.
+
+fr: Pansement désinfecté
+en: Disinfected dressing
+es: Apósito desinfectado
+
+fr: Gaze imbibée d'alcool. Rend un peu de vie.
+en: Gauze soaked in alcohol. Restores a little health.
+es: Gasa empapada en alcohol. Devuelve un poco de vida.
+
+fr: Encodeur Corvane
+en: Corvane encoder
+es: Codificador Corvane
+
+fr: Boîtier de programmation des badges. Éteint, sans pile.
+en: A device for programming badges. Switched off, no cell in it.
+es: Aparato para programar placas. Apagado, sin pila.
+
+fr: Encodeur et badge
+en: Encoder and badge
+es: Codificador y placa
+
+fr: Le badge est branché. L'écran demande : « CODE DE NIVEAU ? »
+en: The badge is plugged in. The screen asks: “LEVEL CODE?”
+es: La placa está conectada. La pantalla pregunta: «¿CÓDIGO DE NIVEL?»
+
+fr: Encodeur allumé
+en: Encoder, switched on
+es: Codificador encendido
+
+fr: L'écran affiche : « RELIER UN LECTEUR ». Il faut un câble.
+en: The screen reads: “CONNECT A READER”. It needs a cable.
+es: La pantalla dice: «CONECTAR UN LECTOR». Hace falta un cable.
+
+fr: Encodeur câblé
+en: Encoder, wired
+es: Codificador cableado
+
+fr: L'écran affiche : « PRÉSENTER UN BADGE ».
+en: The screen reads: “PRESENT A BADGE”.
+es: La pantalla dice: «PRESENTAR UNA PLACA».
+
+fr: Carte de codes (haut)
+en: Code card (top)
+es: Tarjeta de códigos (arriba)
+
+fr: Le haut d'une carte de codes Corvane, déchirée. « NIVEAU SOUS-ST… »
+en: The top of a Corvane code card, torn. “SUBSTATION LEV…”
+es: La parte de arriba de una tarjeta de códigos de Corvane, rota. «NIVEL SUBEST…»
+
+fr: Carte de codes (milieu)
+en: Code card (middle)
+es: Tarjeta de códigos (medio)
+
+fr: Le milieu d'une carte de codes. Des chiffres coupés en deux.
+en: The middle of a code card. Digits cut in half.
+es: La parte del medio de una tarjeta de códigos. Cifras cortadas por la mitad.
+
+fr: Carte de codes (bas)
+en: Code card (bottom)
+es: Tarjeta de códigos (abajo)
+
+fr: Le bas d'une carte de codes, tachée de sang. Une signature : I. Lask.
+en: The bottom of a code card, stained with blood. A signature: I. Lask.
+es: La parte de abajo de una tarjeta de códigos, manchada de sangre. Una firma: I. Lask.
+
+fr: Fusible 400 A
+en: 400 A fuse
+es: Fusible de 400 A
+
+fr: Fusible réparé et isolé. Le panneau de la clinique Saint-Volt en attend un.
+en: A fuse, repaired and insulated. The panel at the Saint-Volt clinic is waiting for one.
+es: Fusible reparado y aislado. El cuadro de la clínica Saint-Volt espera uno.
+
+fr: Cartouche de fusible vide
+en: Empty fuse cartridge
+es: Cartucho de fusible vacío
+
+fr: Corps en céramique d'un fusible 400 A. Vide : il faut un élément en cuivre.
+en: The ceramic body of a 400 A fuse. Empty: it needs a copper element.
+es: Cuerpo de cerámica de un fusible de 400 A. Vacío: necesita un elemento de cobre.
+
+fr: Fusible serti
+en: Crimped fuse
+es: Fusible engastado
+
+fr: Solide. Le cuivre dépasse encore : il faut l'isoler avant de le brancher.
+en: Solid. The copper still sticks out: it must be insulated before it is connected.
+es: Sólido. El cobre aún sobresale: hay que aislarlo antes de conectarlo.
+
+fr: Fusible de voiture 30 A
+en: 30 A car fuse
+es: Fusible de coche de 30 A
+
+fr: Petit fusible à lames, noirci. Il a sauté un jour.
+en: A small blade fuse, blackened. It blew one day.
+es: Pequeño fusible de láminas, ennegrecido. Un día se fundió.
+
+fr: Fusible non serti
+en: Uncrimped fuse
+es: Fusible sin engastar
+
+fr: Les capuchons sont posés mais ils tournent dans le vide. Il faut les sertir.
+en: The caps are on, but they spin freely. They need crimping.
+es: Los capuchones están puestos, pero giran en vacío. Hay que engastarlos.
+
+fr: Cartouche garnie
+en: Wired cartridge
+es: Cartucho con cobre
+
+fr: Le cuivre est en place, mais rien ne le tient aux bornes.
+en: The copper is in place, but nothing holds it to the terminals.
+es: El cobre está en su sitio, pero nada lo sujeta a los bornes.
+
+fr: Seringue de soin
+en: Healing syringe
+es: Jeringa curativa
+
+fr: Stimulant médical de la clinique. Rend beaucoup de vie.
+en: A medical stimulant from the clinic. Restores a lot of health.
+es: Estimulante médico de la clínica. Devuelve mucha vida.
+
+fr: Axe d'acier
+en: Steel shaft
+es: Eje de acero
+
+fr: Un axe sorti d'une charnière. Il bloquait quelque chose.
+en: A shaft pulled from a hinge. It was blocking something.
+es: Un eje sacado de una bisagra. Bloqueaba algo.
+
+fr: Clé de casier n° 12
+en: Locker key no. 12
+es: Llave de taquilla n.º 12
+
+fr: Petite clé plate, étiquette « 12 ». Elle ouvre un casier, quelque part.
+en: A small flat key, labelled “12”. It opens a locker, somewhere.
+es: Una llavecita plana, con la etiqueta «12». Abre una taquilla, en alguna parte.
+
+fr: Photo recollée
+en: Mended photograph
+es: Foto recompuesta
+
+fr: Le Dr Lask et une petite fille, devant la clinique Saint-Volt. Au dos : « Mira, 7 ans. Pardon. »
+en: Dr Lask and a little girl, in front of the Saint-Volt clinic. On the back: “Mira, aged 7. Forgive me.”
+es: El Dr. Lask y una niña, delante de la clínica Saint-Volt. Al dorso: «Mira, 7 años. Perdón.»
+
+fr: Photo déchirée (gauche)
+en: Torn photograph (left)
+es: Foto rota (izquierda)
+
+fr: Une moitié de photo : un homme en blouse blanche, devant une façade.
+en: Half a photograph: a man in a white coat, in front of a building.
+es: Media foto: un hombre con bata blanca, delante de una fachada.
+
+fr: Photo déchirée (droite)
+en: Torn photograph (right)
+es: Foto rota (derecha)
+
+fr: Une moitié de photo : une petite fille qui rit. Le bord est taché.
+en: Half a photograph: a little girl laughing. The edge is stained.
+es: Media foto: una niña que se ríe. El borde está manchado.
+
+fr: Pistolet de service
+en: Service pistol
+es: Pistola reglamentaria
+
+fr: Pistolet 9 mm de la brigade. Fiable, bruyant. Chargeur de 10.
+en: The brigade's 9 mm pistol. Reliable, loud. 10-round magazine.
+es: Pistola de 9 mm de la brigada. Fiable, ruidosa. Cargador de 10.
+
+fr: Tournevis isolé
+en: Insulated screwdriver
+es: Destornillador aislado
+
+fr: Tournevis d'électricien, manche isolé 1000 V.
+en: An electrician's screwdriver, handle insulated to 1000 V.
+es: Destornillador de electricista, mango aislado para 1000 V.
+
+fr: Ruban isolant
+en: Insulating tape
+es: Cinta aislante
+
+fr: Rouleau de ruban noir. Pour isoler ce qui est sous tension.
+en: A roll of black tape. For insulating anything live.
+es: Rollo de cinta negra. Para aislar lo que tiene corriente.
+
+fr: Clé du local technique
+en: Plant room key
+es: Llave del cuarto técnico
+
+fr: Une clé à panneton, trouvée dans la morgue. Étiquette Corvane.
+en: A bit key, found in the morgue. Corvane label.
+es: Una llave de paletón, encontrada en la morgue. Etiqueta de Corvane.
+
+fr: Volant monté
+en: Assembled valve wheel
+es: Volante montado
+
+fr: Le volant tient sur son axe. De quoi tourner une vanne grippée.
+en: The wheel holds on its shaft. Enough to turn a seized valve.
+es: El volante aguanta en su eje. Suficiente para girar una válvula agarrotada.
+
+fr: Axe carré
+en: Square shaft
+es: Eje cuadrado
+
+fr: Un axe d'acier à section carrée, encore gras.
+en: A steel shaft with a square section, still greasy.
+es: Un eje de acero de sección cuadrada, aún engrasado.
+
+fr: Volant de vanne
+en: Valve wheel
+es: Volante de válvula
+
+fr: Un volant rouge en fonte. Le trou carré du centre attend un axe.
+en: A red cast-iron wheel. The square hole in the centre is waiting for a shaft.
+es: Un volante rojo de hierro fundido. El agujero cuadrado del centro espera un eje.
+
+fr: Badge visiteur Corvane
+en: Corvane visitor badge
+es: Placa de visitante Corvane
+
+fr: Badge plastique « VISITEUR — ZONE A ». Une puce, peut-être.
+en: A plastic badge, “VISITOR — ZONE A”. Maybe there is a chip in it.
+es: Placa de plástico «VISITANTE — ZONA A». Quizá lleve un chip.
+
+fr: Rondelles de cuivre
+en: Copper washers
+es: Arandelas de cobre
+
+fr: Une poignée de rondelles en cuivre rouge.
+en: A handful of red copper washers.
+es: Un puñado de arandelas de cobre rojo.
+
+fr: Fusil à pompe
+en: Pump shotgun
+es: Escopeta de corredera
+
+fr: Le fusil du gardien, canon raccourci. De près, il couche un Grillé d'un coup. De loin, il fait surtout du bruit.
+en: The caretaker's gun, with a shortened barrel. Up close, it drops one of the Burnt in a single shot. From afar, it mostly makes noise.
+es: El arma del guarda, con el cañón recortado. De cerca, tumba a un Quemado de un disparo. De lejos, hace sobre todo ruido.
+
+fr: Cartouches
+en: Shells
+es: Cartuchos
+
+fr: Calibre 12, chevrotine. Neuf plombs chacune.
+en: 12 gauge buckshot. Nine pellets each.
+es: Calibre 12, postas. Nueve en cada uno.
+
+# --- Documents ---
+
+fr: Consigne de l'accueil
+en: Front desk instructions
+es: Instrucciones de recepción
+
+fr: CLINIQUE CORVANE — PATIENTS PRIVÉS\n\nL'aile des consultations reste fermée à clé jusqu'à nouvel ordre. Le brancardier de nuit y est entré et n'en est pas ressorti.\n\nLa clé est rangée à la pharmacie, avec les boîtes. Que personne n'y aille seul.
+en: CORVANE CLINIC — PRIVATE PATIENTS\n\nThe consultation wing stays locked until further notice. The night porter went in and never came out.\n\nThe key is kept in the pharmacy, with the boxes. Nobody goes in there alone.
+es: CLÍNICA CORVANE — PACIENTES PRIVADOS\n\nEl ala de consultas permanece cerrada con llave hasta nueva orden. El camillero de noche entró y no volvió a salir.\n\nLa llave está guardada en la farmacia, con las cajas. Que nadie vaya solo.
+
+fr: Mise en route du bloc
+en: Starting up the operating theatre
+es: Puesta en marcha del quirófano
+
+fr: Quatre disjoncteurs, au local technique. Un seul ordre. Rappel pour les nouveaux :\n\nOn respire avant de boire.\nOn n'endort personne sans eau.\nOn n'éclaire que ceux qui dorment.\n\nAu moindre faux pas, tout saute, et le bras avec.
+en: Four breakers, in the plant room. Only one order. A reminder for newcomers:\n\nWe breathe before we drink.\nWe put no one to sleep without water.\nWe shine a light only on those who sleep.\n\nOne wrong step and everything blows, your arm included.
+es: Cuatro disyuntores, en el cuarto técnico. Un solo orden. Recordatorio para los nuevos:\n\nSe respira antes de beber.\nNo se duerme a nadie sin agua.\nSolo se alumbra a los que duermen.\n\nAl menor paso en falso, salta todo, y el brazo también.
+
+fr: Carnet de l'anesthésiste
+en: The anaesthetist's notebook
+es: Cuaderno del anestesista
+
+fr: Le Dr Vane opère encore. Personne ne lui a dit que ses patients étaient morts.\n\nIl s'est relié à deux relais, dans les coins du bloc. Tant qu'un seul tient, rien ne l'entame. Il faut couper les deux, et vite : ils se réarment.\n\nSi vous lisez ceci : ne restez pas devant lui. Tournez.
+en: Dr Vane is still operating. Nobody has told him his patients are dead.\n\nHe has wired himself to two relays, in the corners of the theatre. As long as one of them holds, nothing can hurt him. Cut both, and be quick: they rearm.\n\nIf you are reading this: do not stand in front of him. Keep circling.
+es: El Dr. Vane sigue operando. Nadie le ha dicho que sus pacientes están muertos.\n\nSe ha conectado a dos relés, en las esquinas del quirófano. Mientras uno solo aguante, nada le hace daño. Hay que cortar los dos, y rápido: se rearman.\n\nSi lee esto: no se quede delante de él. Dé vueltas.
+
+fr: Dossiers des branchés
+en: Files of the connected
+es: Expedientes de los conectados
+
+fr: Harlan Pike — chambre 2 — branché le 19 mars\nElias Worth — chambre 4 — branché le 3 mars\nOdile Marsh — chambre 6 — branchée le 11 mars\nTom Reyes — chambre 1 — branché le 27 mars\n\nTous volontaires. Tous signés.
+en: Harlan Pike — room 2 — connected 19 March\nElias Worth — room 4 — connected 3 March\nOdile Marsh — room 6 — connected 11 March\nTom Reyes — room 1 — connected 27 March\n\nAll volunteers. All signed.
+es: Harlan Pike — habitación 2 — conectado el 19 de marzo\nElias Worth — habitación 4 — conectado el 3 de marzo\nOdile Marsh — habitación 6 — conectada el 11 de marzo\nTom Reyes — habitación 1 — conectado el 27 de marzo\n\nTodos voluntarios. Todos firmaron.
+
+fr: Dernière page du Dr Lask
+en: Dr Lask's last page
+es: Última página del Dr. Lask
+
+fr: Mira n'est plus ici. Je l'ai fait descendre au sous-sol, près du poste, là où le Réseau est le plus calme.\n\nJe croyais la protéger du bruit. Je l'ai rapprochée de lui.\n\nCelui qui a réuni les trois noyaux peut prendre le monte-charge. Dites-lui que son père…\n\n(La suite est illisible.)
+en: Mira is no longer here. I had her taken down to the basement, near the substation, where the Grid is quietest.\n\nI thought I was protecting her from the noise. I brought her closer to it.\n\nWhoever has gathered the three cores can take the lift. Tell her that her father…\n\n(The rest is illegible.)
+es: Mira ya no está aquí. La hice bajar al sótano, cerca de la subestación, donde la Red está más tranquila.\n\nCreía protegerla del ruido. La acerqué a él.\n\nQuien haya reunido los tres núcleos puede tomar el montacargas. Díganle que su padre…\n\n(El resto es ilegible.)
+
+fr: Registre de la morgue
+en: Morgue register
+es: Registro de la morgue
+
+fr: MARSH O. — décès 2 h 40\nWORTH E. — décès 3 h 17\nPIKE H. — décès 4 h 05\nREYES T. — décès 1 h 52\n\nNote : les tiroirs 1, 2 et 4 ont été retrouvés ouverts. De l'intérieur.\n\nElle n'y voit plus. Elle entend tout. Marchez.
+en: MARSH O. — died 2:40 a.m.\nWORTH E. — died 3:17 a.m.\nPIKE H. — died 4:05 a.m.\nREYES T. — died 1:52 a.m.\n\nNote: drawers 1, 2 and 4 were found open. From the inside.\n\nShe can no longer see. She hears everything. Walk.
+es: MARSH O. — fallecimiento 2:40\nWORTH E. — fallecimiento 3:17\nPIKE H. — fallecimiento 4:05\nREYES T. — fallecimiento 1:52\n\nNota: los cajones 1, 2 y 4 aparecieron abiertos. Desde dentro.\n\nElla ya no ve. Lo oye todo. Camine.
+
+fr: Plaque des trois socles
+en: Plaque of the three sockets
+es: Placa de los tres zócalos
+
+fr: LA FOUDRE. LA CENDRE. LE SILENCE.\n\nCe qui frappe, ce qui reste, ce qui vient après. Le Dr Lask a confié un noyau à chacun de ses trois premiers réussis.\n\nLa porte ne s'ouvre que si le circuit est fermé.
+en: LIGHTNING. ASH. SILENCE.\n\nWhat strikes, what remains, what comes after. Dr Lask entrusted one core to each of his first three successes.\n\nThe door opens only when the circuit is closed.
+es: EL RAYO. LA CENIZA. EL SILENCIO.\n\nLo que golpea, lo que queda, lo que viene después. El Dr. Lask confió un núcleo a cada uno de sus tres primeros éxitos.\n\nLa puerta solo se abre si el circuito está cerrado.
+
+fr: Fiche d'entretien
+en: Maintenance sheet
+es: Ficha de mantenimiento
+
+fr: Hydrothérapie — vanne de vidange.\n\nLe volant a encore été démonté. Je l'ai vu traîner dans la salle d'attente des consultations ; l'axe, lui, est resté dans la salle d'examen du fond.\n\nTant qu'on ne vidange pas, la morgue est sous l'eau et la porte ne bougera pas.
+en: Hydrotherapy — drain valve.\n\nSomeone has taken the wheel off again. I saw it lying around in the consultation waiting room; the shaft is still in the examination room at the back.\n\nUntil it is drained, the morgue is under water and the door will not move.
+es: Hidroterapia — válvula de vaciado.\n\nHan vuelto a desmontar el volante. Lo vi tirado en la sala de espera de consultas; el eje se quedó en la sala de exploración del fondo.\n\nMientras no se vacíe, la morgue está bajo el agua y la puerta no se moverá.
+
+fr: Mot du chef de bloc
+en: Note from the head of theatre
+es: Nota del jefe de quirófano
+
+fr: Pour ceux qui oublient encore le code du vestiaire :\n\nle numéro de chambre du PREMIER patient branché, puis l'heure de sa mort. Quatre chiffres.\n\nLe dossier est aux consultations. Son heure, il faut la demander à la morgue.\n\nC'est de mauvais goût ? C'est pour que vous vous en souveniez.
+en: For those who still forget the changing room code:\n\nthe room number of the FIRST patient connected, then the time of their death. Four digits.\n\nThe file is in consultations. For the time, ask the morgue.\n\nIn poor taste? That is so you remember it.
+es: Para los que aún olvidan el código del vestuario:\n\nel número de habitación del PRIMER paciente conectado, y luego la hora de su muerte. Cuatro cifras.\n\nEl expediente está en consultas. La hora hay que preguntarla en la morgue.\n\n¿De mal gusto? Es para que se acuerden.
+
+fr: Registre de garde
+en: Duty log
+es: Registro de guardia
+
+fr: 03:12 — coupure générale.\n03:14 — le lit 4 s'est relevé.\n03:15 — je laisse le badge du docteur sur le chariot, contre le mur nord. Je ne reviendrai pas le chercher.\n\nSi quelqu'un lit ceci : la sous-station peut couper le Réseau. Peut-être.
+en: 03:12 — total power failure.\n03:14 — bed 4 got up.\n03:15 — I am leaving the doctor's badge on the trolley, against the north wall. I am not going back for it.\n\nIf anyone reads this: the substation can shut down the Grid. Maybe.
+es: 03:12 — corte general.\n03:14 — la cama 4 se ha levantado.\n03:15 — dejo la placa del doctor en el carrito, contra la pared norte. No volveré a buscarla.\n\nSi alguien lee esto: la subestación puede cortar la Red. Quizá.
+
+fr: Note du Dr Imre Lask
+en: Note from Dr Imre Lask
+es: Nota del Dr. Imre Lask
+
+fr: Les patients reliés à l'ASHGRID ne dorment plus. Ils écoutent.\n\nLe moindre bruit les rend fous. Les plus atteints ont perdu la vue : ils rampent et chassent à l'oreille. Marchez. Ne courez jamais.\n\nCorvane a révoqué mon badge. Pour le réactiver : l'encodeur du bureau, une pile neuve (il y en a à la morgue), le câble de données (le garage en a), mon badge, et la carte de codes — que j'ai déchirée en trois pour que personne ne s'en serve. Dieu me pardonne, j'ai caché les morceaux dans la clinique.
+en: The patients linked to ASHGRID no longer sleep. They listen.\n\nThe slightest noise drives them mad. The worst cases have lost their sight: they crawl and hunt by ear. Walk. Never run.\n\nCorvane has revoked my badge. To reactivate it: the encoder in the office, a new cell (there are some in the morgue), the data cable (the garage has one), my badge, and the code card — which I tore into three so that nobody could use it. God forgive me, I hid the pieces in the clinic.
+es: Los pacientes conectados a ASHGRID ya no duermen. Escuchan.\n\nEl menor ruido los vuelve locos. Los más afectados han perdido la vista: se arrastran y cazan de oído. Camine. No corra nunca.\n\nCorvane ha revocado mi placa. Para reactivarla: el codificador del despacho, una pila nueva (hay en la morgue), el cable de datos (hay en el garaje), mi placa y la tarjeta de códigos — que rompí en tres para que nadie la use. Que Dios me perdone, escondí los trozos en la clínica.
+
+fr: Carnet de {NOM}
+en: {NOM}'s notebook
+es: Cuaderno de {NOM}
+
+fr: Le moteur de la banalisée a lâché à l'entrée de Saltmarrow. Radio morte. Je suis seul{E}.\n\nLa piste du Dr Imre Lask s'arrête ici. Il vendait les implants ASHGRID pour Corvane. Au bout de la ruelle, à l'est, la sous-station Corvane : si je la passe, je rejoins la route de Dunmere.\n\nLe portail a un lecteur de badge. Il me faut un badge de la compagnie.\n\nLa ville est trop calme. Et elle bourdonne, comme une ligne à haute tension.
+en: The unmarked car's engine died on the way into Saltmarrow. Radio dead. I am alone.\n\nDr Imre Lask's trail ends here. He was selling ASHGRID implants for Corvane. At the end of the alley, to the east, the Corvane substation: if I get past it, I reach the Dunmere road.\n\nThe gate has a badge reader. I need a company badge.\n\nThe town is too quiet. And it hums, like a high-voltage line.
+es: El motor del coche camuflado se paró a la entrada de Saltmarrow. Radio muerta. Estoy sol{O}.\n\nLa pista del Dr. Imre Lask termina aquí. Vendía los implantes ASHGRID para Corvane. Al final del callejón, al este, la subestación Corvane: si la paso, llego a la carretera de Dunmere.\n\nLa verja tiene un lector de placas. Necesito una placa de la compañía.\n\nLa ciudad está demasiado tranquila. Y zumba, como una línea de alta tensión.
+
+fr: Mot laissé au comptoir
+en: Note left on the counter
+es: Nota dejada en el mostrador
+
+fr: Rusty,\n\nle rideau de ton garage est encore en panne : le moteur a grillé avec tout le reste. Il s'ouvre à la manivelle, au treuil, côté ruelle.\n\nJ'ai démonté la manivelle pour qu'on ne pille pas l'atelier : la poignée est sous ton comptoir, la tige dans ma voiture sur la grand-rue, et la goupille je l'ai posée sur les caisses contre la clinique.\n\n— Dorne
+en: Rusty,\n\nyour garage shutter is stuck again: the motor burned out with everything else. It opens with the crank, at the winch, on the alley side.\n\nI took the crank apart so nobody loots the workshop: the handle is under your counter, the rod is in my car on the main street, and I left the pin on the crates against the clinic.\n\n— Dorne
+es: Rusty:\n\nla persiana de tu garaje se ha vuelto a estropear: el motor se quemó con todo lo demás. Se abre con la manivela, en el torno, por el lado del callejón.\n\nDesmonté la manivela para que no saqueen el taller: la empuñadura está bajo tu mostrador, la varilla en mi coche, en la calle mayor, y el pasador lo dejé sobre las cajas contra la clínica.\n\n— Dorne
+
+fr: Bon de travail
+en: Work order
+es: Orden de trabajo
+
+fr: Garage Dorne — commande n° 4471.\nFusible 400 A pour la porte de la clinique Saint-Volt (panneau en façade).\n\nPas de fusible neuf. On le refait avec une cartouche vide :\n1. garnir la cartouche de fil de cuivre ;\n2. poser les deux capuchons de laiton ;\n3. sertir à la pince ;\n4. isoler au ruban avant de brancher (le ruban est resté au diner).
+en: Dorne Garage — order no. 4471.\n400 A fuse for the door of the Saint-Volt clinic (panel on the front wall).\n\nNo new fuse. We rebuild one from an empty cartridge:\n1. fill the cartridge with copper wire;\n2. fit the two brass caps;\n3. crimp them with the tool;\n4. insulate with tape before connecting it (the tape was left at the diner).
+es: Garaje Dorne — pedido n.º 4471.\nFusible de 400 A para la puerta de la clínica Saint-Volt (cuadro en la fachada).\n\nNo hay fusible nuevo. Se rehace con un cartucho vacío:\n1. rellenar el cartucho con hilo de cobre;\n2. poner los dos capuchones de latón;\n3. engastar con los alicates;\n4. aislar con cinta antes de conectarlo (la cinta se quedó en la cafetería).
+
+fr: Journal de l'équipe de ligne
+en: Line crew log
+es: Diario del equipo de línea
+
+fr: Poste 7 — équipe Kessler.\n\nKessler ne redescend plus du poste. Il s'est branché lui-même sur la ligne : les câbles lui sortent du dos. Il dit qu'il entend la ville. Il dit que le Réseau a besoin d'un monteur.\n\nIl tire son courant des trois relais du poste (A au nord-ouest, B contre le mur est, C au sud). Tant qu'un relais tient, les balles glissent sur lui comme sur un isolateur. Le boîtier dans son dos est son point faible.\n\nQuand il lève le bras gauche, il va arquer : se mettre derrière un transformateur, tout de suite.\n\nLe disjoncteur général, dans le local de commande, coupe tout le Réseau de Saltmarrow. Il est verrouillé tant que la ligne est en charge.
+en: Post 7 — Kessler's crew.\n\nKessler no longer comes down from the substation. He plugged himself into the line: the cables come out of his back. He says he can hear the town. He says the Grid needs a lineman.\n\nHe draws his current from the substation's three relays (A to the north-west, B against the east wall, C to the south). While one relay holds, bullets slide off him like off an insulator. The box on his back is his weak point.\n\nWhen he raises his left arm, he is about to arc: get behind a transformer, at once.\n\nThe main breaker, in the control room, cuts the whole Saltmarrow Grid. It stays locked while the line is live.
+es: Puesto 7 — equipo Kessler.\n\nKessler ya no baja de la subestación. Se conectó él mismo a la línea: los cables le salen de la espalda. Dice que oye la ciudad. Dice que la Red necesita un montador.\n\nToma la corriente de los tres relés de la subestación (A al noroeste, B contra el muro este, C al sur). Mientras un relé aguante, las balas resbalan sobre él como sobre un aislador. La caja de su espalda es su punto débil.\n\nCuando levanta el brazo izquierdo, va a soltar un arco: hay que ponerse detrás de un transformador, enseguida.\n\nEl disyuntor general, en la sala de control, corta toda la Red de Saltmarrow. Está bloqueado mientras la línea tenga carga.
+
+# --- Combinaisons ---
+
+fr: La poignée glisse sur la tige.
+en: The handle slides onto the rod.
+es: La empuñadura se desliza sobre la varilla.
+
+fr: La goupille bloque la poignée. La manivelle est complète.
+en: The pin locks the handle. The crank is complete.
+es: El pasador bloquea la empuñadura. La manivela está completa.
+
+fr: Le fil de cuivre se loge dans la cartouche.
+en: The copper wire settles into the cartridge.
+es: El hilo de cobre encaja en el cartucho.
+
+fr: Les capuchons ferment les deux bouts.
+en: The caps close both ends.
+es: Los capuchones cierran los dos extremos.
+
+fr: Crac. Le laiton est serti sur le cuivre. La pince a rendu l'âme.
+en: Crack. The brass is crimped onto the copper. The tool has given up the ghost.
+es: Crac. El latón queda engastado sobre el cobre. Los alicates han pasado a mejor vida.
+
+fr: Trois tours de ruban. Le fusible 400 A est prêt.
+en: Three turns of tape. The 400 A fuse is ready.
+es: Tres vueltas de cinta. El fusible de 400 A está listo.
+
+fr: Les deux morceaux s'emboîtent.
+en: The two pieces fit together.
+es: Los dos trozos encajan.
+
+fr: Le haut et le bas… il manque le milieu.
+en: The top and the bottom… the middle is missing.
+es: La parte de arriba y la de abajo… falta la del medio.
+
+fr: Le milieu et le bas s'emboîtent.
+en: The middle and the bottom fit together.
+es: La parte del medio y la de abajo encajan.
+
+fr: La carte de codes est complète.
+en: The code card is complete.
+es: La tarjeta de códigos está completa.
+
+fr: L'encodeur s'allume en bleu.
+en: The encoder lights up blue.
+es: El codificador se enciende en azul.
+
+fr: Le câble se branche. « PRÉSENTER UN BADGE ».
+en: The cable plugs in. “PRESENT A BADGE”.
+es: El cable se conecta. «PRESENTAR UNA PLACA».
+
+fr: Le badge est lu. « CODE DE NIVEAU ? »
+en: The badge is read. “LEVEL CODE?”
+es: La placa se ha leído. «¿CÓDIGO DE NIVEL?»
+
+fr: Les deux moitiés se rejoignent. Ça n'ouvre rien. Mais vous la gardez.
+en: The two halves come together. It opens nothing. But you keep it.
+es: Las dos mitades se juntan. No abre nada. Pero te la guardas.
+
+fr: Vous tapez 7-4-1-9. « NIVEAU SOUS-STATION : ACTIVÉ ». Le badge est reprogrammé.
+en: You type 7-4-1-9. “SUBSTATION LEVEL: ACTIVATED”. The badge is reprogrammed.
+es: Tecleas 7-4-1-9. «NIVEL SUBESTACIÓN: ACTIVADO». La placa está reprogramada.
+
+fr: L'axe entre dans le carré du volant. Ça ne bouge plus.
+en: The shaft slots into the square of the wheel. It does not budge any more.
+es: El eje entra en el cuadrado del volante. Ya no se mueve.
+
+fr: La gaze boit l'alcool. Un vrai pansement.
+en: The gauze soaks up the alcohol. A proper dressing.
+es: La gasa absorbe el alcohol. Un apósito de verdad.
+
+fr: L'axe est trop gros pour le trou de la tige.
+en: The shaft is too thick for the hole in the rod.
+es: El eje es demasiado grueso para el agujero de la varilla.
+
+fr: L'axe ne passe pas dans la poignée. Il faut quelque chose de plus fin.
+en: The shaft does not go through the handle. Something thinner is needed.
+es: El eje no pasa por la empuñadura. Hace falta algo más fino.
+
+fr: Les rondelles ne remplissent rien : il faut un élément en fil.
+en: The washers do not fill anything: it takes a wire element.
+es: Las arandelas no rellenan nada: hace falta un elemento de hilo.
+
+fr: Un fusible de voiture dans une cartouche de 400 A ? Non.
+en: A car fuse in a 400 A cartridge? No.
+es: ¿Un fusible de coche en un cartucho de 400 A? No.
+
+fr: Les lames du fusible de voiture sont bien trop petites.
+en: The blades of the car fuse are far too small.
+es: Las láminas del fusible de coche son demasiado pequeñas.
+
+fr: Le tournevis ne sertit rien. Il faut écraser le laiton.
+en: The screwdriver crimps nothing. The brass has to be crushed.
+es: El destornillador no engasta nada. Hay que aplastar el latón.
+
+fr: La pile carrée n'entre pas dans le logement plat.
+en: The square battery does not fit the flat slot.
+es: La pila cuadrada no entra en el hueco plano.
+
+fr: La fiche à vis ne rentre pas dans la prise plate de l'encodeur.
+en: The screw-on plug does not fit the encoder's flat socket.
+es: El conector de rosca no entra en la toma plana del codificador.
+
+fr: « BADGE VISITEUR — AUCUN NIVEAU PROGRAMMABLE ».
+en: “VISITOR BADGE — NO PROGRAMMABLE LEVEL”.
+es: «PLACA DE VISITANTE — NINGÚN NIVEL PROGRAMABLE».
+
+fr: Ce n'est pas une carte de codes.
+en: That is not a code card.
+es: Eso no es una tarjeta de códigos.
+
+fr: Le papier ne correspond pas : c'est une photo.
+en: The paper does not match: it is a photograph.
+es: El papel no coincide: es una foto.
+
+fr: Il n'y a pas de serrure sur l'encodeur.
+en: There is no lock on the encoder.
+es: El codificador no tiene cerradura.
+
+fr: La tige est ronde, le trou du volant est carré.
+en: The rod is round, the hole in the wheel is square.
+es: La varilla es redonda, el agujero del volante es cuadrado.
+
+fr: Un arc saute entre les deux ampoules. Chacune veut son socle.
+en: An arc jumps between the two ampoules. Each wants its own socket.
+es: Un arco salta entre las dos ampollas. Cada una quiere su zócalo.

@@ -21,7 +21,7 @@ namespace Ashgrid
 
         public override void Interact(Player p)
         {
-            if (!string.IsNullOrEmpty(requiredPower) && !PowerGrid.IsOn(requiredPower)) { Say(noPowerMessage, 3f); return; }
+            if (!string.IsNullOrEmpty(requiredPower) && !PowerGrid.IsOn(requiredPower)) { Seen(requiredPower); Say(noPowerMessage, 3f); return; }
             if (clip && audioSource) audioSource.PlayOneShot(clip);
             if (string.IsNullOrEmpty(targetScene)) { GM.EndLevel(endTitle, endText); return; }
             if (!SaveSystem.Travel(targetScene, targetSpawn)) Say("Le monte-charge ne répond pas.");

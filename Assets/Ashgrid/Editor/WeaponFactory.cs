@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using UnityEditor;
 using UnityEditor.Rendering.HighDefinition;
 using UnityEditor.SceneManagement;
@@ -87,6 +88,110 @@ namespace Ashgrid.EditorTools
 
             AssetDatabase.SaveAssets();
             Debug.Log($"[Armes] pied-de-biche : {hb.size.z:0.00} m de long (axe {along}, griffe {bend}), au sol {gb.size.x:0.00} × {gb.size.y:0.00} × {gb.size.z:0.00} m, prefabs écrits");
+        }
+
+        // --- fusil à pompe -----------------------------------------------------------------------------------------
+
+        const string GunDir = "Assets/Ashgrid/Armes/FusilAPompe";
+        const string GunHand = PrefabDir + "/FusilAPompe_main.prefab", GunGround = PrefabDir + "/FusilAPompe_sol.prefab", ShellGround = PrefabDir + "/Cartouches_sol.prefab";
+
+        public static GameObject ShotgunPrefab() => AssetDatabase.LoadAssetAtPath<GameObject>(GunHand);
+        public static GameObject ShotgunGround() => AssetDatabase.LoadAssetAtPath<GameObject>(GunGround);
+        public static GameObject ShellsGround() => AssetDatabase.LoadAssetAtPath<GameObject>(ShellGround);
+
+        /// <summary>
+        /// Fusil à pompe (« Shotgun », MikeMoon, OpenGameArt, CC0 ; canon raccourci, pompe détachée et textures refaites sous Blender :
+        /// canon vers +Z, origine à la poignée) et cartouches. Les objets « Corps » et « Pompe » sont séparés : la pompe coulisse.
+        /// </summary>
+        [MenuItem("Ashgrid/Armes/Fabriquer le fusil à pompe")]
+        public static void BuildShotgun()
+        {
+            string gunFbx = $"{GunDir}/FusilAPompe.fbx", shellFbx = $"{GunDir}/Cartouche.fbx";
+            foreach (var path in new[] { gunFbx, shellFbx })
+            {
+                if (AssetImporter.GetAtPath(path) is not ModelImporter mi) { Debug.LogWarning($"[Armes] modèle absent : {path}"); return; }
+                mi.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription;   // pour leurs noms : l'ordre des pièces change à l'import
+                mi.bakeAxisConversion = true; mi.preserveHierarchy = true;
+                mi.importAnimation = false; mi.animationType = ModelImporterAnimationType.None;
+                mi.importCameras = false; mi.importLights = false;
+                mi.SaveAndReimport();
+            }
+            foreach (var n in new[] { "acier", "bois" })
+            {
+                Tex($"{GunDir}/Fusil_{n}_couleur.png", TextureImporterType.Default, true);
+                Tex($"{GunDir}/Fusil_{n}_masque.png", TextureImporterType.Default, false);
+            }
+            Tex($"{GunDir}/Fusil_bois_normale.png", TextureImporterType.NormalMap, false);
+
+            Material Textured(string n, bool normal)
+            {
+                var m = PrefabFactory.HdrpMat("Arme_Fusil_" + n, Color.white, 0f, 0.5f);
+                m.SetTexture("_BaseColorMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"{GunDir}/Fusil_{n}_couleur.png"));
+                m.SetTexture("_MaskMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"{GunDir}/Fusil_{n}_masque.png"));
+                if (normal) { m.SetTexture("_NormalMap", AssetDatabase.LoadAssetAtPath<Texture2D>($"{GunDir}/Fusil_{n}_normale.png")); m.SetFloat("_NormalScale", 0.7f); }
+                m.SetFloat("_MetallicRemapMin", 0f); m.SetFloat("_MetallicRemapMax", 1f);
+                m.SetFloat("_SmoothnessRemapMin", 0f); m.SetFloat("_SmoothnessRemapMax", 1f);
+                m.SetFloat("_AORemapMin", 0f); m.SetFloat("_AORemapMax", 1f);
+                HDShaderUtils.ResetMaterialKeywords(m);
+                EditorUtility.SetDirty(m);
+                return m;
+            }
+            var mats = new[] { Textured("acier", false), Textured("bois", true), PrefabFactory.HdrpMat("Arme_Fusil_caoutchouc", new Color(0.02f, 0.02f, 0.02f), 0f, 0.2f) };
+            var shellMats = new[] { PrefabFactory.HdrpMat("Cartouche_plastique", new Color(0.36f, 0.03f, 0.025f), 0f, 0.55f), PrefabFactory.HdrpMat("Cartouche_laiton", new Color(0.72f, 0.5f, 0.2f), 1f, 0.7f) };
+            DataImporter.Folder("Assets/Ashgrid/Prefabs", "Armes");
+
+            GameObject Place(string path, Transform parent, Material[] set)
+            {
+                var g = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(path), parent);
+                g.name = "Modele";
+                // chaque matière du modèle est remplacée par la nôtre, d'après la fin de son nom (…_acier, …_bois)
+                foreach (var r in g.GetComponentsInChildren<MeshRenderer>())
+                    r.sharedMaterials = r.sharedMaterials.Select(m => set.First(s => m.name.EndsWith(s.name[s.name.LastIndexOf('_')..]))).ToArray();
+                return g;
+            }
+            Bounds Size(GameObject g)
+            {
+                var rs = g.GetComponentsInChildren<Renderer>();
+                var b = rs[0].bounds;
+                foreach (var r in rs) b.Encapsulate(r.bounds);
+                return b;
+            }
+
+            var hand = new GameObject("FusilAPompe_main");
+            var hm = Place(gunFbx, hand.transform, mats);
+            var hb = Size(hand);
+            string parts = string.Join(", ", hm.GetComponentsInChildren<MeshFilter>().Select(f => $"{f.name} ({string.Join(" + ", f.GetComponent<Renderer>().sharedMaterials.Select(m => m.name))})"));
+            PrefabUtility.SaveAsPrefabAsset(hand, GunHand);
+            Object.DestroyImmediate(hand);
+
+            // au sol : couché sur le flanc, canon vers +Z, la fenêtre d'éjection dessus
+            var ground = new GameObject("FusilAPompe_sol");
+            var gm = Place(gunFbx, ground.transform, mats);
+            gm.transform.localRotation = Quaternion.Euler(0f, 0f, 90f) * gm.transform.localRotation;
+            var gb = Size(ground);
+            gm.transform.localPosition -= new Vector3(gb.center.x, gb.min.y - 0.002f, gb.center.z);
+            var box = ground.AddComponent<BoxCollider>(); box.isTrigger = true;
+            box.center = new Vector3(0f, 0.06f, 0f); box.size = new Vector3(gb.size.x + 0.05f, 0.14f, gb.size.z);
+            PrefabUtility.SaveAsPrefabAsset(ground, GunGround);
+            Object.DestroyImmediate(ground);
+
+            // cartouches : trois debout, deux couchées
+            var shells = new GameObject("Cartouches_sol");
+            foreach (var (x, z, lie, yaw) in new[] { (0f, 0f, false, 0f), (0.032f, 0.012f, false, 40f), (0.012f, 0.036f, false, 80f), (-0.05f, -0.01f, true, 25f), (0.02f, -0.045f, true, 110f) })
+            {
+                var s = Place(shellFbx, shells.transform, shellMats);
+                s.transform.localRotation = Quaternion.Euler(0f, yaw, 0f) * (lie ? Quaternion.Euler(90f, 0f, 0f) : Quaternion.identity) * s.transform.localRotation;
+                var b = Size(s);
+                s.transform.localPosition += new Vector3(x - b.center.x, 0.001f - b.min.y, z - b.center.z);
+            }
+            var sb = Size(shells);
+            var sc = shells.AddComponent<BoxCollider>(); sc.isTrigger = true;
+            sc.center = new Vector3(0f, 0.06f, 0f); sc.size = new Vector3(0.22f, 0.14f, 0.22f);
+            PrefabUtility.SaveAsPrefabAsset(shells, ShellGround);
+            Object.DestroyImmediate(shells);
+
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[Armes] fusil à pompe : pièces {parts} ; bornes {hb.min:0.000} à {hb.max:0.000} ; au sol {gb.size:0.00} ; cartouches {sb.size:0.000}");
         }
 
         static GameObject Instance(GameObject model, Transform parent, Quaternion rot)

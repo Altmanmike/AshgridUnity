@@ -138,7 +138,7 @@ MonoBehaviour:
   - a: {fileID: 11400000, guid: 82a55bfdeaaa30940aff291df2d527e6, type: 2}
     b: {fileID: 11400000, guid: d31f9e212ecfc304ebae2af4874e02ff, type: 2}
     message: "La tige est ronde, le trou du volant est carr\xE9."
-  - a: {fileID: 11400000, guid: 537760fbf79505b45b897cc3f6194096, type: 2}
-    b: {fileID: 11400000, guid: 028361c47fce86940a6897ee7e38b2ef, type: 2}
-    message: "Les deux sph\xE8res se repoussent. Chacune veut son socle."
+  - a: {fileID: 11400000, guid: 9ec9e70dd5ba6e54fbd49d1f3078a381, type: 2}
+    b: {fileID: 11400000, guid: b5385ce1c0b4c684aac2bca33b1c39fb, type: 2}
+    message: Un arc saute entre les deux ampoules. Chacune veut son socle.
   defaultFailure: "\xC7a ne va pas ensemble."

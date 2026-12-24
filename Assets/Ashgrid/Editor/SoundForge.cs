@@ -23,7 +23,7 @@ namespace Ashgrid.EditorTools
         static float Rand() => (float)rng.NextDouble();
 
         // sons longs (boucles d'ambiance) : compressés en mémoire
-        static readonly HashSet<string> Long = new() { "wind", "drone", "rain", "radio", "crackle", "hum", "fire", "thunder" };
+        static readonly HashSet<string> Long = new() { "wind", "drone", "rain", "radio", "crackle", "hum", "fire", "thunder", "clinic" };
 
         delegate void Fill(float[] d, int n, int c);
 
@@ -605,12 +605,111 @@ namespace Ashgrid.EditorTools
                 }
                 HP(d, 0.05f);
             }, 1, 0.3f));
+
+            // --- niveau 2. Toujours ajouter à la fin : les sons d'avant gardent ainsi leur tirage ---
+
+            // La clinique : une ventilation qui respire, et des gouttes, loin
+            Add("clinic", Buf(14f, (d, n, c) =>
+            {
+                float lp = 0;
+                for (int i = 0; i < n; i++)
+                {
+                    float t = i / (float)SR;
+                    lp += 0.02f * (Rnd() - lp);
+                    d[i] = lp * (2.2f + 0.7f * Mathf.Sin(TAU * t * 2f / 14f)) + Mathf.Sin(TAU * 50f * t) * 0.05f + Mathf.Sin(TAU * (100f + c) * t) * 0.02f;
+                }
+                foreach (var (at, f, a) in new[] { (1.7f, 1150f, 0.16f), (5.1f, 980f, 0.12f), (5.9f, 1240f, 0.08f), (9.4f, 1060f, 0.15f), (12.2f, 1310f, 0.07f) })
+                    foreach (var (echo, g) in new[] { (0f, 1f), (0.19f, 0.45f), (0.41f, 0.2f) })
+                    {
+                        int k = (int)((at + echo) * SR);
+                        for (int j = 0; j < 0.12f * SR && k + j < n; j++) { float t = j / (float)SR; d[k + j] += Mathf.Sin(TAU * f * (1 + t * 4) * t) * Mathf.Exp(-t / 0.022f) * a * g; }
+                    }
+            }, 2, 0.6f));
+            // Noyau de Cendre : un souffle de braises qui prend, puis crépite
+            Add("core_ash", Buf(2.6f, (d, n, _) =>
+            {
+                float lp = 0;
+                for (int i = 0; i < n; i++)
+                {
+                    float t = i / (float)SR, env = Mathf.Min(1f, t / 0.25f) * Mathf.Exp(-t / 0.9f);
+                    lp += (0.03f + 0.12f * env) * (Rnd() - lp);
+                    d[i] += lp * 3.2f * env + Mathf.Sin(TAU * 48 * t) * 0.5f * env;
+                    if (Rand() < 0.0011f) for (int j = 0; j < 260 && i + j < n; j++) d[i + j] += Rnd() * 0.8f * Mathf.Exp(-j / 35f) * Mathf.Exp(-t / 1.2f);
+                }
+            }));
+            // Noyau de Foudre : la charge monte, claque, et se propage
+            Add("core_storm", Buf(2.4f, (d, n, _) =>
+            {
+                double ph = 0;
+                for (int i = 0; i < n; i++)
+                {
+                    float t = i / (float)SR;
+                    if (t < 0.7f)
+                    {
+                        float k = t / 0.7f;
+                        ph += (90 + 900 * k * k) / SR;
+                        d[i] = ((float)(ph % 1) - 0.5f) * 0.5f * k + (Rand() < 0.12f * k ? Rnd() : 0) * 0.6f;
+                    }
+                    else
+                    {
+                        float u = t - 0.7f;
+                        d[i] = Rnd() * 1.8f * Mathf.Exp(-u / 0.018f) + (Rand() < 0.1f ? Rnd() : 0) * Mathf.Exp(-u / 0.35f)
+                             + Mathf.Sin(TAU * 100 * u) * 0.35f * Mathf.Exp(-u / 0.7f) + Mathf.Sin(TAU * 41 * u) * Mathf.Exp(-u / 0.3f);
+                    }
+                }
+            }));
+            // Noyau du Silence : un son qui se retire, aspiré, puis un seul battement sourd
+            Add("core_silence", Buf(3f, (d, n, _) =>
+            {
+                float lp = 0;
+                for (int i = 0; i < n; i++)
+                {
+                    float t = i / (float)SR, k = Mathf.Clamp01(t / 1.5f);
+                    float suck = t < 1.5f ? k * k * k : 0f;
+                    lp += (0.25f - 0.22f * k) * (Rnd() - lp);
+                    d[i] = lp * 1.6f * suck + Mathf.Sin(TAU * (190 - 70 * k) * t) * 0.35f * suck;
+                    if (t > 1.75f) { float u = t - 1.75f; d[i] = Mathf.Sin(TAU * (46 - 14 * u) * u) * Mathf.Exp(-u / 0.28f); }
+                }
+            }));
+            // Brancardier : il racle le sol et gronde avant de charger
+            Add("boss_charge", Mix((Voice(1f, 85, 150, new[,] { { 420f, 5, 1 }, { 950, 6, 0.8f }, { 2300, 8, 0.4f } }, 1.3f, 0.8f), 0f, 1f), (Creak(0.6f, 5), 0.15f, 0.5f)));
+            // Couveuse : des claquements qui s'accélèrent
+            Add("boss_leap", Buf(0.65f, (d, n, _) =>
+            {
+                float at = 0f, gap = 0.11f;
+                while (at < 0.6f)
+                {
+                    int s = (int)(at * SR); float f = Rnd(1700, 2600);
+                    for (int j = 0; j < 1100 && s + j < n; j++) d[s + j] += (Mathf.Sin(TAU * f * j / SR) + Rnd() * 0.4f) * Mathf.Exp(-j / 130f) * (0.4f + at);
+                    at += gap; gap = Mathf.Max(0.022f, gap * 0.8f);
+                }
+            }));
+            // Chirurgien : ses câbles se chargent (1,5 s, comme l'annonce de l'attaque)
+            Add("boss_arc", Buf(1.5f, (d, n, _) =>
+            {
+                double ph = 0;
+                for (int i = 0; i < n; i++)
+                {
+                    float t = i / (float)SR, k = i / (float)n;
+                    ph += (120 + 1500 * k * k * k) / SR;
+                    d[i] = Mathf.Sin((float)(ph % 1) * TAU) * 0.4f * k + (Rand() < 0.01f + 0.16f * k * k ? Rnd() : 0) * (0.3f + 0.7f * k) + Mathf.Sin(TAU * 100 * t) * 0.18f;
+                }
+            }));
             return B;
         }
 
         // --- écriture -------------------------------------------------------------------------
 
-        public static int Generate()
+        // sons ajoutés après la première génération : on les écrit sans toucher aux autres
+        static readonly string[] Added = { "clinic", "core_ash", "core_storm", "core_silence", "boss_charge", "boss_leap", "boss_arc" };
+
+        /// <summary>Écrit seulement les sons absents. Ne fait rien s'ils sont tous là.</summary>
+        public static void GenerateMissing()
+        {
+            if (Added.Any(n => !File.Exists($"{Dir}/{n}_0.wav"))) Generate(true);
+        }
+
+        public static int Generate(bool onlyMissing = false)
         {
             Directory.CreateDirectory(Dir);
             var all = Build();
@@ -620,6 +719,7 @@ namespace Ashgrid.EditorTools
                 for (int v = 0; v < list.Count; v++)
                 {
                     string path = $"{Dir}/{name}_{v}.wav";
+                    if (onlyMissing && File.Exists(path)) continue;
                     WriteWav(path, list[v]);
                     paths.Add((path, Long.Contains(name)));
                     count++;

@@ -44,7 +44,7 @@ namespace Ashgrid
             }
             pressed.Add(s.id);
             Play(switchClip);
-            if (pressed.Count < order.Length) { gm.Say($"{s.label} : le voyant s'allume."); return; }
+            if (pressed.Count < order.Length) { gm.Say(Loc.F("{0} : le voyant s'allume.", Loc.T(s.label))); return; }
             gm.Flags.Set(Flag);
             if (!string.IsNullOrEmpty(powerZone)) PowerGrid.Set(powerZone, true);
             Play(doneClip);

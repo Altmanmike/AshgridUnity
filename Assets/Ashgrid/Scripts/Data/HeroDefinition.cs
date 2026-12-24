@@ -20,12 +20,13 @@ namespace Ashgrid
         [Tooltip("Modèle animé du héros.")]
         public GameObject characterPrefab;
 
-        /// <summary>Remplace {NOM}, {TITRE}, {E} et {IL} selon le héros.</summary>
+        /// <summary>Remplace {NOM}, {TITRE}, {E}, {IL} et {O} (espagnol) selon le héros.</summary>
         public string Format(string text)
         {
             if (string.IsNullOrEmpty(text)) return text;
-            return text.Replace("{NOM}", fullName).Replace("{TITRE}", title)
-                       .Replace("{E}", feminine).Replace("{IL}", pronoun);
+            return text.Replace("{NOM}", fullName).Replace("{TITRE}", Loc.T(title))
+                       .Replace("{E}", feminine).Replace("{IL}", pronoun)
+                       .Replace("{O}", string.IsNullOrEmpty(feminine) ? "o" : "a");   // accord espagnol
         }
     }
 }

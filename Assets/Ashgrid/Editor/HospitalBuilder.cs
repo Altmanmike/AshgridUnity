@@ -21,7 +21,7 @@ namespace Ashgrid.EditorTools
         const string ScenePath = "Assets/Ashgrid/Scenes/Hopital_RDC.unity";
         const float C = PrefabFactory.Cell;          // 2,5 m
         const float H = PrefabFactory.CeilingHeight; // 3,75 m
-        const float WallOffset = 0.0625f;            // les murs sont des faces simples, posées juste devant l'arête
+        internal const float WallOffset = 0.0625f;            // les murs sont des faces simples, posées juste devant l'arête
 
         // Plan du rez-de-chaussée. Une lettre = une pièce, « . » = rien. Le nord est en haut.
         static readonly string[] RdcPlan =
@@ -131,6 +131,8 @@ namespace Ashgrid.EditorTools
             UseLayout(RdcPlan, RdcRooms, RdcDoors, RdcWindows);
             if (!CharacterFactory.Prefab("Grille")) CharacterFactory.Build();
             if (!WeaponFactory.HandPrefab()) WeaponFactory.Build();
+            if (!WeaponFactory.ShotgunPrefab()) WeaponFactory.BuildShotgun();
+            ObjectFactory.EnsureBuilt();
             SoundWiring.EnsureSounds();
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var data = DataImporter.Import();
@@ -143,6 +145,7 @@ namespace Ashgrid.EditorTools
             gm.heroes = data.heroes; gm.hero = data.heroes.Length > 0 ? data.heroes[0] : null;
             gm.startInventory = data.startInventory;
             gm.storages = data.storages;
+            gm.documents = data.documents.Values.ToArray();
             game.AddComponent<PowerGrid>();
             game.AddComponent<HudGui>().art = data.hud;
             SoundWiring.Ambience(game, new Vector3(18.75f, 1.5f, 8.75f), 26f);
@@ -517,7 +520,12 @@ namespace Ashgrid.EditorTools
             Item(t, I("crimper"), 1, new Vector3(9.1f, 0.78f, 12.35f), amber);       // établi du sas
             Item(t, I("caps"), 1, new Vector3(22.85f, 0.87f, 16.3f), amber);         // comptoir d'accueil
             Item(t, I("fuse_case"), 1, new Vector3(15.15f, 1.48f, 2.98f), amber);    // étagère vitrée de l'armoire à pharmacie
-            Item(t, I("copper"), 1, new Vector3(24.47f, 0.6f, 6.5f), amber);         // dans la vasque des toilettes
+            // dans la vasque des toilettes : la bobine repose sur ses bords arrondis
+            var bowl = new Vector3(24.47f, 0.6f, 6.5f);
+            Physics.SyncTransforms();
+            for (int i = 0; i < 12; i++)
+                if (Physics.Raycast(bowl + Quaternion.Euler(0f, i * 30f, 0f) * new Vector3(0f, 0.6f, 0.07f), Vector3.down, out var rim, 1f, ~0, QueryTriggerInteraction.Ignore)) bowl.y = Mathf.Max(bowl.y, rim.point.y);
+            Item(t, I("copper"), 1, bowl, amber);
             Item(t, I("tape"), 1, new Vector3(28.5f, 0.63f, 17.15f), amber);         // comptoir de Rusty
             // munitions, soins, batterie
             Item(t, I("ammo"), 6, new Vector3(13.55f, 0.78f, 5.95f), amber, "medicine_box_C");
@@ -534,14 +542,21 @@ namespace Ashgrid.EditorTools
             Item(t, I("encoder"), 1, new Vector3(28.75f, 0.78f, 6.3f), amber);
 
             // tableau électrique de la radiologie (dans le couloir, à côté de la porte)
-            var panelMat = PrefabFactory.HdrpMat("Tableau_electrique", new Color(0.32f, 0.34f, 0.3f), 0.6f, 0.35f);
-            var panel = Box(t, "Tableau électrique « RADIOLOGIE »", new Vector3(34.3f, 1.45f, 7.6f), new Vector3(0.6f, 0.8f, 0.12f), panelMat);
+            ObjectFactory.EnsureBuilt();
+            var panel = (GameObject)PrefabUtility.InstantiatePrefab(ObjectFactory.Prefab("tableau"), t);
+            panel.name = "Tableau électrique « RADIOLOGIE »";
+            panel.transform.SetPositionAndRotation(new Vector3(34.1f, 1.5f, 7.615f), Quaternion.Euler(0f, 180f, 0f));   // le fond du coffret contre le mur
+            panel.AddComponent<BoxCollider>().size = new Vector3(0.52f, 0.76f, 0.14f);
+            var inPlace = (GameObject)PrefabUtility.InstantiatePrefab(ObjectFactory.Prefab("fusible_pose"), panel.transform);
+            inPlace.name = "Fusible 400 A en place";
+            inPlace.SetActive(false);
             var socket = panel.AddComponent<ItemSocket>();
             socket.requiredItem = I("fuse");
             socket.examineMessage = "Tableau « RADIOLOGIE ». Le logement du fusible 400 A est vide.";
             socket.doneMessage = "Le fusible claque en place. Derrière la porte, les néons de la radiologie se rallument.";
             socket.afterMessage = "Le fusible tient. Le compteur tourne.";
             socket.powerZone = "radiologie";
+            socket.showWhenDone = inPlace;
             socket.audioSource = SoundWiring.Source3D(panel, 1f, 20f);
             socket.doneClip = SoundForge.Clip("breaker");
             SoundWiring.Loop3D(t, "Grésillement du tableau", panel.transform.position, "crackle", 0.1f, 5f);
@@ -620,6 +635,7 @@ namespace Ashgrid.EditorTools
         {
             if (!item) return null;
             GameObject go;
+            if (!prefab) prefab = ObjectFactory.Prefab(item.id);   // son vrai modèle, s'il existe
             if (prefab)
             {
                 go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);

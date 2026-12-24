@@ -20,7 +20,7 @@ namespace Ashgrid
         public float Pitch { get; private set; }
         public Camera Camera { get; private set; }
 
-        float aimBlend;
+        float aimBlend, kick;
         float distSmooth = 1f;
 
         void Awake()
@@ -31,6 +31,17 @@ namespace Ashgrid
         }
 
         public void SnapBehind(float yaw) { Yaw = yaw; Pitch = 8f; distSmooth = 1f; }
+
+        /// <summary>Tourne la vue dans cette direction, tout de suite.</summary>
+        public void LookAlong(Vector3 dir)
+        {
+            var e = Quaternion.LookRotation(dir).eulerAngles;
+            Yaw = e.y; Pitch = Mathf.Clamp(Mathf.DeltaAngle(0f, e.x), pitchMin, pitchMax);
+            transform.rotation = Quaternion.Euler(Pitch, Yaw, 0f);
+        }
+
+        /// <summary>Recul d'une arme : la vue monte d'un coup, puis redescend seule (degrés).</summary>
+        public void Kick(float degrees) => kick = Mathf.Max(kick, degrees);
 
         /// <summary>Le rayon de visée : du centre de l'écran vers l'avant.</summary>
         public Ray AimRay => new(transform.position, transform.forward);
@@ -49,7 +60,8 @@ namespace Ashgrid
             aimBlend = Mathf.MoveTowards(aimBlend, aiming ? 1f : 0f, Time.deltaTime * 5f);
             float t = aimBlend * aimBlend * (3f - 2f * aimBlend);
 
-            var rot = Quaternion.Euler(Pitch, Yaw, 0f);
+            kick = Mathf.MoveTowards(kick, 0f, Time.deltaTime * (2f + kick * 7f));
+            var rot = Quaternion.Euler(Pitch - kick, Yaw, 0f);
             var pivot = target.transform.position + Vector3.up * Mathf.Lerp(offset.y, aimOffset.y, t);
             var local = Vector3.Lerp(new Vector3(offset.x, 0f, offset.z), new Vector3(aimOffset.x, 0f, aimOffset.z), t);
             var wanted = pivot + rot * local;

@@ -102,20 +102,21 @@ namespace Ashgrid
         }
 
         public override string Prompt =>
-            IsOpen ? "Fermer" : !Unlocked && requiredItem ? (GM && GM.Player && GM.Player.Inventory.Has(requiredItem) ? $"Utiliser : {requiredItem.displayName}" : "Examiner") : "Ouvrir";
+            IsOpen ? "Fermer" : !Unlocked && requiredItem ? (GM && GM.Player && GM.Player.Inventory.Has(requiredItem) ? Loc.F("Utiliser : {0}", Loc.T(requiredItem.displayName)) : "Examiner") : "Ouvrir";
 
         public override void Interact(Player p)
         {
             if (Sealed) { Say("Bloquée. Impossible de sortir."); Play(lockedClip); return; }
-            if (!FlagsOk) { Say(string.Format(flagMessage, FlagsMet, requiredFlags.Length), 3.5f); Play(lockedClip); return; }
-            if (!string.IsNullOrEmpty(requiredPower) && !PowerGrid.IsOn(requiredPower)) { Say(noPowerMessage); Play(lockedClip); return; }
+            if (!FlagsOk) { foreach (var f in requiredFlags) Seen(f); Say(Loc.F(flagMessage, FlagsMet, requiredFlags.Length), 3.5f); Play(lockedClip); return; }
+            if (!string.IsNullOrEmpty(requiredPower) && !PowerGrid.IsOn(requiredPower)) { Seen(requiredPower); Say(noPowerMessage); Play(lockedClip); return; }
             if (!Unlocked)
             {
-                if (!p.Inventory.Has(requiredItem)) { Say(lockedMessage); Play(lockedClip); return; }
+                if (!p.Inventory.Has(requiredItem)) { Seen(requiredItem.id); Say(lockedMessage); Play(lockedClip); return; }
                 if (consumeItem) p.Inventory.Take(requiredItem, 1);
                 GM.Flags.Set(unlockFlag);
+                GM.Flags.Set("fait:" + requiredItem.id);
                 Play(unlockClip);
-                Say(string.IsNullOrEmpty(unlockMessage) ? $"{requiredItem.displayName} : ça s'ouvre." : unlockMessage, 3f);
+                Say(string.IsNullOrEmpty(unlockMessage) ? Loc.F("{0} : ça s'ouvre.", Loc.T(requiredItem.displayName)) : unlockMessage, 3f);
                 onUnlocked?.Invoke();
             }
             SetOpen(!IsOpen);

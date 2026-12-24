@@ -28,15 +28,15 @@ namespace Ashgrid.EditorTools
                 byId[id] = it;
             }
 
-            Add("cons_key", "Clé des consultations", "Une clé plate au ruban bleu. Étiquette : « Aile ouest ».", "⚷");
+            Add("cons_key", "Clé des consultations", "Une clé de porte en laiton, au ruban bleu. Étiquette : « Aile ouest ».", "⚷");
             Add("valve_wheel", "Volant de vanne", "Un volant rouge en fonte. Le trou carré du centre attend un axe.", "✲");
             Add("valve_stem", "Axe carré", "Un axe d'acier à section carrée, encore gras.", "⊸");
             Add("valve", "Volant monté", "Le volant tient sur son axe. De quoi tourner une vanne grippée.", "✲");
             Add("tech_key", "Clé du local technique", "Une clé à panneton, trouvée dans la morgue. Étiquette Corvane.", "⚷");
-            Add("core_heart", "Noyau du Pouls", "Une sphère de verre rouge, tiède. Elle bat, lentement, comme un cœur.", "●",
+            Add("core_ash", "Noyau de Cendre", "Une ampoule Corvane, trop chaude. Des braises y couvent sans jamais s'éteindre.", "⬢",
                 hint: "Trois socles attendent dans le hall de la clinique.");
-            Add("core_breath", "Noyau du Souffle", "Une sphère de verre bleu. De la buée s'y forme et s'efface, sans fin.", "●");
-            Add("core_nerve", "Noyau du Nerf", "Une sphère de verre ambré. De petits éclairs y cherchent la sortie.", "●");
+            Add("core_storm", "Noyau de Foudre", "Une ampoule Corvane. Un éclair y cherche la sortie, encore et encore.", "⬢");
+            Add("core_silence", "Noyau du Silence", "Une ampoule Corvane pleine d'un liquide noir, hérissé de pointes. Près d'elle, on n'entend plus rien.", "⬢");
             Add("bandage", "Bande de gaze", "Une bande propre. Seule, elle ne fait que cacher la plaie.", "▤", false, 3);
             Add("alcohol", "Alcool à 90°", "Un petit flacon. Ça va piquer.", "▯", false, 3);
             Add("dressing", "Pansement désinfecté", "Gaze imbibée d'alcool. Rend un peu de vie.", "✚", false, 3, ItemUse.Heal, 35f);
@@ -52,7 +52,7 @@ namespace Ashgrid.EditorTools
             Mix("valve_wheel", "valve_stem", "valve", "L'axe entre dans le carré du volant. Ça ne bouge plus.");
             Mix("bandage", "alcohol", "dressing", "La gaze boit l'alcool. Un vrai pansement.");
             Miss("valve_wheel", "crank_rod", "La tige est ronde, le trou du volant est carré.");
-            Miss("core_heart", "core_breath", "Les deux sphères se repoussent. Chacune veut son socle.");
+            Miss("core_ash", "core_storm", "Un arc saute entre les deux ampoules. Chacune veut son socle.");
         }
 
         public static void Documents(DataImporter.Result res)
@@ -70,8 +70,8 @@ namespace Ashgrid.EditorTools
                 "Le brancardier de nuit y est entré et n'en est pas ressorti.\n\nLa clé est rangée à la pharmacie, avec les boîtes. " +
                 "Que personne n'y aille seul.");
             Doc("clinique_noyaux", "Plaque des trois socles",
-                "LE POULS. LE SOUFFLE. LE NERF.\n\nTrois organes, trois porteurs. Le Dr Lask a confié un noyau à chacun de ses " +
-                "premiers réussis.\n\nLa porte ne s'ouvre que si le corps est complet.");
+                "LA FOUDRE. LA CENDRE. LE SILENCE.\n\nCe qui frappe, ce qui reste, ce qui vient après. Le Dr Lask a confié un noyau à chacun de ses " +
+                "trois premiers réussis.\n\nLa porte ne s'ouvre que si le circuit est fermé.");
             Doc("clinique_vestiaire", "Mot du chef de bloc",
                 "Pour ceux qui oublient encore le code du vestiaire :\n\nle numéro de chambre du PREMIER patient branché, puis l'heure de sa mort. " +
                 "Quatre chiffres.\n\nLe dossier est aux consultations. Son heure, il faut la demander à la morgue.\n\nC'est de mauvais goût ? " +

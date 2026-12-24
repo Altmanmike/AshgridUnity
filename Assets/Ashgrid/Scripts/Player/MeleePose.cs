@@ -83,7 +83,7 @@ namespace Ashgrid
             // le pied-de-biche dans le poing
             if (held)
             {
-                bool show = weapon.HasMelee && !weapon.Aiming;
+                bool show = weapon.HasMelee && !weapon.Aiming && (!weapon.Shotgun || t >= 0f && weapon.SwingHeavy);   // le fusil occupe les deux mains
                 if (held.gameObject.activeSelf != show) held.gameObject.SetActive(show);
                 if (show && rFore && rHand)
                 {

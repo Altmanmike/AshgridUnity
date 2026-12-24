@@ -10,6 +10,9 @@ namespace Ashgrid
     public class AmbientAudio : MonoBehaviour
     {
         public AudioClip drone, rain, wind, heart, stinger, hurt;
+        [Tooltip("Boucle propre au lieu (la ventilation de la clinique). Vide : aucune.")]
+        public AudioClip room;
+        public float roomVolume = 0.12f;
         public float droneBase = 0.05f, droneTension = 0.22f;
         public float rainVolume = 0.09f, windVolume = 0.05f;
         [Tooltip("Distance (m) à laquelle un monstre en chasse fait monter la tension.")]
@@ -24,6 +27,7 @@ namespace Ashgrid
             droneSrc = Loop("Bourdon", drone, 0f, 0f);
             Loop("Pluie sur le toit", rain, rainVolume, 1400f);
             Loop("Vent derrière les fenêtres", wind, windVolume, 900f);
+            if (room) Loop("Ambiance du lieu", room, roomVolume, 0f);
             fx = gameObject.AddComponent<AudioSource>();
             fx.playOnAwake = false; fx.spatialBlend = 0f;
             voice = gameObject.AddComponent<AudioSource>();

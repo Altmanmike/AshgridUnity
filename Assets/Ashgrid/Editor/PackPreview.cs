@@ -72,7 +72,17 @@ namespace Ashgrid.EditorTools
         {
             var rt = RenderTexture.GetTemporary(w, h, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
             cam.targetTexture = rt;
+            // pas de flou de mouvement : entre deux photos, l'image d'avant date de trop loin
+            var hd = cam.GetComponent<UnityEngine.Rendering.HighDefinition.HDAdditionalCameraData>();
+            bool custom = hd && hd.customRenderingSettings;
+            if (hd)
+            {
+                hd.customRenderingSettings = true;
+                hd.renderingPathCustomFrameSettingsOverrideMask.mask[(uint)UnityEngine.Rendering.HighDefinition.FrameSettingsField.MotionBlur] = true;
+                hd.renderingPathCustomFrameSettings.SetEnabled(UnityEngine.Rendering.HighDefinition.FrameSettingsField.MotionBlur, false);
+            }
             cam.Render(); cam.Render();
+            if (hd) hd.customRenderingSettings = custom;
             var prev = RenderTexture.active;
             RenderTexture.active = rt;
             var tex = new Texture2D(w, h, TextureFormat.RGB24, false);

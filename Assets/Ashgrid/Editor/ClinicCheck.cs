@@ -61,7 +61,7 @@ namespace Ashgrid.EditorTools
 
         static void Step(GameManager gm, Player p)
         {
-            var core = DoorOf("Salle du corps complet / Hall");
+            var core = DoorOf("Chambre de Mira / Hall");
             var consult = DoorOf("Consultations / Hall");
             var exam = DoorOf("Salle d'examen / Consultations");
             var morgue = DoorOf("Morgue / Hydrothérapie");
@@ -76,7 +76,15 @@ namespace Ashgrid.EditorTools
                     wait = Time.time + 0.5f;
                     break;
                 case 0:
+                    var stuck = GlassLeft();
+                    Check(stuck.Count == 0, $"les vitres suivent leur porte ({(stuck.Count == 0 ? "toutes" : string.Join(", ", stuck))})");
+                    var picks = Object.FindObjectsByType<Pickup>();
+                    Check(picks.All(k => k.TryGetComponent<Glint>(out var g) && g.Ready), $"les {picks.Length} objets à prendre ont leur éclat");
+                    Check(picks.All(k => !k.InReach(k.FocusPosition + Vector3.right * 1.75f)), "aucun objet n'est proposé à 1,75 m");
+                    Options(gm);
+                    Chest(gm, p);
                     gm.LevelEnded += (_, _) => ended = true;
+                    p.Health.Hurt += amount => specialHp += amount;
                     p.Inventory.Bag.Clear();
                     Reach();
                     var lift = Object.FindObjectsByType<Lift>().First(l => l.here == 1);
@@ -87,16 +95,28 @@ namespace Ashgrid.EditorTools
                         d.Interact(p);
                         Check(!d.IsOpen, $"porte {n} fermée au départ");
                     }
+                    Check(Objectives.Leads(gm).Count == 5, $"chaque porte essayée devient une piste ({Objectives.Leads(gm).Count} sur 5)");
                     break;
                 case 1:
-                    Take(p, "cons_key"); consult.Interact(p);
-                    Check(consult.IsOpen, "la clé ouvre les consultations");
-                    Take(p, "valve_wheel");
+                    if (!BehindDoor(consult, p)) { step = 1; break; }
+                    if (gunStep == 0)
+                    {
+                        Take(p, "cons_key"); consult.Interact(p);
+                        Check(consult.IsOpen, "la clé ouvre les consultations");
+                        Take(p, "valve_wheel");
+                    }
+                    if (!Shotgun(gm, p)) { step = 1; break; }
                     Enter(p, new Vector3(3.2f, 0f, 19.6f));
                     break;
-                case 2: Fight("Le Brancardier", p, exam); break;
+                case 2:
+                    if (!charged) { charged = Special("Le Brancardier", p); step = 2; break; }
+                    if (!Blasts("Le Brancardier", p)) { step = 2; break; }
+                    Fight("Le Brancardier", p, exam);
+                    break;
                 case 3:
-                    Looted(p, "core_heart");
+                    if (!WalkOver("Le Brancardier", p)) { step = 3; break; }
+                    if (!Bleeds("Le Brancardier")) { step = 3; walked = true; break; }
+                    Looted(p, "core_ash");
                     Take(p, "valve_stem");
                     int a = Slot(p, "valve_wheel"), b = Slot(p, "valve_stem");
                     p.Inventory.Combine(a, b, gm.recipes);
@@ -106,9 +126,12 @@ namespace Ashgrid.EditorTools
                     Check(morgue.IsOpen, "la vanne libère la morgue");
                     Enter(p, new Vector3(18.2f, Down, 19.6f));
                     break;
-                case 4: Fight("La Couveuse", p, morgue); break;
+                case 4:
+                    if (!Special("La Couveuse", p)) { step = 4; break; }
+                    Fight("La Couveuse", p, morgue);
+                    break;
                 case 5:
-                    Looted(p, "core_breath");
+                    Looted(p, "core_silence");
                     Take(p, "tech_key"); tech.Interact(p);
                     Check(tech.IsOpen, "la clé ouvre le local technique");
                     var pad = Find<KeypadLock>("Digicode");
@@ -132,11 +155,15 @@ namespace Ashgrid.EditorTools
                     foreach (var r in Object.FindObjectsByType<ShieldRelay>()) r.Interact(p);
                     wait = Time.time + 0.3f;
                     break;
-                case 7: Fight("Le Chirurgien", p, theatre); break;
+                case 7:
+                    if (!Special("Le Chirurgien", p)) { step = 7; break; }
+                    Fight("Le Chirurgien", p, theatre);
+                    break;
                 case 8:
-                    Looted(p, "core_nerve");
+                    Looted(p, "core_storm");
                     foreach (var s in Object.FindObjectsByType<ItemSocket>().Where(s => s.name.StartsWith("Socle"))) s.Interact(p);
                     Check(core.IsOpen, "les trois noyaux ouvrent la porte");
+                    Check(Objectives.Leads(gm).Count == 0, "plus aucune piste ouverte à la fin");
                     wait = Time.time + 1.5f;
                     break;
                 case 9:
@@ -145,6 +172,354 @@ namespace Ashgrid.EditorTools
                     Finish();
                     break;
             }
+        }
+
+        /// <summary>La malle : un clic choisit et montre l'objet, un second aussitôt le fait changer de côté, dans les deux sens.</summary>
+        static void Chest(GameManager gm, Player p)
+        {
+            var hud = Object.FindAnyObjectByType<HudGui>();
+            var box = gm.Storage("malle"); var bag = p.Inventory.Bag;
+            var heal = gm.items.Get("heal");
+            bag.Clear(); box.Clear(); box.Add(heal, 1);
+            gm.OpenStorage("malle");
+            hud.ClickSlot(box, 0, box, 10f);
+            Check(hud.Chosen == heal && !box[0].IsEmpty && bag[0].IsEmpty, "malle : un clic choisit l'objet sans le prendre");
+            hud.ClickSlot(box, 0, box, 11f);
+            Check(!box[0].IsEmpty, "malle : deux clics espacés ne prennent rien");
+            hud.ClickSlot(box, 0, box, 11.2f);
+            Check(box[0].IsEmpty && !bag[0].IsEmpty, "malle : un double clic prend l'objet");
+            hud.ClickSlot(bag, 0, box, 12f);
+            Check(hud.Chosen == heal && !bag[0].IsEmpty, "sac : un clic choisit l'objet sans le ranger");
+            hud.ClickSlot(bag, 0, box, 12.2f);
+            Check(bag[0].IsEmpty && !box[0].IsEmpty, "sac : un double clic range l'objet");
+            box.Clear(); bag.Clear();
+            hud.CloseScreen();
+        }
+
+        static bool walked, glinted;
+
+        static void LitPhoto(string name, Vector3 from, Vector3 to)
+        {
+            var l = new GameObject("Lampe photo").AddComponent<Light>();
+            l.gameObject.AddComponent<UnityEngine.Rendering.HighDefinition.HDAdditionalLightData>();
+            l.type = LightType.Point; l.lightUnit = UnityEngine.Rendering.LightUnit.Candela; l.intensity = 14f; l.range = 6f; l.shadows = LightShadows.None;
+            l.transform.position = from + Vector3.up * 0.4f;
+            Photo(name, from, to);
+            Object.DestroyImmediate(l.gameObject);
+        }
+
+        static float bledAt = -1f, bledWidth;
+
+        /// <summary>Le sang coule du corps, doucement : la flaque grandit, puis elle est photographiée.</summary>
+        static bool Bleeds(string name)
+        {
+            var b = Find<EnemyBrain>(name).Blood;
+            if (bledAt < 0f)
+            {
+                bledAt = Time.time; bledWidth = b ? b.Width : 0f;
+                Check(b && b.Grown < 0.6f, $"{name} : du sang commence à couler ({bledWidth:0.00} m)");
+                if (!b) return true;
+                var e = Find<EnemyBrain>(name);
+                report.AppendLine($"[info] sang : {b.transform.position:0.00} sur {b.Ground.name} ({b.Ground.transform.root.name}), corps {e.transform.position:0.00}, os {string.Join(" ", e.GetComponentsInChildren<Hitbox>().Select(h => $"{h.part}{h.transform.position:0.00}"))}, héros {Object.FindAnyObjectByType<Player>().transform.position:0.00}");
+                LitPhoto("sang_debut", b.transform.position + new Vector3(1.0f, 1.7f, -1.2f), b.transform.position);
+                var way = Object.FindObjectsByType<Door>().First(d => d.IsOpen && d.motion == Door.Motion.Swing);
+                LitPhoto("porte_ouverte", way.FocusPosition + new Vector3(0.9f, 0.6f, -1.9f), way.FocusPosition);
+                return false;
+            }
+            // un éclat, pris au plus fort
+            var star = glinted ? null : Object.FindObjectsByType<Glint>().Select(g => g.transform.Find("Eclat")).FirstOrDefault(s => s && s.GetComponent<Renderer>().enabled && s.lossyScale.x > 0.13f);
+            if (star)
+            {
+                glinted = true;
+                report.AppendLine($"[info] éclat photographié : {star.parent.name}");
+                var cam = Object.FindAnyObjectByType<Player>().Cam.Camera.transform.position;
+                Photo("eclat", star.position + (cam - star.position).normalized * 1.6f, star.position);
+            }
+            if (Time.time - bledAt < 14f) return false;
+            Check(glinted, "un objet a lancé son éclat près du héros");
+            Check(b.Width > bledWidth * 1.3f, $"{name} : la flaque s'étend ({bledWidth:0.00} m, puis {b.Width:0.00} m)");
+            LitPhoto("sang_fin", b.transform.position + new Vector3(1.0f, 1.7f, -1.2f), b.transform.position);
+            return true;
+        }
+
+        /// <summary>Ce qui, dans un battant, est resté figé dans le décor : au jeu, il ne tournerait pas avec lui.</summary>
+        public static System.Collections.Generic.List<string> GlassLeft() =>
+            (from d in Object.FindObjectsByType<Door>()
+             from leaf in new[] { d.leaf, d.leafB }
+             where leaf
+             from r in leaf.GetComponentsInChildren<MeshRenderer>(true)
+             where r.gameObject.isStatic || r.isPartOfStaticBatch
+             select $"{d.name}/{r.name}").ToList();
+
+        /// <summary>Langues, journal et objectif.</summary>
+        static void Options(GameManager gm)
+        {
+            foreach (var (lang, open, water) in new[] { (Language.English, "Open", "WATER"), (Language.Spanish, "Abrir", "AGUA"), (Language.French, "Ouvrir", "EAU") })
+            {
+                GameSettings.Language = lang;
+                Check(Loc.T("Ouvrir") == open, $"{lang} : les textes sont traduits");
+                Check(Object.FindObjectsByType<TextMesh>().Any(m => m.text == water), $"{lang} : les étiquettes des disjoncteurs suivent");
+            }
+            Check(Objectives.Current(gm) == "Explorer la clinique Corvane.", "premier objectif de la clinique");
+            Check(gm.documents != null && gm.documents.Length > 10, "le journal connaît tous les documents");
+            Check(gm.ReadDocuments().Count == 0, "journal vide au départ");
+            gm.Flags.Set("lu:doc_18_6"); gm.Flags.Set("lu:clinique_bloc");
+            Check(gm.ReadDocuments().Count == 2, "un document lu, même à l'autre niveau, se retrouve dans le journal");
+        }
+
+        static int doorStep;
+        static float doorHp;
+        static string doorSeen = "";
+        static float doorUntil;
+
+        /// <summary>Porte fermée entre un Grillé et le héros, à portée de bras : ni vu, ni entendu courir, ni touché. Un coup de feu, lui, s'entend.</summary>
+        static bool BehindDoor(Door door, Player p)
+        {
+            if (doorStep >= 9) return true;
+            var e = Find<EnemyBrain>("Grillé des consultations");
+            var agent = e.GetComponent<NavMeshAgent>();
+            int side = Mathf.Min(3, doorStep / 2);   // quatre essais : distances et décalages différents
+            var mid = door.FocusPosition; mid.y = 0f;
+            var into = e.transform.position - mid; into.y = 0f;
+            if (doorStep == 0) doorIn = Mathf.Abs(into.x) > Mathf.Abs(into.z) ? new Vector3(Mathf.Sign(into.x), 0f, 0f) : new Vector3(0f, 0f, Mathf.Sign(into.z));
+            if (doorStep < 8 && doorStep % 2 == 0)
+            {
+                specialHp = 0f; doorSeen = "";
+                var off = Vector3.Cross(Vector3.up, doorIn) * (side - 1.5f) * 0.25f;
+                agent.Warp(mid + doorIn * (0.45f + 0.15f * side) + off);
+                e.transform.rotation = Quaternion.LookRotation(-doorIn);
+                p.Teleport(mid - doorIn * (0.5f + 0.1f * side) + off, Quaternion.LookRotation(doorIn).eulerAngles.y);
+                doorUntil = Time.time + 2.2f;
+                doorStep++;
+                return false;
+            }
+            Noise.Emit(p.transform.position, 11f, p.gameObject);   // il court sur place
+            if (!doorSeen.Contains(e.Current.ToString())) doorSeen += e.Current + " ";
+            if (Time.time < doorUntil) return false;
+            if (doorStep < 8) Check(specialHp <= 0f && !doorSeen.Contains("Chase") && !doorSeen.Contains("Attack") && !doorSeen.Contains("Investigate"),
+                $"porte fermée, essai {side + 1} : le Grillé ignore le héros (états {doorSeen}, dégâts {specialHp:0}, distance {Vector3.Distance(e.transform.position, p.transform.position):0.0} m)");
+            if (++doorStep < 8) return false;
+            // même lancé à la poursuite du héros, il ne frappe pas à travers le battant
+            if (doorStep == 8)
+            {
+                Noise.Emit(p.transform.position, 32f, p.gameObject);
+                Check(e.Current != EnemyBrain.State.Idle, $"un coup de feu s'entend à travers la porte (état {e.Current})");
+                specialHp = 0f;
+                p.Teleport(mid - doorIn * 0.55f, Quaternion.LookRotation(doorIn).eulerAngles.y);
+                agent.Warp(mid + doorIn * 0.55f);
+                Hit(e, 0.5f);
+                doorUntil = Time.time + 3f;
+                return false;
+            }
+            Check(specialHp <= 0f, $"porte fermée : en pleine poursuite, il ne blesse pas le héros à travers (dégâts {specialHp:0}, états {doorSeen})");
+            return true;
+        }
+
+        static Vector3 doorIn;
+
+        static int gunStep, blasts;
+        static float gunHp;
+
+        /// <summary>Le fusil à pompe : trouvé avant le Brancardier, pris en main, chargé cartouche par cartouche, sauvegardé, photographié.</summary>
+        static bool Shotgun(GameManager gm, Player p)
+        {
+            var w = p.Weapon;
+            var pistol = gm.items.Get("pistol");
+            switch (gunStep++)
+            {
+                case 0:
+                    var lying = Object.FindObjectsByType<Pickup>().First(x => x.item && x.item.id == "shotgun").transform.position;
+                    var bulb = new GameObject("Appoint").AddComponent<Light>();
+                    bulb.gameObject.AddComponent<UnityEngine.Rendering.HighDefinition.HDAdditionalLightData>();
+                    bulb.type = LightType.Point; bulb.lightUnit = UnityEngine.Rendering.LightUnit.Candela; bulb.intensity = 8f; bulb.range = 5f; bulb.shadows = LightShadows.None;
+                    bulb.transform.position = lying + new Vector3(-0.8f, 1.1f, -0.6f);
+                    Photo("fusil_pose", lying + new Vector3(-0.95f, 1.05f, -0.35f), lying);
+                    Object.DestroyImmediate(bulb.gameObject);
+                    p.Inventory.Add(pistol, 1);
+                    Check(!w.Shotgun && !w.HasShotgun, "pas de fusil au départ");
+                    Take(p, "shotgun");
+                    Check(w.Shotgun && w.Loaded == gm.tuning.startShells, $"le fusil ramassé passe en main, {w.Loaded} cartouches dedans");
+                    int found = 0;
+                    foreach (var k in Object.FindObjectsByType<Pickup>().Where(x => x.item && x.item.id == "shell" && x.transform.position.y is > -0.5f and < 2.5f)) { found += k.count; k.Interact(p); }
+                    Check(w.Reserve >= 9, $"assez de cartouches au rez-de-chaussée ({w.Reserve} prises sur {found})");
+                    w.StartReload();
+                    p.Teleport(new Vector3(6.2f, 0f, 15f), 270f);
+                    foreach (var e in EnemyBrain.All.Where(e => e.archetype.id == "husk").ToArray()) e.gameObject.SetActive(false);
+                    wait = Time.time + 0.3f;
+                    return false;
+                case 1:
+                    Check(w.Reloading && w.ShellT is > 0f and < 1f, "les cartouches se glissent une à une");
+                    Hold("charge", p);
+                    wait = Time.time + gm.tuning.shellTime * 2f + 0.4f;
+                    return false;
+                case 2:
+                    Check(w.Loaded == gm.tuning.tube && !w.Reloading, $"tube plein ({w.Loaded})");
+                    wait = Time.time + 0.4f;
+                    return false;
+                case 3:
+                    Hold("porte", p);
+                    Check(w.Equip(pistol) && !w.Shotgun && w.Loaded == w.Magazine, "retour au pistolet");
+                    wait = Time.time + 0.2f;
+                    return false;
+                case 4:
+                    Hold("dos", p);
+                    w.ForceAim = true;
+                    wait = Time.time + 0.9f;
+                    return false;
+                case 5:
+                    Hold("pistolet", p);
+                    File.WriteAllBytes($"{Out}/clinique_fusil_pistolet_ecran.png", PackPreview.Grab(p.Cam.Camera, 960, 540).EncodeToPNG());
+                    int bullets = w.Magazine;
+                    w.Fire();
+                    Check(w.Magazine == bullets - 1 && w.FireT < 0.1f, "le pistolet tire");
+                    w.Equip(gm.items.Get("shotgun"));
+                    w.ForceAim = true;
+                    wait = Time.time + 1.3f;
+                    return false;
+                case 6:
+                    Hold("vise", p);
+                    File.WriteAllBytes($"{Out}/clinique_fusil_ecran.png", PackPreview.Grab(p.Cam.Camera, 960, 540).EncodeToPNG());
+                    w.Fire();
+                    Check(w.Loaded == gm.tuning.tube - 1, "un tir, une cartouche");
+                    int before = w.Loaded;
+                    w.Fire();
+                    Check(w.Loaded == before, "pas de second tir avant d'avoir pompé");
+                    wait = Time.time + 0.02f;
+                    return false;
+                case 7:
+                    Hold("tir", p);
+                    wait = Time.time + 0.42f;
+                    return false;
+                case 8:
+                    Hold("pompe", p);
+                    w.ForceAim = false;
+                    return true;
+            }
+            return true;
+        }
+
+        /// <summary>Le héros de trois quarts, éclairé pour la photo.</summary>
+        static void Hold(string name, Player p)
+        {
+            var lamp = new GameObject("Appoint").AddComponent<Light>();
+            lamp.gameObject.AddComponent<UnityEngine.Rendering.HighDefinition.HDAdditionalLightData>();
+            lamp.type = LightType.Point; lamp.lightUnit = UnityEngine.Rendering.LightUnit.Candela; lamp.intensity = 60f; lamp.range = 6f; lamp.shadows = LightShadows.None;
+            var t = p.transform; var mid = t.position + Vector3.up * 1.2f;
+            lamp.transform.position = mid + t.forward * 1.2f + t.right * 1.2f + Vector3.up * 0.8f;
+            Photo("fusil_" + name + "_droite", mid + t.right * 1.5f + t.forward * 0.55f + Vector3.up * 0.15f, mid + t.forward * 0.15f);
+            lamp.transform.position = mid + t.forward * 1.2f - t.right * 1.2f + Vector3.up * 0.8f;
+            Photo("fusil_" + name + "_gauche", mid - t.right * 1.4f + t.forward * 0.8f + Vector3.up * 0.15f, mid + t.forward * 0.15f);
+            if (name == "dos") Photo("fusil_dos_arriere", mid - t.forward * 1.7f + t.right * 0.5f + Vector3.up * 0.2f, mid);
+            Object.DestroyImmediate(lamp.gameObject);
+        }
+
+        /// <summary>De vrais tirs, visés à l'écran, à 2,5 m du boss : combien de cartouches pour l'abattre ?</summary>
+        static bool Blasts(string name, Player p)
+        {
+            var e = Find<EnemyBrain>(name);
+            var w = p.Weapon;
+            if (blasts >= 2) { w.ForceAim = false; return true; }
+            if (!w.ForceAim) { w.ForceAim = true; w.Shells = w.Capacity; aimed = false; }
+            if (!aimed)
+            {
+                // à 2,5 m de lui, du côté du centre de la salle ; la caméra suit à l'image d'après
+                var to = new Vector3(5f, 0f, 21.6f) - e.transform.position; to.y = 0f;
+                if (to.magnitude < 0.5f) to = Vector3.right;
+                if (NavMesh.SamplePosition(e.transform.position + to.normalized * 2.5f, out var spot, 1f, NavMesh.AllAreas)) p.Teleport(spot.position, Quaternion.LookRotation(-to).eulerAngles.y);
+                aimed = true;
+                wait = Time.time + 0.12f;
+                return false;
+            }
+            p.Cam.LookAlong(e.transform.position + Vector3.up * 1.25f - p.Cam.transform.position);
+            gunHp = e.Hp;
+            int had = w.Loaded;
+            w.Fire();
+            aimed = false;
+            if (w.Loaded == had)   // il vient de frapper le héros, ou la pompe n'a pas fini
+            {
+                if (++missed > 60) { Check(false, $"{name} : impossible de tirer"); blasts = 2; }
+                wait = Time.time + 0.1f;
+                return false;
+            }
+            blasts++;
+            float far = Vector3.Distance(p.transform.position, e.transform.position);
+            Check(gunHp - e.Hp >= 28f, $"{name} : tir {blasts} de fusil à {far:0.0} m, -{gunHp - e.Hp:0} PV (reste {e.Hp:0} sur {e.MaxHp:0})");
+            if (blasts == 2) Check(e.Current == EnemyBrain.State.Stagger, $"{name} chancelle au deuxième coup de près (état {e.Current})");
+            wait = Time.time + 0.2f;
+            return false;
+        }
+
+        static bool charged, aimed;
+        static int missed;
+
+        static float specialAt = -1f, specialFar, specialUp, specialHp;
+        static int specialTries;
+        static bool specialShot;
+        static Vector3 specialFrom;
+
+        /// <summary>L'attaque propre au boss, du début à la fin. Rend vrai quand c'est fini.</summary>
+        static bool Special(string name, Player p)
+        {
+            var e = Find<EnemyBrain>(name);
+            var a = e.GetComponent<BossAttack>();
+            wait = Time.time + 0.02f;
+            if (specialAt < 0f)
+            {
+                if (a.Busy || a.Begin(p.transform.position)) { specialAt = Time.time; specialFrom = e.transform.position; specialFar = specialUp = 0f; specialHp = 0f; specialShot = false; return false; }
+                if (++specialTries < 400) return false;
+                Check(false, $"{name} : attaque spéciale impossible (état {e.Current})");
+                specialTries = 0;
+                return true;
+            }
+            specialFar = Mathf.Max(specialFar, Vector3.Distance(e.transform.position, specialFrom));
+            specialUp = Mathf.Max(specialUp, e.transform.position.y - specialFrom.y);
+            if (!specialShot && Time.time - specialAt > 0.75f)
+            {
+                specialShot = true;
+                Photo("attaque_" + name.Split(' ').Last(), p.transform.position + Vector3.up * 1.6f - (e.transform.position - p.transform.position).normalized * 1.5f, e.transform.position + Vector3.up);
+            }
+            if (a.Busy && Time.time - specialAt < 6f) return false;
+            Check(!a.Busy && e.Hop == 0f, $"{name} : attaque {a.kind} menée à son terme ({specialFar:0.0} m parcourus, {specialUp:0.00} m de haut, dégâts : {specialHp:0})");
+            Check(specialHp > 0f, $"{name} : un héros immobile est touché");
+            if (a.kind == BossAttack.Kind.Leap) Check(specialUp is > 0.8f and < 1.5f && Mathf.Abs(e.transform.position.y - specialFrom.y) < 0.15f, $"{name} : bond à la bonne hauteur, et retour au sol");
+            specialAt = -1f; specialTries = 0;
+            return true;
+        }
+
+        static bool walkReady;
+        static Vector3 walkFrom, walkTo;
+
+        /// <summary>Le héros passe sur un corps : un mort devant une porte ne doit pas l'enfermer.</summary>
+        static bool WalkOver(string name, Player p)
+        {
+            if (walked) return true;
+            var body = Find<EnemyBrain>(name).GetComponentsInChildren<Hitbox>().Aggregate(Vector3.zero, (a, h) => a + h.transform.position);
+            body /= Find<EnemyBrain>(name).GetComponentsInChildren<Hitbox>().Length;
+            if (!walkReady)
+            {
+                // une ligne droite dégagée, 1,6 m de part et d'autre du corps
+                for (int i = 0; i < 18; i++)
+                {
+                    var d = Quaternion.Euler(0f, i * 10f, 0f) * Vector3.forward * 1.6f;
+                    if (!NavMesh.SamplePosition(body - d, out var a, 0.6f, NavMesh.AllAreas) || !NavMesh.SamplePosition(body + d, out var b, 0.6f, NavMesh.AllAreas)) continue;
+                    if (NavMesh.Raycast(a.position, b.position, out _, NavMesh.AllAreas)) continue;
+                    walkFrom = a.position; walkTo = b.position; walkReady = true;
+                    p.Teleport(walkFrom, 0f);
+                    wait = Time.time + 0.3f;
+                    return false;
+                }
+                Check(false, $"{name} : pas de passage dégagé pour essayer");
+                return true;
+            }
+            var cc = p.GetComponent<CharacterController>();
+            var way = walkTo - walkFrom; way.y = 0f;
+            float up = 0f, floor = p.transform.position.y;
+            for (int i = 0; i < 60; i++) { cc.Move(way / 60f + Vector3.down * 0.02f); up = Mathf.Max(up, p.transform.position.y - floor); }
+            var left = walkTo - p.transform.position; left.y = 0f;
+            // s'il devait grimper dessus, le linteau d'une porte l'arrêterait
+            Check(left.magnitude < 0.3f && up < 0.08f, $"{name} : son corps ne gêne pas le passage (reste {left.magnitude:0.00} m sur {way.magnitude:0.0}, monte de {up:0.00} m)");
+            walkReady = false;
+            return true;
         }
 
         /// <summary>Depuis le départ, portes ignorées (hors navmesh) : tout ce qui s'utilise a un sol accessible à portée de main.</summary>
@@ -164,7 +539,7 @@ namespace Ashgrid.EditorTools
                 {
                     var o = Quaternion.Euler(0f, i * 45f, 0f) * Vector3.forward * (0.5f + 0.4f * (i / 8));
                     if (!NavMesh.SamplePosition(new Vector3(at.x, y, at.z) + o, out var hit, 0.35f, NavMesh.AllAreas)) continue;
-                    if (Vector3.Distance(hit.position + Vector3.up * 1.1f, at) > it.range + 0.3f) continue;
+                    if (!it.InReach(hit.position + Vector3.up * 1.1f)) continue;
                     ok = NavMesh.CalculatePath(start.position, hit.position, NavMesh.AllAreas, path) && path.status == NavMeshPathStatus.PathComplete;
                 }
                 if (!ok) Check(false, $"inaccessible à pied : {it.name} {at}");
@@ -204,7 +579,7 @@ namespace Ashgrid.EditorTools
             for (int i = 0; i < 60 && e.Current != EnemyBrain.State.Dead; i++) Hit(e, 12f);
             Check(e.Current == EnemyBrain.State.Dead, $"{name} meurt");
             Check(!door.Sealed, $"{name} : la porte se libère");
-            wait = Time.time + 0.5f;
+            wait = Time.time + 0.9f;
         }
 
         static void Looted(Player p, string id) => Take(p, id);
@@ -228,6 +603,13 @@ namespace Ashgrid.EditorTools
                 Directory.CreateDirectory(Out);
                 EditorSceneManager.OpenScene(ClinicBuilder.ScenePath, OpenSceneMode.Single);
                 foreach (var c in Object.FindObjectsByType<Camera>()) c.enabled = false;
+                // telles qu'en jeu, sans appoint : l'arrivée du héros, puis les socles garnis
+                foreach (var s in Object.FindObjectsByType<ItemSocket>()) if (s.showWhenDone) s.showWhenDone.SetActive(true);
+                Photo("vue_entree", new Vector3(16.25f, 1.65f, 3.2f), new Vector3(16.25f, 1.8f, 8f));
+                Photo("vue_socles", new Vector3(16.25f, 1.7f, 12.4f), new Vector3(16.25f, 1.1f, 16f));
+                Photo("vue_noyau_cendre", new Vector3(14f, 1.4f, 15.3f), new Vector3(14f, 1.05f, 16.2f));
+                Photo("vue_noyau_foudre", new Vector3(16.25f, 1.4f, 13.7f), new Vector3(16.25f, 1.05f, 14.6f));
+                Photo("vue_noyau_silence", new Vector3(18.5f, 1.4f, 15.3f), new Vector3(18.5f, 1.05f, 16.2f));
                 var lamp = new GameObject("Appoint").AddComponent<Light>();
                 lamp.type = LightType.Point; lamp.range = 14f; lamp.intensity = 200f; lamp.shadows = LightShadows.None;
                 lamp.gameObject.AddComponent<UnityEngine.Rendering.HighDefinition.HDAdditionalLightData>();

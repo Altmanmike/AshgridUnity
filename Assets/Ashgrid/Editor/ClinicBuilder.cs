@@ -16,7 +16,7 @@ namespace Ashgrid.EditorTools
     ///   Rez-de-chaussée : entrée, hall et réception, consultations, pharmacie, garde, toilettes (le Brancardier).
     ///   Étage : poste infirmier, chambres, bureau, vestiaire, bloc opératoire (le Chirurgien).
     ///   Sous-sol : local technique, réserve, hydrothérapie, morgue à tiroirs (la Couveuse).
-    /// Les noyaux des trois boss ouvrent la grande porte du hall.
+    /// Les noyaux des trois boss (cendre, foudre, silence) ouvrent la grande porte du hall.
     /// Les meubles sont posés d'après leur taille mesurée (<see cref="Against"/>, <see cref="Top"/>),
     /// puis contrôlés : chevauchements, murs traversés, passages de porte encombrés.
     /// Scène : Assets/Ashgrid/Scenes/Clinique.unity.
@@ -82,7 +82,7 @@ namespace Ashgrid.EditorTools
             { 'T', R("Toilettes", "floorPlane", "wallA", light: GridLight.Mode.Dying) },
             { 'D', R("Consultations", "rubberFloorPlane_A", "wallB") },
             { 'B', R("Salle d'examen", "rubberFloorPlane_A", "wallB", light: GridLight.Mode.Buzz) },
-            { 'F', R("Salle du corps complet", "rubberFloorPlane_A", "wallB", "noyau", lamp: "lamp_A") },
+            { 'F', R("Chambre de Mira", "rubberFloorPlane_A", "wallB", "noyau", lamp: "lamp_A") },
         };
         static readonly Dictionary<char, Room> UpperRooms = new()
         {
@@ -199,6 +199,8 @@ namespace Ashgrid.EditorTools
         {
             if (!CharacterFactory.Prefab("Grille")) CharacterFactory.Build();
             if (!WeaponFactory.HandPrefab()) WeaponFactory.Build();
+            if (!WeaponFactory.ShotgunPrefab()) WeaponFactory.BuildShotgun();
+            ObjectFactory.EnsureBuilt();
             SoundWiring.EnsureSounds();
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var data = DataImporter.Import();
@@ -210,13 +212,14 @@ namespace Ashgrid.EditorTools
             gm.heroes = data.heroes; gm.hero = data.heroes.Length > 0 ? data.heroes[0] : null;
             gm.startInventory = data.startInventory;
             gm.storages = data.storages;
+            gm.documents = data.documents.Values.ToArray();
             var grid = game.AddComponent<PowerGrid>();
             grid.zones.Add(new PowerGrid.Zone { id = "bloc", onAtStart = false });
             grid.zones.Add(new PowerGrid.Zone { id = "noyau", onAtStart = true });
             var hud = game.AddComponent<HudGui>();
             hud.art = data.hud;
             hud.showTitle = false;   // le titre n'existe qu'au rez-de-chaussée de l'hôpital
-            SoundWiring.Ambience(game, new Vector3(15f, 1.5f, 12f), 28f);
+            SoundWiring.Ambience(game, new Vector3(15f, 1.5f, 12f), 28f, "clinic");
             HospitalBuilder.Atmosphere(game.transform, "Assets/Ashgrid/Settings/Volume_Clinique.asset");
 
             var building = new GameObject("Batiment").transform;
@@ -396,6 +399,41 @@ namespace Ashgrid.EditorTools
             var amber = PrefabFactory.HdrpMat("Objet_a_prendre", new Color(0.55f, 0.42f, 0.2f), 0.3f, 0.5f, new Color(0.35f, 0.22f, 0.05f));
             HospitalBuilder.Item(cur.liveRoot, data.items.Get(id), n, at, amber, model);
         }
+        /// <summary>Le vrai dessus d'un meuble bas à cet endroit (matelas), pas le haut de ses montants.</summary>
+        static Vector3 OnTop(GameObject furniture, float dx = 0f, float dz = 0f)
+        {
+            var b = BoundsOf(furniture);
+            float x = b.center.x + dx, z = b.center.z + dz, top = float.MinValue;
+            foreach (var mf in furniture.GetComponentsInChildren<MeshFilter>())
+            {
+                if (!mf.sharedMesh) continue;
+                var tmp = mf.gameObject.AddComponent<MeshCollider>();
+                tmp.sharedMesh = mf.sharedMesh;
+                if (tmp.Raycast(new Ray(new Vector3(x, b.max.y + 0.5f, z), Vector3.down), out var hit, 5f)) top = Mathf.Max(top, hit.point.y);
+                Object.DestroyImmediate(tmp);
+            }
+            return new Vector3(x, top > float.MinValue ? top : b.max.y, z);
+        }
+
+        static void Gun(DataImporter.Result data, Vector3 at, float yaw)
+        {
+            var pk = HospitalBuilder.Item(cur.liveRoot, data.items.Get("shotgun"), 1, at, null, prefab: WeaponFactory.ShotgunGround());
+            pk.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+            pk.saveId = "clinique-shotgun";
+            // une lueur discrète, pour qu'on le remarque en passant : elle s'éteint quand on le prend
+            var glow = new GameObject("Reflet").AddComponent<Light>();
+            glow.gameObject.AddComponent<UnityEngine.Rendering.HighDefinition.HDAdditionalLightData>();
+            glow.transform.SetParent(pk.transform, false); glow.transform.localPosition = new Vector3(0f, 0.9f, 0f);
+            glow.type = LightType.Point; glow.lightUnit = UnityEngine.Rendering.LightUnit.Candela; glow.intensity = 7f; glow.range = 2.4f;
+            glow.color = new Color(0.8f, 0.9f, 1f); glow.shadows = LightShadows.None;
+        }
+
+        static void Shells(DataImporter.Result data, int n, Vector3 at, string where)
+        {
+            var pk = HospitalBuilder.Item(cur.liveRoot, data.items.Get("shell"), n, at, null, prefab: WeaponFactory.ShellsGround());
+            pk.saveId = "clinique-shell-" + where;
+        }
+
         static void Key(DataImporter.Result data, string id, Vector3 at) => KeyItem(cur.liveRoot, data, id, at);
         static void Doc(DataImporter.Result data, string id, Vector3 at) => HospitalBuilder.Doc(cur.liveRoot, data, id, at);
 
@@ -430,6 +468,7 @@ namespace Ashgrid.EditorTools
             Against(Side.South, 10f, 8.7f, "bed_A_empty", "Brancard garé", sideways: true);
             Against(Side.North, 12.5f, 11.2f, "heater_B");
             Against(Side.North, 12.5f, 21.2f, "bench", "Banc du couloir");
+            HangingSign(t, "plaque_accueil", new Vector3(16.25f, 2.55f, 7.7f), 1.3f, 0.73f);
             HospitalBuilder.Poster(t, "corvane_logo", new Vector3(14.1f, 2.3f, 17.5f), Vector3.back, 0.9f);
             HospitalBuilder.Poster(t, "affiche_corvane", new Vector3(22.5f, 1.7f, 9f), Vector3.left, 0.75f);
             HospitalBuilder.Poster(t, "avis_disparition", new Vector3(10f, 1.6f, 9f), Vector3.right, 0.6f);
@@ -438,7 +477,7 @@ namespace Ashgrid.EditorTools
             var consult = At("desk_A", 1.9f, 14.7f, 90f, "Bureau du médecin");
             At("chair_A", 0.85f, 14.7f, 275f, "Chaise du médecin");
             At("stool", 3.1f, 14.4f, 20f, "Tabouret du patient");
-            Against(Side.North, 17.5f, 8.9f, "bed_A", "Table d'examen");
+            var couch = Against(Side.North, 17.5f, 8.9f, "bed_A", "Table d'examen");
             Against(Side.North, 17.5f, 6.3f, "locker_A", "Armoire à dossiers");
             Against(Side.East, 10f, 13.2f, "sink");
             var consCup = Against(Side.South, 12.5f, 8.4f, "cupboard_B");
@@ -488,7 +527,7 @@ namespace Ashgrid.EditorTools
             var guardCup = Against(Side.North, 10f, 5.6f, "cupboard_A");
             SafeRoom(data, guard);
 
-            // Salle du corps complet x 12,5..20 z 17,5..25 : ce que Lask gardait pour sa fille
+            // Chambre de Mira x 12,5..20 z 17,5..25 : ce que Lask gardait pour sa fille
             var crib = Against(Side.West, 12.5f, 22.6f, "bed_C", "Petit lit");
             At("stool", 14.2f, 22.4f, 0f, "Tabouret près du lit");
             var lask = Against(Side.East, 20f, 22.4f, "desk_B", "Table du Dr Lask");
@@ -500,17 +539,16 @@ namespace Ashgrid.EditorTools
             var eb = end.AddComponent<BoxCollider>(); eb.isTrigger = true; eb.size = new Vector3(0.3f, 0.5f, 0.4f);
             var exit = end.AddComponent<SceneExit>();
             exit.prompt = "Descendre au poste de transformation"; exit.range = 1.8f;
-            exit.endTitle = "Le corps est complet";
+            exit.endTitle = "Le circuit est fermé";
             exit.endText = "Le monte-charge s'enfonce vers le poste de transformation. Quelque part en dessous, une enfant écoute.\n\nÀ suivre.";
 
             // --- énigmes ---
-            var stone = PrefabFactory.HdrpMat("Socle_ceramique", new Color(0.7f, 0.7f, 0.66f), 0f, 0.55f);
             ItemDefinition I(string id) => data.items.Get(id);
-            Socket(t, stone, I("core_heart"), new Vector3(14f, 0f, 16.2f), "Un socle gravé d'un cœur. Il est vide.", "Le Noyau du Pouls se cale. Le socle se met à battre.");
-            Socket(t, stone, I("core_breath"), new Vector3(16.25f, 0f, 14.6f), "Un socle gravé de deux poumons. Il est vide.", "Le Noyau du Souffle se cale. L'air de la pièce bouge.");
-            Socket(t, stone, I("core_nerve"), new Vector3(18.5f, 0f, 16.2f), "Un socle gravé d'un cerveau. Il est vide.", "Le Noyau du Nerf se cale. Les néons vacillent.");
+            Socket(t, I("core_ash"), new Vector3(14f, 0f, 16.2f), "Un logement hexagonal, noirci par le feu. Gravé : « CENDRE ».", "Le Noyau de Cendre se visse. Une odeur de brûlé, puis de la chaleur.");
+            Socket(t, I("core_storm"), new Vector3(16.25f, 0f, 14.6f), "Un logement hexagonal. Vos cheveux se dressent. Gravé : « FOUDRE ».", "Le Noyau de Foudre se visse. Les néons sursautent.");
+            Socket(t, I("core_silence"), new Vector3(18.5f, 0f, 16.2f), "Un logement hexagonal. Vos pas ne résonnent plus, ici. Gravé : « SILENCE ».", "Le Noyau du Silence se visse. L'orage, dehors, s'éloigne d'un coup.");
             var core = cur.Door(CoreDoor);
-            core.requiredFlags = new[] { "pose:core_heart", "pose:core_breath", "pose:core_nerve" };
+            core.requiredFlags = new[] { "pose:core_ash", "pose:core_storm", "pose:core_silence" };
             core.flagMessage = "Aucune serrure. Trois câbles partent de la porte vers les trois socles. ({0} sur {1})";
             core.openWhenUnlocked = true; core.saveId = "clinique-noyaux";
             cur.Door(ConsultDoor).unlockMessage = "La clé tourne. Derrière, des roues grincent, puis plus rien.";
@@ -528,6 +566,13 @@ namespace Ashgrid.EditorTools
             Supply(data, "bandage", 2, Top(island, 0.5f, 0.2f));
             Supply(data, "alcohol", 1, Top(phCups[1]), "medicine_small_B");
             Supply(data, "ammo", 8, Top(consCup, 0.75f, 0.25f), "medicine_box_C");
+            // le fusil du gardien, sur la table d'examen : on passe devant avant la salle du Brancardier
+            var bed = OnTop(couch);
+            foreach (float dz in new[] { -0.5f, -0.35f, -0.2f, 0.2f, 0.35f, 0.5f }) foreach (float dx in new[] { -0.1f, 0f, 0.1f }) bed.y = Mathf.Max(bed.y, OnTop(couch, dx, dz).y);   // il repose sur les bosses du matelas
+            Gun(data, bed, 4f);
+            Shells(data, 4, OnTop(couch, 0f, -0.62f), "consultations");
+            Shells(data, 5, Top(guard, 0.8f, 0.2f), "garde");
+            Shells(data, 4, Top(tray, 0.5f, 0.15f), "examen");
             Supply(data, "heal", 1, Top(guardCup, 0.3f, 0.6f), "medicine_small_A");
             Supply(data, "battery", 1, Top(deskR, 0.6f, 0.5f));
             Supply(data, "ammo", 4, Top(examCup2, 0.6f, 0.5f), "medicine_box_C");
@@ -537,7 +582,7 @@ namespace Ashgrid.EditorTools
             Spawn(data, "Grillé des consultations", "husk", 5.4f, 15.5f, false, "Grille");
             Spawn(data, "Grillé du hall", "husk", 23.5f, 11.2f, false, "Grille");
             MakeBoss(data, Spawn(data, "Le Brancardier", "boss_porter", 5f, 21.8f, true, "Grille", 1.22f), "boss_porter", "Le Brancardier",
-                0f, 10f, 18.95f, 25f, ExamDoor, "core_heart", "Le Brancardier hurle. Il accélère.");
+                0f, 10f, 18.95f, 25f, ExamDoor, "core_ash", "Le Brancardier hurle. Il accélère.");
         }
 
         static void SafeRoom(DataImporter.Result data, GameObject desk)
@@ -650,6 +695,7 @@ namespace Ashgrid.EditorTools
             Supply(data, "bandage", 1, Top(night2));
             Supply(data, "battery", 1, Top(night3, 0.5f, 0.3f));
             Supply(data, "ammo", 6, Top(nurse, 0.3f, 0.5f), "medicine_box_C");
+            Shells(data, 5, Top(nurse2, 0.7f, 0.5f), "etage");
             Supply(data, "heal", 1, Top(office, 0.7f, 0.5f), "medicine_small_A");
             _ = nurse2;
 
@@ -657,7 +703,7 @@ namespace Ashgrid.EditorTools
             Spawn(data, "Grillé de la chambre 3 (fait le mort)", "husk", 15.6f, 8.8f, true, "Grille");
             var relays = new[] { Relay(t, "Relais ouest", new Vector3(13.1f, 0f, 24.4f)), Relay(t, "Relais est", new Vector3(21.9f, 0f, 18.2f)) };
             var vane = MakeBoss(data, Spawn(data, "Le Chirurgien", "boss_surgeon", 16.4f, 22.5f, true, "Monteur"), "boss_surgeon", "Dr Vane, le Chirurgien",
-                12.5f, 22.5f, 18.95f, 25f, TheatreDoor, "core_nerve", "« Patient suivant. »");
+                12.5f, 22.5f, 18.95f, 25f, TheatreDoor, "core_storm", "« Patient suivant. »");
             vane.relays = relays;
             vane.blockClip = SoundForge.Clip("arc");
             vane.shieldGlow = Glow(vane.transform, vane.transform.position + new Vector3(0f, 1.6f, 0.5f), new Color(0.25f, 0.95f, 1f), 18f, 5f);
@@ -726,7 +772,7 @@ namespace Ashgrid.EditorTools
             vs.afterMessage = "La morgue est vidée.";
             vs.audioSource = SoundWiring.Source3D(valve, 1.5f, 25f);
             vs.doneClip = SoundForge.Clip("slide");
-            vs.showWhenDone = ItemModel(t, "valve", new Vector3(20.6f, 1.1f, 17.14f), Quaternion.Euler(90f, 0f, 0f), 1.4f);
+            vs.showWhenDone = ItemModel(t, "valve", new Vector3(20.6f, 1.1f, 17.14f), Quaternion.Euler(-90f, 0f, 0f), 1.4f);
             vs.showWhenDone.SetActive(false);
             var morgue = cur.Door(MorgueDoor);
             morgue.requiredFlags = new[] { "pose:vanne" };
@@ -754,6 +800,7 @@ namespace Ashgrid.EditorTools
             Doc(data, "clinique_morgue", Top(clerk, 0.5f, 0.6f));
             Doc(data, "clinique_vanne", Top(stock[3]));
             Supply(data, "ammo", 10, Top(stock[2], 0.4f, 0.5f), "medicine_box_C");
+            Shells(data, 5, Top(stock[2], 0.4f, 0.12f), "sous-sol");
             Supply(data, "alcohol", 1, Top(stock[0]), "medicine_small_B");
             Supply(data, "bandage", 1, Top(bench, 0.5f, 0.3f));
             Supply(data, "heal", 1, Top(bench, 0.5f, 0.7f), "medicine_small_A");
@@ -762,7 +809,7 @@ namespace Ashgrid.EditorTools
             var sleeper = Spawn(data, "Grillé du local technique (fait le mort)", "husk", 2.2f, 7f, true, "Grille");
             UnityEventTools.AddPersistentListener(seq.onFailed, sleeper.Wake);
             var brood = MakeBoss(data, Spawn(data, "La Couveuse", "boss_brood", 21.4f, 21f, true, "Rampeur", 1.15f), "boss_brood", "La Couveuse",
-                12.5f, 25f, 18.95f, 25f, MorgueDoor, "core_breath", "Elle appelle. Près des tiroirs, on lui répond.");
+                12.5f, 25f, 18.95f, 25f, MorgueDoor, "core_silence", "Elle appelle. Près des tiroirs, on lui répond.");
             var child = Spawn(data, "Rampeur de la morgue", "skitter", 15.8f, 20.6f, true, "Rampeur", 0.8f);
             UnityEventTools.AddPersistentListener(brood.onEnraged, child.Wake);
         }
@@ -786,24 +833,48 @@ namespace Ashgrid.EditorTools
 
         // --- petits montages ----------------------------------------------------------------------------------
 
-        static void Socket(Transform t, Material stone, ItemDefinition item, Vector3 at, string examine, string done)
+        /// <summary>Un panneau pendu au plafond par deux tiges, lisible depuis le sud. Son bas reste au-dessus des têtes.</summary>
+        static void HangingSign(Transform t, string image, Vector3 center, float width, float height)
         {
-            var go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            go.name = "Socle : " + item.displayName;
-            go.transform.SetParent(t);
-            go.transform.position = at + Vector3.up * 0.5f;
-            go.transform.localScale = new Vector3(0.42f, 0.5f, 0.42f);
-            go.GetComponent<Renderer>().sharedMaterial = stone;
+            const float ceiling = 3.75f, depth = 0.03f;
+            var steel = PrefabFactory.HdrpMat("Metal_peint_use", new Color(0.33f, 0.36f, 0.34f), 0.15f, 0.32f);
+            void Bar(string name, Vector3 at, Vector3 size) => Object.DestroyImmediate(HospitalBuilder.Box(t, name, at, size, steel).GetComponent<Collider>());
+            Bar("Panneau suspendu", center, new Vector3(width, height, depth));
+            float top = center.y + height / 2f;
+            foreach (int side in new[] { -1, 1 })
+                Bar("Tige du panneau", new Vector3(center.x + side * width * 0.4f, (top + ceiling) / 2f, center.z), new Vector3(0.015f, ceiling - top, 0.015f));
+            HospitalBuilder.Poster(t, image, center + Vector3.back * (depth / 2f - HospitalBuilder.WallOffset), Vector3.back, width);
+        }
+
+        /// <summary>Une borne Corvane : un pied d'acier peint, et le logement hexagonal où se visse un noyau.</summary>
+        static void Socket(Transform t, ItemDefinition item, Vector3 at, string examine, string done)
+        {
+            var paint = PrefabFactory.HdrpMat("Metal_peint_use", new Color(0.33f, 0.36f, 0.34f), 0.15f, 0.32f);
+            var dark = PrefabFactory.HdrpMat("Relais_corvane", new Color(0.12f, 0.16f, 0.18f), 0.6f, 0.45f);
+            var go = HospitalBuilder.Box(t, "Socle : " + item.displayName, at + Vector3.up * 0.47f, new Vector3(0.3f, 0.94f, 0.3f), paint);
+            HospitalBuilder.Box(t, "Embase", at + Vector3.up * 0.04f, new Vector3(0.44f, 0.08f, 0.44f), dark);
+            Hexagon(t, at + Vector3.up * 0.97f, 0.17f, 0.06f, dark);
             var s = go.AddComponent<ItemSocket>();
             var focus = new GameObject("Dessus").transform;
-            focus.SetParent(t); focus.position = at + Vector3.up * 1.05f;
+            focus.SetParent(t); focus.position = at + Vector3.up * 1.08f;
             s.focusPoint = focus;
             s.requiredItem = item; s.saveId = item.id;
-            s.examineMessage = examine; s.doneMessage = done; s.afterMessage = "Le noyau ne veut plus bouger.";
+            s.examineMessage = examine; s.doneMessage = done; s.afterMessage = "Le noyau est vissé à fond. Il ne bougera plus.";
             s.audioSource = SoundWiring.Source3D(go, 1.5f, 20f);
-            s.doneClip = SoundForge.Clip("charge");
+            s.doneClip = SoundForge.Clip(item.id);   // chaque noyau a sa voix
             s.showWhenDone = ItemModel(t, item.id, at + Vector3.up * 1.12f, Quaternion.identity, 1.2f);
             s.showWhenDone.SetActive(false);
+        }
+
+        /// <summary>Un prisme hexagonal plein : trois barres croisées à 60°.</summary>
+        static void Hexagon(Transform parent, Vector3 at, float radius, float height, Material m)
+        {
+            for (int i = 0; i < 3; i++)
+            {
+                var b = HospitalBuilder.Box(parent, "Hexagone", at, new Vector3(radius * 1.732f, height, radius), m);
+                b.transform.rotation = Quaternion.Euler(0f, i * 60f, 0f);
+                Object.DestroyImmediate(b.GetComponent<Collider>());
+            }
         }
 
         static ShieldRelay Relay(Transform t, string name, Vector3 at)
@@ -842,7 +913,7 @@ namespace Ashgrid.EditorTools
         static GameObject KeyItem(Transform t, DataImporter.Result data, string id, Vector3 at)
         {
             var item = data.items.Get(id);
-            var go = ItemModel(t, id, at + Vector3.up * 0.04f, Quaternion.Euler(0f, 30f, 0f), 1f);
+            var go = ItemModel(t, id, at + Vector3.up * (id.StartsWith("core_") ? 0.04f : id == "valve_wheel" ? 0.018f : 0.002f), Quaternion.Euler(0f, 30f, 0f), 1f);
             go.name = "Objet : " + item.displayName;
             var col = go.AddComponent<SphereCollider>(); col.isTrigger = true; col.radius = 0.16f;
             var pk = go.AddComponent<Pickup>();
@@ -851,9 +922,21 @@ namespace Ashgrid.EditorTools
             return go;
         }
 
-        /// <summary>Petits modèles assemblés pour les objets nouveaux (clé, volant, axe, noyaux de verre).</summary>
+        /// <summary>Petits modèles assemblés pour les objets nouveaux (clé, volant, axe, noyaux).</summary>
         static GameObject ItemModel(Transform parent, string id, Vector3 at, Quaternion rot, float scale)
         {
+            if (ObjectFactory.Prefab(id) is { } made)
+            {
+                var real = (GameObject)PrefabUtility.InstantiatePrefab(made, parent);
+                real.name = "Modele " + id;
+                foreach (var c in real.GetComponentsInChildren<Collider>()) c.enabled = false;
+                real.transform.SetPositionAndRotation(at, rot);
+                real.transform.localScale = Vector3.one * scale;
+                if (id == "core_ash") Glow(real.transform, at, new Color(1f, 0.2f, 0.03f), 5f, 2.5f);
+                else if (id == "core_storm") Glow(real.transform, at, new Color(0.12f, 0.7f, 1f), 6f, 2.5f);
+                else if (id == "core_silence") Glow(real.transform, at, new Color(0.05f, 0.025f, 0.09f), 1.2f, 2.5f);
+                return real;
+            }
             var root = new GameObject("Modele " + id);
             root.transform.SetParent(parent);
             void Part(PrimitiveType type, Vector3 p, Vector3 euler, Vector3 size, Material m)
@@ -880,20 +963,22 @@ namespace Ashgrid.EditorTools
                 Part(PrimitiveType.Cube, Vector3.zero, new Vector3(0f, 90f, 0f), new Vector3(0.25f, 0.018f, 0.022f), red);
                 Part(PrimitiveType.Cylinder, Vector3.zero, Vector3.zero, new Vector3(0.06f, 0.02f, 0.06f), red);
             }
-            void Core(string mat, Color c)
+            // ampoule Corvane : un tube de verre entre deux culots hexagonaux, et ce qu'il retient
+            void Core(string mat, Color glass, Color light, float shine, float candela)
             {
-                Part(PrimitiveType.Sphere, Vector3.zero, Vector3.zero, Vector3.one * 0.17f, PrefabFactory.HdrpMat(mat, c * 0.5f, 0f, 0.95f, c * 6f));
-                foreach (float y in new[] { -0.08f, 0.08f }) Part(PrimitiveType.Cylinder, new Vector3(0f, y, 0f), Vector3.zero, new Vector3(0.11f, 0.012f, 0.11f), steel);
-                Glow(root.transform, Vector3.zero, c, 5f, 2.5f);
+                Part(PrimitiveType.Cylinder, Vector3.zero, Vector3.zero, new Vector3(0.09f, 0.075f, 0.09f), PrefabFactory.HdrpMat(mat, glass, 0f, 0.95f, light * shine));
+                foreach (float y in new[] { -0.085f, 0.085f })
+                    for (int i = 0; i < 3; i++) Part(PrimitiveType.Cube, new Vector3(0f, y, 0f), new Vector3(0f, i * 60f, 0f), new Vector3(0.104f, 0.028f, 0.06f), steel);
+                Glow(root.transform, Vector3.zero, light, candela, 2.5f);
             }
             switch (id)
             {
                 case "valve_wheel": Wheel(); break;
                 case "valve_stem": Stem(); root.transform.GetChild(0).localRotation = Quaternion.Euler(0f, 0f, 90f); break;
                 case "valve": Wheel(); Stem(); break;
-                case "core_heart": Core("Noyau_rouge", new Color(1f, 0.1f, 0.07f)); break;
-                case "core_breath": Core("Noyau_bleu", new Color(0.15f, 0.7f, 1f)); break;
-                case "core_nerve": Core("Noyau_ambre", new Color(1f, 0.62f, 0.12f)); break;
+                case "core_ash": Core("Noyau_cendre", new Color(0.3f, 0.09f, 0.03f), new Color(1f, 0.2f, 0.03f), 0.9f, 5f); break;
+                case "core_storm": Core("Noyau_foudre", new Color(0.1f, 0.35f, 0.42f), new Color(0.12f, 0.7f, 1f), 1.5f, 6f); break;
+                case "core_silence": Core("Noyau_silence", new Color(0.012f, 0.01f, 0.016f), new Color(0.05f, 0.025f, 0.09f), 0.12f, 1.2f); break;
                 default:   // clé
                     Part(PrimitiveType.Cylinder, new Vector3(0f, 0f, 0.05f), Vector3.zero, new Vector3(0.05f, 0.004f, 0.05f), steel);
                     Part(PrimitiveType.Cube, new Vector3(0f, 0f, -0.015f), Vector3.zero, new Vector3(0.012f, 0.008f, 0.09f), steel);
@@ -921,14 +1006,21 @@ namespace Ashgrid.EditorTools
         }
 
         /// <summary>L'arène (x0..x1, z0..z1) commence 1,45 m après la porte, pour qu'elle ne se referme pas sur le héros.</summary>
-        static Boss MakeBoss(DataImporter.Result data, EnemyBrain e, string id, string title, float x0, float x1, float z0, float z1, DoorDef seal, string coreId, string rage)
+        static Boss MakeBoss(DataImporter.Result data, EnemyBrain e, string id, string title, float x0, float x1, float z0, float z1, DoorDef seal, string rewardId, string rage)
         {
             e.saveId = id;
             var b = e.gameObject.AddComponent<Boss>();
             var arena = new Bounds();
             arena.SetMinMax(new Vector3(x0, cur.y - 1f, z0), new Vector3(x1, cur.y + 4f, z1));
             b.title = title; b.arena = arena; b.seals = new[] { cur.Door(seal) }; b.enrageMessage = rage;
-            b.reward = KeyItem(cur.liveRoot, data, coreId, e.transform.position);
+            var atk = e.gameObject.AddComponent<BossAttack>();
+            (atk.kind, atk.windupClip, atk.strikeClip, atk.crashClip) = id switch
+            {
+                "boss_porter" => (BossAttack.Kind.Charge, SoundForge.Clip("boss_charge"), SoundForge.Clip("alert"), SoundForge.Clip("clang")),
+                "boss_brood" => (BossAttack.Kind.Leap, SoundForge.Clip("boss_leap"), SoundForge.Clip("screech"), SoundForge.Clip("thud")),
+                _ => (BossAttack.Kind.Discharge, SoundForge.Clip("boss_arc"), SoundForge.Clip("arc"), null),
+            };
+            b.reward = KeyItem(cur.liveRoot, data, rewardId, e.transform.position);
             b.reward.SetActive(false);
             return b;
         }

@@ -4,7 +4,7 @@ Survival horror à la troisième personne, dans les urgences d'un hôpital aband
 Le jeu reprend le concept d'ASHGRID, un prototype pour navigateur, dans un hôpital. Le concept complet est dans [docs/CONCEPT_HOPITAL.md](docs/CONCEPT_HOPITAL.md).
 
 - Unity **6000.4.9f1**, pipeline **HDRP 17.4**, espace colorimétrique Linear
-- Scènes : `Assets/Ashgrid/Scenes/Hopital_RDC.unity` (le jeu) et `SalleTest.unity` (salle de test en graybox)
+- Scènes, dans `Assets/Ashgrid/Scenes` : `Hopital_RDC.unity` (niveau 1, écran titre), `Clinique.unity` (niveau 2 : trois étages, trois boss) et `SalleTest.unity` (salle de test en graybox)
 
 ## Pack requis, absent du dépôt
 
@@ -18,11 +18,18 @@ Sans lui, les prefabs de `Assets/Ashgrid/Prefabs/Hopital` restent vides : ils ne
 Tout est généré par des scripts d'éditeur (`Assets/Ashgrid/Editor`), dans le menu **Ashgrid** :
 
 1. `Données/Importer depuis Ashgrid (JSON)` : objets, recettes, documents et monstres ;
-2. `Pack hôpital/Fabriquer les prefabs du jeu`, `Personnages/Fabriquer les personnages` et `Armes/Fabriquer le pied-de-biche` ;
-3. `Sons/Générer les sons` : tous les sons sont synthétisés, il n'y a aucun enregistrement ;
-4. `Scènes/Construire l'hôpital (rez-de-chaussée)`.
+2. `Pack hôpital/Fabriquer les prefabs du jeu`, `Personnages/Fabriquer les personnages`, `Armes/Fabriquer le pied-de-biche` et `Armes/Fabriquer le fusil à pompe`, `Objets/Fabriquer les objets à ramasser` ;
+3. `Sons/Générer les sons` : presque tous les sons sont synthétisés ; les voix des Grillés et les armes à feu sont des enregistrements libres (voir Crédits) ;
+4. `Scènes/Construire l'hôpital (rez-de-chaussée)`, puis la clinique (`ClinicBuilder.BuildBothBatch` construit les deux en mode batch).
 
-Le contrôle `Ashgrid.EditorTools.PlayCheck.RunBatch` lance une partie en mode batch. Il photographie une poursuite, un combat au pied-de-biche et l'éclairage de nuit, puis écrit son rapport dans `Logs/Ashgrid/`.
+Le contrôle `Ashgrid.EditorTools.PlayCheck.RunBatch` lance une partie en mode batch. Il photographie une poursuite, un combat au pied-de-biche et l'éclairage de nuit, puis écrit son rapport dans `Logs/Ashgrid/`. `ClinicCheck.RunBatch` joue toute la clinique : énigmes, boss, fusil à pompe, langues et journal. `ObjectFactory.CheckBatch` photographie chaque objet à ramasser à sa place.
+
+## Langues et options
+
+Le jeu est en français, en anglais et en espagnol. La langue se choisit sur l'écran titre ou dans les options, avec la difficulté, le volume, la souris et la luminosité.
+
+- **Textes** : `Assets/Ashgrid/Resources/Langues/textes.txt`. Le texte français sert de clé ; un texte sans traduction reste en français.
+- **Panneaux** : déposer l'image traduite dans `Resources/Langues/en` ou `Resources/Langues/es`, avec le même nom que l'original (`plaque_accueil.png`). Sans elle, le panneau français reste affiché.
 
 ## Commandes
 
@@ -31,15 +38,23 @@ Le contrôle `Ashgrid.EditorTools.PlayCheck.RunBatch` lance une partie en mode b
 | Se déplacer, courir | ZQSD (AZERTY) / WASD (QWERTY), Maj gauche |
 | Viser, tirer | clic droit, clic gauche |
 | Recharger | R |
+| Pistolet, fusil à pompe | 1, 2 ou molette (manette : croix droite) |
 | Frapper (pied-de-biche, sinon couteau) | clic gauche sans viser, ou V |
 | Lampe | F |
 | Interagir | E |
-| Inventaire, pause | Tab (ou I), Échap |
+| Inventaire, journal, pause | Tab (ou I), J, Échap |
 
 ## Crédits
 
 - Décor : « HE - Abandoned Hospital v.2 », Artur G. (Asset Store, non inclus)
 - Pied-de-biche : « Crowbar 01 », [Poly Haven](https://polyhaven.com), licence CC0
+- Fusil à pompe : d'après « [Shotgun](https://opengameart.org/content/shotgun-1) », par MikeMoon, licence CC0 ; bois « walnut_veneer », Poly Haven, licence CC0
+- Pistolet, pince, tournevis et rouleaux : « service_pistol », « pliers », « screwdriver » et « medical_tape », Poly Haven, licence CC0
+- Tableau électrique : « power_box_01 », Poly Haven, licence CC0 (logement du fusible ajouté)
+- Autres objets à ramasser : modélisés sous Blender d'après les icônes (`Assets/Ashgrid/Objets`)
 - Personnages : modélisés par l'auteur avec Meshy
 - Icônes, illustrations et panneaux : dessinés par l'auteur avec Gemini
-- Sons : synthétisés par `SoundForge.cs`
+- Voix des Grillés (`zombie_*.wav`) : [Zombies Sound Pack](https://opengameart.org/content/zombies-sound-pack), par Dome, licence CC0, ralenties et retravaillées
+- Coups de pistolet et de fusil (`pistol_shot_*.wav`, `shotgun_shot_*.wav`) : [The Free Firearm Sound Library](https://opengameart.org/content/the-free-firearm-sound-library), licence CC0
+- Pompe et cartouches (`shotgun_pump_0.wav`, `shotgun_shell_*.wav`) : [Shotgun Reload Sound effects](https://opengameart.org/content/shotgun-reload-sound-effects), par zer0_sol, licence CC0
+- Autres sons : synthétisés par `SoundForge.cs`

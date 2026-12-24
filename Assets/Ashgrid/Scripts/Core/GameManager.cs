@@ -19,6 +19,8 @@ namespace Ashgrid
         public RecipeBook recipes;
         public HeroDefinition hero;
         public HeroDefinition[] heroes;
+        [Tooltip("Tous les documents du jeu, pour le journal.")]
+        public DocumentDefinition[] documents;
 
         [Header("Départ")]
         public List<ItemStack> startInventory = new();
@@ -69,6 +71,7 @@ namespace Ashgrid
                 foreach (var st in s.contents) c.Add(st.item, st.count);
                 containers[s.id] = c;
             }
+            if (!GetComponent<LocalizedWorld>()) gameObject.AddComponent<LocalizedWorld>();
         }
 
         void OnDestroy() { if (Instance == this) Instance = null; }
@@ -85,7 +88,17 @@ namespace Ashgrid
         public ItemContainer Storage(string id) => containers.TryGetValue(id, out var c) ? c : null;
         public IEnumerable<ItemContainer> AllStorages() => containers.Values;
 
-        public string Format(string text) => hero ? hero.Format(text) : text;
+        public string Format(string text) => hero ? hero.Format(Loc.T(text)) : Loc.T(text);
+
+        /// <summary>Les documents déjà lus, d'un niveau à l'autre, dans l'ordre du jeu.</summary>
+        public List<DocumentDefinition> ReadDocuments()
+        {
+            var list = new List<DocumentDefinition>();
+            void Try(DocumentDefinition d) { if (d && Flags.Has("lu:" + d.id) && !list.Contains(d)) list.Add(d); }
+            if (documents != null) foreach (var d in documents) Try(d);
+            foreach (var n in FindObjectsByType<DocumentNote>(FindObjectsInactive.Include)) Try(n.document);
+            return list;
+        }
 
         public void Say(string text, float seconds = 2.5f)
         {

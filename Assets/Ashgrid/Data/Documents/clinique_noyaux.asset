@@ -14,6 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ashgrid.Runtime::Ashgrid.DocumentDefinition
   id: clinique_noyaux
   title: Plaque des trois socles
-  text: "LE POULS. LE SOUFFLE. LE NERF.\n\nTrois organes, trois porteurs. Le Dr Lask
-    a confi\xE9 un noyau \xE0 chacun de ses premiers r\xE9ussis.\n\nLa porte ne s'ouvre
-    que si le corps est complet."
+  text: "LA FOUDRE. LA CENDRE. LE SILENCE.\n\nCe qui frappe, ce qui reste, ce qui
+    vient apr\xE8s. Le Dr Lask a confi\xE9 un noyau \xE0 chacun de ses trois premiers
+    r\xE9ussis.\n\nLa porte ne s'ouvre que si le circuit est ferm\xE9."

@@ -37,6 +37,8 @@ namespace Ashgrid
         /// <summary>Le boss que le héros affronte en ce moment (pour la barre de vie).</summary>
         public static Boss Active { get; private set; }
         public bool Defeated { get; private set; }
+        /// <summary>Sous le seuil de rage : ses attaques reviennent plus vite.</summary>
+        public bool Enraged => enraged;
         public bool Shielded => brain && brain.Shielded;
         public float Health01 => brain ? Mathf.Clamp01(brain.Hp / brain.MaxHp) : 0f;
 
@@ -49,6 +51,7 @@ namespace Ashgrid
             brain = GetComponent<EnemyBrain>();
             brain.Blocked += OnBlocked;
             if (reward) reward.SetActive(false);
+            if (!GetComponent<BossAttack>()) gameObject.AddComponent<BossAttack>();
         }
 
         void Start()

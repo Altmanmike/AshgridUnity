@@ -14,7 +14,7 @@ namespace Ashgrid
             get
             {
                 var c = GM ? GM.Storage(storageId) : null;
-                return c != null ? $"Ouvrir : {c.displayName.ToLowerInvariant()}" : "Ouvrir";
+                return c != null ? Loc.F("Ouvrir : {0}", Loc.T(c.displayName).ToLowerInvariant()) : "Ouvrir";
             }
         }
 

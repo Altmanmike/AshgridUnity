@@ -18,7 +18,7 @@ MonoBehaviour:
   maxStack: 3
   isKey: 0
   glyph: "\u25AF"
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: ebd218f91340f2f4290c5f83e7643053, type: 3}
   worldPrefab: {fileID: 0}
   pickupHint: 
   use: 0

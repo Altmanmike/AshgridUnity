@@ -12,7 +12,7 @@ namespace Ashgrid
         public Interactable Current { get; private set; }
 
         Player player;
-        readonly Collider[] found = new Collider[24];
+        readonly Collider[] found = new Collider[96];
 
         void Awake() => player = GetComponent<Player>();
 
@@ -23,6 +23,15 @@ namespace Ashgrid
             Current = player.IsDead ? null : Find();
             if (Current && player.Input.InteractPressed && !(player.Weapon && player.Weapon.Aiming))
                 Current.Interact(player);
+        }
+
+        /// <summary>Quelque chose se trouve entre le héros et l'objet. Le support contre lequel il est posé ne compte pas.</summary>
+        public static bool Hidden(Vector3 origin, Interactable it, Transform self, LayerMask occluders)
+        {
+            var at = it.SightPosition;
+            if (!Physics.Linecast(origin, at, out var hit, occluders, QueryTriggerInteraction.Ignore)) return false;
+            if (hit.transform.IsChildOf(it.transform) || self && hit.transform.IsChildOf(self)) return false;
+            return (hit.point - at).sqrMagnitude > 0.05f * 0.05f;
         }
 
         Interactable Find()
@@ -37,13 +46,11 @@ namespace Ashgrid
                 if (!it || !it.CanInteract(player)) continue;
                 var to = it.FocusPosition - origin;
                 float d = to.magnitude;
-                if (d > it.range + 0.3f) continue;
+                if (!it.InReach(origin)) continue;
                 var flat = new Vector3(to.x, 0f, to.z);
                 float facing = flat.sqrMagnitude > 0.001f ? Vector3.Dot(transform.forward, flat.normalized) : 1f;
                 if (facing < 0.1f && d > 0.8f) continue;
-                // rien entre le héros et l'objet
-                if (Physics.Linecast(origin, it.FocusPosition, out var hit, occluders, QueryTriggerInteraction.Ignore)
-                    && !hit.transform.IsChildOf(it.transform) && !hit.transform.IsChildOf(transform)) continue;
+                if (Hidden(origin, it, transform, occluders)) continue;
                 float score = d * (2f - facing);
                 if (score < bestScore) { bestScore = score; best = it; }
             }

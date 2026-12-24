@@ -3,8 +3,8 @@ using UnityEngine;
 namespace Ashgrid
 {
     public enum BodyPart { Body, Head, Legs }
-    /// <summary>Blunt : coup d'arme de main lourde (pied-de-biche) : il déséquilibre à chaque fois.</summary>
-    public enum DamageKind { Bullet, Knife, Melee, Arc, Blunt }
+    /// <summary>Blunt : coup d'arme de main lourde (pied-de-biche) : il déséquilibre à chaque fois. Shell : gerbe de plombs, reçue d'un bloc.</summary>
+    public enum DamageKind { Bullet, Knife, Melee, Arc, Blunt, Shell }
 
     public struct DamageInfo
     {

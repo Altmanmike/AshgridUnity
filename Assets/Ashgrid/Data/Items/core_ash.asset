@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b82caa2e9195b7a4db9a355c076634a5, type: 3}
+  m_Name: core_ash
+  m_EditorClassIdentifier: Ashgrid.Runtime::Ashgrid.ItemDefinition
+  id: core_ash
+  displayName: Noyau de Cendre
+  description: "Une ampoule Corvane, trop chaude. Des braises y couvent sans jamais
+    s'\xE9teindre."
+  maxStack: 1
+  isKey: 1
+  glyph: "\u2B22"
+  icon: {fileID: 21300000, guid: ecf7f00587c1c7c44869169225030131, type: 3}
+  worldPrefab: {fileID: 0}
+  pickupHint: Trois socles attendent dans le hall de la clinique.
+  use: 0
+  useAmount: 0
