@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 675ac6c8de501ed4eae496da7ceba7d3, type: 3}
+  m_Name: clinique_dossiers
+  m_EditorClassIdentifier: Ashgrid.Runtime::Ashgrid.DocumentDefinition
+  id: clinique_dossiers
+  title: "Dossiers des branch\xE9s"
+  text: "Harlan Pike \u2014 chambre 2 \u2014 branch\xE9 le 19 mars\nElias Worth \u2014
+    chambre 4 \u2014 branch\xE9 le 3 mars\nOdile Marsh \u2014 chambre 6 \u2014 branch\xE9e
+    le 11 mars\nTom Reyes \u2014 chambre 1 \u2014 branch\xE9 le 27 mars\n\nTous volontaires.
+    Tous sign\xE9s."

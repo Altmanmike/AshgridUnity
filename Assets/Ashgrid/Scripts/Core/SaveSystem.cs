@@ -27,6 +27,8 @@ namespace Ashgrid
             public List<ItemContainer.Data> storages = new();
             public List<string> flags = new();
             public string date;
+            /// <summary>Point d'arrivée (changement de niveau) : remplace la position.</summary>
+            public string spawn;
         }
 
         public static bool Loading { get; private set; }
@@ -44,10 +46,23 @@ namespace Ashgrid
 
         public static bool Save(int slot = 0)
         {
+            SaveCount++;
+            var d = Capture();
+            if (d == null) { SaveCount--; return false; }
+            try
+            {
+                File.WriteAllText(PathFor(slot), JsonUtility.ToJson(d, true));
+                return true;
+            }
+            catch (Exception e) { Debug.LogError($"[Sauvegarde] échec : {e.Message}"); return false; }
+        }
+
+        /// <summary>L'état complet de la partie, tel qu'il est maintenant.</summary>
+        static SaveData Capture()
+        {
             var gm = GameManager.Instance;
             var p = gm ? gm.Player : null;
-            if (!gm || !p) return false;
-            SaveCount++;
+            if (!gm || !p) return null;
             var d = new SaveData
             {
                 scene = SceneManager.GetActiveScene().name,
@@ -65,23 +80,57 @@ namespace Ashgrid
                 date = DateTime.Now.ToString("yyyy-MM-dd HH:mm"),
             };
             foreach (var c in gm.AllStorages()) d.storages.Add(c.ToData());
-            try
-            {
-                File.WriteAllText(PathFor(slot), JsonUtility.ToJson(d, true));
-                return true;
-            }
-            catch (Exception e) { Debug.LogError($"[Sauvegarde] échec : {e.Message}"); return false; }
+            return d;
         }
+
+        // l'état à l'entrée du niveau : « Recommencer » y revient, avec l'inventaire apporté
+        static SaveData checkpoint;
+
+        /// <summary>Passe dans une autre scène en gardant tout : inventaire, vie, rangements, drapeaux.</summary>
+        public static bool Travel(string scene, string spawn)
+        {
+            var d = Capture();
+            if (d == null || !Application.CanStreamedLevelBeLoaded(scene)) return false;
+            d.scene = scene;
+            d.spawn = spawn;
+            Begin(d);
+            return true;
+        }
+
+        /// <summary>Recommence le niveau, à son entrée si on y est arrivé depuis un autre.</summary>
+        public static void RestartScene()
+        {
+            var name = SceneManager.GetActiveScene().name;
+            if (checkpoint != null && checkpoint.scene == name) Begin(checkpoint);
+            else SceneManager.LoadScene(name);
+        }
+
+        /// <summary>Retour à l'écran titre : la première scène du jeu.</summary>
+        public static void ToTitle()
+        {
+            checkpoint = null;
+            SceneManager.LoadScene(0);
+        }
+
+        static void Begin(SaveData d)
+        {
+            checkpoint = d;
+            Loading = true;
+            pending = d;
+            SceneManager.sceneLoaded -= OnLoaded;
+            SceneManager.sceneLoaded += OnLoaded;
+            SceneManager.LoadScene(string.IsNullOrEmpty(d.scene) ? SceneManager.GetActiveScene().name : d.scene);
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() { checkpoint = pending = null; Loading = false; SaveCount = 0; SceneManager.sceneLoaded -= OnLoaded; }
 
         /// <summary>Charge la scène de la sauvegarde puis remet tout en place.</summary>
         public static bool Load(int slot = 0)
         {
             var d = Peek(slot);
             if (d == null) return false;
-            Loading = true;
-            pending = d;
-            SceneManager.sceneLoaded += OnLoaded;
-            SceneManager.LoadScene(string.IsNullOrEmpty(d.scene) ? SceneManager.GetActiveScene().name : d.scene);
+            Begin(d);
             return true;
         }
 
@@ -118,7 +167,11 @@ namespace Ashgrid
             foreach (var sd in d.storages) gm.Storage(sd.id)?.FromData(sd, gm.items);
             var p = gm.Player;
             if (!p) return;
-            p.Teleport(d.position, d.yaw);
+            var at = d.position; float yaw = d.yaw;
+            if (!string.IsNullOrEmpty(d.spawn))
+                foreach (var s in UnityEngine.Object.FindObjectsByType<SpawnPoint>())
+                    if (s.id == d.spawn) { at = s.transform.position; yaw = s.transform.eulerAngles.y; }
+            p.Teleport(at, yaw);
             p.Inventory.Bag.FromData(d.inventory, gm.items);
             if (p.Health) p.Health.SetHp(d.hp);
             if (p.Weapon) p.Weapon.Magazine = d.magazine;

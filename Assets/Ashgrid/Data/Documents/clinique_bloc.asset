@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 675ac6c8de501ed4eae496da7ceba7d3, type: 3}
+  m_Name: clinique_bloc
+  m_EditorClassIdentifier: Ashgrid.Runtime::Ashgrid.DocumentDefinition
+  id: clinique_bloc
+  title: Mise en route du bloc
+  text: "Quatre disjoncteurs, au local technique. Un seul ordre. Rappel pour les
+    nouveaux :\n\nOn respire avant de boire.\nOn n'endort personne sans eau.\nOn
+    n'\xE9claire que ceux qui dorment.\n\nAu moindre faux pas, tout saute, et le
+    bras avec."

@@ -83,6 +83,14 @@ MonoBehaviour:
     result: {fileID: 11400000, guid: d5d4a9d71500ac24981068f24464e3ef, type: 2}
     message: "Vous tapez 7-4-1-9. \xAB NIVEAU SOUS-STATION : ACTIV\xC9 \xBB. Le badge
       est reprogramm\xE9."
+  - a: {fileID: 11400000, guid: 82a55bfdeaaa30940aff291df2d527e6, type: 2}
+    b: {fileID: 11400000, guid: 5010e8d05cfc8634384dac817c5f7bb3, type: 2}
+    result: {fileID: 11400000, guid: 53161a85741c6ca42b2470c062c324bc, type: 2}
+    message: "L'axe entre dans le carr\xE9 du volant. \xC7a ne bouge plus."
+  - a: {fileID: 11400000, guid: c3170d7b1cbf35a42965f5a3683c8626, type: 2}
+    b: {fileID: 11400000, guid: 804c6b8abdf7f7a4e885029a77d4e61f, type: 2}
+    result: {fileID: 11400000, guid: 156125e150d585f4fa8954ff7a25a080, type: 2}
+    message: La gaze boit l'alcool. Un vrai pansement.
   nearMisses:
   - a: {fileID: 11400000, guid: d31f9e212ecfc304ebae2af4874e02ff, type: 2}
     b: {fileID: 11400000, guid: 83056b199ab21e448a8606eb2b813c4d, type: 2}
@@ -127,4 +135,10 @@ MonoBehaviour:
   - a: {fileID: 11400000, guid: f5588fef9ef55b34fb4f8d35d4aafb0b, type: 2}
     b: {fileID: 11400000, guid: e40aaca4198f7fe4fa35fd1daf75fa03, type: 2}
     message: Il n'y a pas de serrure sur l'encodeur.
+  - a: {fileID: 11400000, guid: 82a55bfdeaaa30940aff291df2d527e6, type: 2}
+    b: {fileID: 11400000, guid: d31f9e212ecfc304ebae2af4874e02ff, type: 2}
+    message: "La tige est ronde, le trou du volant est carr\xE9."
+  - a: {fileID: 11400000, guid: 537760fbf79505b45b897cc3f6194096, type: 2}
+    b: {fileID: 11400000, guid: 028361c47fce86940a6897ee7e38b2ef, type: 2}
+    message: "Les deux sph\xE8res se repoussent. Chacune veut son socle."
   defaultFailure: "\xC7a ne va pas ensemble."

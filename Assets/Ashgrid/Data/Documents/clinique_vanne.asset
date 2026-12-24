@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 675ac6c8de501ed4eae496da7ceba7d3, type: 3}
+  m_Name: clinique_vanne
+  m_EditorClassIdentifier: Ashgrid.Runtime::Ashgrid.DocumentDefinition
+  id: clinique_vanne
+  title: Fiche d'entretien
+  text: "Hydroth\xE9rapie \u2014 vanne de vidange.\n\nLe volant a encore \xE9t\xE9
+    d\xE9mont\xE9. Je l'ai vu tra\xEEner dans la salle d'attente des consultations
+    ; l'axe, lui, est rest\xE9 dans la salle d'examen du fond.\n\nTant qu'on ne vidange
+    pas, la morgue est sous l'eau et la porte ne bougera pas."

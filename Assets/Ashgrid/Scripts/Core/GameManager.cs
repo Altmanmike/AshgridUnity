@@ -49,6 +49,13 @@ namespace Ashgrid
         /// <summary>Un rangement s'ouvre (malle, coffre).</summary>
         public event Action<ItemContainer> StorageOpened;
 
+        /// <summary>Un clavier à code s'ouvre.</summary>
+        public event Action<KeypadLock> KeypadOpened;
+        /// <summary>Le tableau du monte-charge s'ouvre.</summary>
+        public event Action<Lift> LiftOpened;
+        /// <summary>Le niveau est terminé (titre, texte).</summary>
+        public event Action<string, string> LevelEnded;
+
         /// <summary>Un écran (inventaire, document, rangement) met le jeu en pause.</summary>
         public bool UiOpen { get; set; }
 
@@ -86,6 +93,9 @@ namespace Ashgrid
         }
 
         public void OpenDocument(DocumentDefinition doc) { if (doc) DocumentOpened?.Invoke(doc); }
+        public void OpenKeypad(KeypadLock k) { if (k) KeypadOpened?.Invoke(k); }
+        public void OpenLift(Lift l) { if (l) LiftOpened?.Invoke(l); }
+        public void EndLevel(string title, string text) => LevelEnded?.Invoke(Format(title), Format(text));
         public void OpenStorage(string id) { var c = Storage(id); if (c != null) StorageOpened?.Invoke(c); }
     }
 }

@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 namespace Ashgrid
 {
@@ -25,13 +24,17 @@ namespace Ashgrid
         static bool titleDone;
         static string chosenHero;
 
-        enum Screen { None, Title, Hero, Keys, Inventory, Storage, Document, Pause, Dead }
+        enum Screen { None, Title, Hero, Keys, Inventory, Storage, Document, Pause, Dead, Keypad, End, Lift }
 
         GameManager gm;
         Player player;
         Screen screen, back;
         ItemContainer storage;
         DocumentDefinition doc;
+        KeypadLock keypad;
+        Lift lift;
+        float fade;
+        string typed = "", endTitle, endText;
         int selected = -1, combineFrom = -1;
         string detail;
         float ammoShowT, hurtFlash, drift;
@@ -47,6 +50,9 @@ namespace Ashgrid
             if (!gm) { enabled = false; return; }
             gm.Message += (t, s) => { messages.Add((t, Time.unscaledTime + s)); if (messages.Count > 3) messages.RemoveAt(0); };
             gm.DocumentOpened += d => { doc = d; Open(Screen.Document); };
+            gm.KeypadOpened += k => { keypad = k; typed = ""; Open(Screen.Keypad); };
+            gm.LiftOpened += l => { lift = l; Open(Screen.Lift); };
+            gm.LevelEnded += (t, s) => { endTitle = t; endText = s; Open(Screen.End); };
             gm.StorageOpened += c => { storage = c; Open(Screen.Storage); };
             if (!string.IsNullOrEmpty(chosenHero) && gm.heroes != null)
                 foreach (var h in gm.heroes) if (h && h.id == chosenHero) gm.hero = h;
@@ -66,6 +72,7 @@ namespace Ashgrid
             }
             if (!player) return;
             drift += Time.unscaledDeltaTime;
+            fade = Mathf.MoveTowards(fade, 0f, Time.unscaledDeltaTime);
             hurtFlash = Mathf.MoveTowards(hurtFlash, 0f, Time.unscaledDeltaTime * 1.4f);
             var input = player.Input;
             if (input.InventoryPressed)
@@ -77,7 +84,7 @@ namespace Ashgrid
             {
                 if (screen == Screen.None) Open(Screen.Pause);
                 else if (screen == Screen.Keys) screen = back;
-                else if (screen is Screen.Inventory or Screen.Storage or Screen.Document or Screen.Pause) Close();
+                else if (screen is Screen.Inventory or Screen.Storage or Screen.Document or Screen.Pause or Screen.Keypad or Screen.Lift) Close();
             }
             if (player.Weapon && (player.Weapon.Aiming || player.Weapon.Reloading)) ammoShowT = 2.5f;
             ammoShowT -= Time.unscaledDeltaTime;
@@ -222,8 +229,12 @@ namespace Ashgrid
                     case Screen.Document: DocumentScreen(w, h); break;
                     case Screen.Pause: PauseScreen(w, h); break;
                     case Screen.Dead: DeadScreen(w, h); return;
+                    case Screen.Keypad: KeypadScreen(w, h); break;
+                    case Screen.Lift: LiftScreen(w, h); break;
+                    case Screen.End: EndScreen(w, h); return;
                 }
             }
+            if (fade > 0f) Tint(new Rect(0, 0, w, h), black, new Color(0f, 0f, 0f, Mathf.Clamp01(fade)));
             // messages
             float y = h - 150f;
             for (int i = messages.Count - 1; i >= 0; i--, y -= 30f)
@@ -247,6 +258,8 @@ namespace Ashgrid
                 a = Mathf.Max(a, hurtFlash * 0.8f);
                 if (a > 0.01f) Draw(new Rect(0, 0, w, h), art.blood, a);
             }
+
+            BossBar(w, h);
 
             // invite : [E] icône texte
             var it = player.Interactor ? player.Interactor.Current : null;
@@ -298,6 +311,20 @@ namespace Ashgrid
                 if (art) Draw(new Rect(r.x, r.y, 45f, 34f), art.lamp);
                 GUI.Label(new Rect(r.x + 54f, r.y, 160f, 36f), "LAMPE FAIBLE", new GUIStyle(label) { alignment = TextAnchor.MiddleLeft, normal = { textColor = Amber } });
             }
+        }
+
+        /// <summary>Le nom et la vie du boss, en haut de l'écran, pendant le combat.</summary>
+        void BossBar(float w, float h)
+        {
+            var b = Boss.Active;
+            if (!b) return;
+            float bw = Mathf.Min(620f, w * 0.5f), x = w / 2f - bw / 2f, y = h * 0.06f;
+            GUI.Label(new Rect(x, y, bw, 28f), Spaced(b.title.ToUpperInvariant()), new GUIStyle(title) { fontSize = 17, alignment = TextAnchor.MiddleCenter, wordWrap = false });
+            y += 32f;
+            Tint(new Rect(x - 2f, y - 2f, bw + 4f, 14f), Texture2D.whiteTexture, new Color(0f, 0f, 0f, 0.7f));
+            Tint(new Rect(x, y, bw * b.Health01, 10f), Texture2D.whiteTexture, b.Shielded ? Cyan : Red);
+            if (b.Shielded)
+                GUI.Label(new Rect(x, y + 14f, bw, 24f), "PROTÉGÉ PAR LES RELAIS", new GUIStyle(small) { alignment = TextAnchor.MiddleCenter, normal = { textColor = Cyan } });
         }
 
         // --- écran titre et choix du personnage --------------------------------------------
@@ -580,6 +607,69 @@ namespace Ashgrid
             if (Event.current.type == EventType.MouseDown) { Close(); Event.current.Use(); }
         }
 
+        void KeypadScreen(float w, float h)
+        {
+            GUI.DrawTexture(new Rect(0, 0, w, h), Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0, new Color(0, 0, 0, 0.75f), 0, 0);
+            if (!keypad) { Close(); return; }
+            const float k = 72f, g = 10f;
+            float pw = 3 * k + 2 * g, x = w / 2f - pw / 2f, y = h * 0.2f;
+            GUI.Label(new Rect(w / 2f - 300f, y - 44f, 600f, 30f), keypad.label.ToUpperInvariant(), new GUIStyle(title) { alignment = TextAnchor.MiddleCenter });
+            GUI.DrawTexture(new Rect(x, y, pw, 64f), Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0, new Color(0f, 0.06f, 0.06f, 1f), 0, 4f);
+            GUI.Label(new Rect(x, y, pw, 64f), Spaced(typed.PadRight(keypad.code.Length, '_')), new GUIStyle(big) { alignment = TextAnchor.MiddleCenter, normal = { textColor = Cyan } });
+            y += 64f + g;
+            string[] keys = { "1", "2", "3", "4", "5", "6", "7", "8", "9", "C", "0", "OK" };
+            for (int i = 0; i < keys.Length; i++)
+                if (Button(new Rect(x + i % 3 * (k + g), y + i / 3 * (k + g), k, k), keys[i])) KeypadPress(keys[i]);
+            if (screen == Screen.Keypad && Button(new Rect(x, y + 4 * (k + g) + 6f, pw, 42f), "Fermer")) Close();
+            var e = Event.current;
+            if (e.type != EventType.KeyDown) return;
+            // en AZERTY, les chiffres de la rangée du haut arrivent par leur position (Alpha0…9)
+            if (e.keyCode is >= KeyCode.Alpha0 and <= KeyCode.Alpha9) { KeypadPress(((int)(e.keyCode - KeyCode.Alpha0)).ToString()); e.Use(); }
+            else if (e.keyCode is >= KeyCode.Keypad0 and <= KeyCode.Keypad9) { KeypadPress(((int)(e.keyCode - KeyCode.Keypad0)).ToString()); e.Use(); }
+            else if (e.keyCode == KeyCode.Backspace) { if (typed.Length > 0) typed = typed[..^1]; e.Use(); }
+            else if (e.keyCode is KeyCode.Return or KeyCode.KeypadEnter) { KeypadPress("OK"); e.Use(); }
+        }
+
+        void KeypadPress(string key)
+        {
+            if (!keypad || screen != Screen.Keypad) return;
+            if (key == "C") { typed = ""; return; }
+            if (key != "OK")
+            {
+                if (typed.Length < keypad.code.Length) { typed += key; keypad.Beep(); }
+                return;
+            }
+            if (keypad.TryCode(typed)) Close(); else typed = "";
+        }
+
+        void LiftScreen(float w, float h)
+        {
+            GUI.DrawTexture(new Rect(0, 0, w, h), Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0, new Color(0, 0, 0, 0.75f), 0, 0);
+            if (!lift) { Close(); return; }
+            float x = w / 2f - 160f, y = h * 0.3f;
+            GUI.Label(new Rect(x, y - 50f, 320f, 34f), "MONTE-CHARGE", new GUIStyle(title) { alignment = TextAnchor.MiddleCenter });
+            for (int i = lift.stops.Length - 1; i >= 0; i--, y += 58f)   // le plus haut en premier
+                if (Button(new Rect(x, y, 320f, 48f), lift.stops[i].label, i != lift.here, i == lift.here))
+                {
+                    var l = lift; Close();
+                    fade = 1.6f;
+                    l.Go(i);
+                    return;
+                }
+            if (Button(new Rect(x, y + 14f, 320f, 42f), "Annuler")) Close();
+        }
+
+        void EndScreen(float w, float h)
+        {
+            Cover(art ? art.endBackground : null, 0.7f, true);
+            GUI.DrawTexture(new Rect(0, h * 0.4f, w, h * 0.6f), gradientUp);
+            GUI.Label(new Rect(0, h * 0.3f, w, 60f), Spaced(endTitle.ToUpperInvariant()), new GUIStyle(big) { fontSize = 40, alignment = TextAnchor.MiddleCenter, wordWrap = false });
+            GUI.Label(new Rect(w / 2f - 340f, h * 0.42f, 680f, 160f), endText, new GUIStyle(label) { alignment = TextAnchor.UpperCenter });
+            var t = System.TimeSpan.FromSeconds(gm.PlayTime);
+            GUI.Label(new Rect(0, h * 0.66f, w, 26f), $"Temps de jeu : {(int)t.TotalHours}:{t.Minutes:00}:{t.Seconds:00}", new GUIStyle(small) { alignment = TextAnchor.MiddleCenter });
+            if (Button(new Rect(w / 2f - 150f, h * 0.74f, 300f, 46f), "Retour au titre")) QuitToTitle();
+        }
+
         void PauseScreen(float w, float h)
         {
             GUI.DrawTexture(new Rect(0, 0, w, h), Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0, new Color(0, 0, 0, 0.8f), 0, 0);
@@ -589,7 +679,7 @@ namespace Ashgrid
             if (Button(new Rect(x, y, 280f, 46f), "Reprendre")) Close();
             if (Button(new Rect(x, y + 56f, 280f, 46f), "Charger la sauvegarde", SaveSystem.Exists())) { Time.timeScale = 1f; gm.UiOpen = false; SaveSystem.Load(); }
             if (Button(new Rect(x, y + 112f, 280f, 46f), "Commandes")) { back = Screen.Pause; screen = Screen.Keys; }
-            if (Button(new Rect(x, y + 168f, 280f, 46f), "Quitter vers le titre")) { titleDone = false; Restart(); }
+            if (Button(new Rect(x, y + 168f, 280f, 46f), "Quitter vers le titre")) QuitToTitle();
         }
 
         void DeadScreen(float w, float h)
@@ -616,7 +706,15 @@ namespace Ashgrid
         {
             gm.UiOpen = false;
             Time.timeScale = 1f;
-            SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+            SaveSystem.RestartScene();
+        }
+
+        void QuitToTitle()
+        {
+            titleDone = false;
+            gm.UiOpen = false;
+            Time.timeScale = 1f;
+            SaveSystem.ToTitle();
         }
 
         static void Quit()

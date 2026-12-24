@@ -31,6 +31,12 @@ namespace Ashgrid
         public string requiredPower;
         [TextArea] public string noPowerMessage = "Pas de courant.";
         public string saveId;
+        [Tooltip("Drapeaux nécessaires (« pose:… », « code:… »). Tous doivent être présents.")]
+        public string[] requiredFlags;
+        [Tooltip("Dit quand il manque un drapeau. {0} = combien sont remplis, {1} = combien il en faut.")]
+        [TextArea] public string flagMessage = "C'est verrouillé.";
+        [Tooltip("S'ouvre toute seule quand le dernier drapeau arrive.")]
+        public bool openWhenUnlocked;
 
         [Header("Sons et événements")]
         public AudioSource audioSource;
@@ -40,6 +46,20 @@ namespace Ashgrid
 
         public bool IsOpen { get; private set; }
         public bool Unlocked => !requiredItem || (GM && GM.Flags.Has(unlockFlag));
+
+        /// <summary>Bloquée pendant un combat de boss.</summary>
+        public bool Sealed { get; set; }
+
+        int FlagsMet
+        {
+            get
+            {
+                int n = 0;
+                if (requiredFlags != null && GM) foreach (var f in requiredFlags) if (GM.Flags.Has(f)) n++;
+                return n;
+            }
+        }
+        bool FlagsOk => requiredFlags == null || FlagsMet >= requiredFlags.Length;
 
         string unlockFlag, openFlag;
         Vector3 closedPos;
@@ -71,7 +91,13 @@ namespace Ashgrid
 
         void OnFlags(string f, bool on)
         {
-            if (f != null || !GM) return;   // seulement au chargement
+            if (!GM) return;
+            if (f != null)
+            {
+                if (on && openWhenUnlocked && !IsOpen && requiredFlags != null && System.Array.IndexOf(requiredFlags, f) >= 0 && FlagsOk)
+                { Play(unlockClip); SetOpen(true); }
+                return;
+            }
             if (GM.Flags.Has(openFlag)) { IsOpen = true; t = 1f; Pose(); }
         }
 
@@ -80,6 +106,8 @@ namespace Ashgrid
 
         public override void Interact(Player p)
         {
+            if (Sealed) { Say("Bloquée. Impossible de sortir."); Play(lockedClip); return; }
+            if (!FlagsOk) { Say(string.Format(flagMessage, FlagsMet, requiredFlags.Length), 3.5f); Play(lockedClip); return; }
             if (!string.IsNullOrEmpty(requiredPower) && !PowerGrid.IsOn(requiredPower)) { Say(noPowerMessage); Play(lockedClip); return; }
             if (!Unlocked)
             {

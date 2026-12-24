@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 675ac6c8de501ed4eae496da7ceba7d3, type: 3}
+  m_Name: clinique_lask
+  m_EditorClassIdentifier: Ashgrid.Runtime::Ashgrid.DocumentDefinition
+  id: clinique_lask
+  title: "Derni\xE8re page du Dr Lask"
+  text: "Mira n'est plus ici. Je l'ai fait descendre au sous-sol, pr\xE8s du poste,
+    l\xE0 o\xF9 le R\xE9seau est le plus calme.\n\nJe croyais la prot\xE9ger du bruit.
+    Je l'ai rapproch\xE9e de lui.\n\nCelui qui a r\xE9uni les trois noyaux peut prendre
+    le monte-charge. Dites-lui que son p\xE8re\u2026\n\n(La suite est illisible.)"

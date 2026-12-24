@@ -24,7 +24,7 @@ namespace Ashgrid.EditorTools
         const float WallOffset = 0.0625f;            // les murs sont des faces simples, posées juste devant l'arête
 
         // Plan du rez-de-chaussée. Une lettre = une pièce, « . » = rien. Le nord est en haut.
-        static readonly string[] Plan =
+        static readonly string[] RdcPlan =
         {
             "SSSS..AAAA.KKKK",
             "SSSS..AAAA.KKKK",
@@ -35,14 +35,14 @@ namespace Ashgrid.EditorTools
             "...........RRR.",
         };
 
-        class Room
+        internal class Room
         {
             public string name, floor, wall, zone;
             public GridLight.Mode light = GridLight.Mode.Steady;
             public string lamp = "lamp_B";
         }
 
-        static readonly Dictionary<char, Room> Rooms = new()
+        static readonly Dictionary<char, Room> RdcRooms = new()
         {
             { 'S', new Room { name = "Sas des ambulances", floor = "rubberFloorPlane_B", wall = "wallA", zone = "secours", light = GridLight.Mode.Buzz } },
             { 'C', new Room { name = "Couloir des urgences", floor = "floorPlane", wall = "wallA", zone = "secours" } },
@@ -55,8 +55,8 @@ namespace Ashgrid.EditorTools
         };
 
         // Portes : cellule au nord de l'arête (c, r) ; la cellule (c, r+1) est au sud.
-        struct DoorDef { public int c, r; public string set; public string item, power, locked; }
-        static readonly DoorDef[] Doors =
+        internal struct DoorDef { public int c, r; public string set; public string item, power, locked; }
+        static readonly DoorDef[] RdcDoors =
         {
             new() { c = 1, r = 2, set = "Porte_large" },
             new() { c = 7, r = 2, set = "Porte_double" },
@@ -68,7 +68,21 @@ namespace Ashgrid.EditorTools
         };
 
         // Fenêtres sur la façade nord (cellules de la rangée 0)
-        static readonly HashSet<int> NorthWindows = new() { 7, 9, 12, 14 };
+        static readonly HashSet<int> RdcWindows = new() { 7, 9, 12, 14 };
+
+        // le niveau en cours de construction (le rez-de-chaussée, ou la clinique de ClinicBuilder)
+        static string[] Plan = RdcPlan;
+        static Dictionary<char, Room> Rooms = RdcRooms;
+        static DoorDef[] Doors = RdcDoors;
+        static HashSet<int> NorthWindows = RdcWindows;
+        /// <summary>Mur particulier sur une arête (colonne, rangée, dc, dr) : fenêtre, ascenseur, tiroirs de morgue.</summary>
+        static Dictionary<(int, int, int, int), string> WallAt = new();
+
+        internal static void UseLayout(string[] plan, Dictionary<char, Room> rooms, DoorDef[] doors, HashSet<int> windows, Dictionary<(int, int, int, int), string> wallAt = null)
+        {
+            Plan = plan; Rooms = rooms; Doors = doors; NorthWindows = windows; WallAt = wallAt ?? new();
+            cache.Clear();
+        }
 
         static int Rows => Plan.Length;
         static int Cols => Plan[0].Length;
@@ -78,7 +92,7 @@ namespace Ashgrid.EditorTools
         static Vector3 Center(int c, int r) => new(X0(c) + C / 2, 0f, Z0(r) + C / 2);
 
         static readonly Dictionary<string, GameObject> cache = new();
-        static GameObject P(string name)
+        internal static GameObject P(string name)
         {
             if (cache.TryGetValue(name, out var g)) return g;
             var guid = AssetDatabase.FindAssets($"{name} t:Prefab", new[] { PrefabFactory.Out })
@@ -89,7 +103,7 @@ namespace Ashgrid.EditorTools
             return g;
         }
 
-        static GameObject Put(string prefab, Transform parent, Vector3 pos, float rotY, string label = null)
+        internal static GameObject Put(string prefab, Transform parent, Vector3 pos, float rotY, string label = null)
         {
             var src = P(prefab);
             if (!src) return null;
@@ -114,7 +128,7 @@ namespace Ashgrid.EditorTools
 
         public static void Build()
         {
-            cache.Clear();
+            UseLayout(RdcPlan, RdcRooms, RdcDoors, RdcWindows);
             if (!CharacterFactory.Prefab("Grille")) CharacterFactory.Build();
             if (!WeaponFactory.HandPrefab()) WeaponFactory.Build();
             SoundWiring.EnsureSounds();
@@ -132,26 +146,11 @@ namespace Ashgrid.EditorTools
             game.AddComponent<PowerGrid>();
             game.AddComponent<HudGui>().art = data.hud;
             SoundWiring.Ambience(game, new Vector3(18.75f, 1.5f, 8.75f), 26f);
-            Atmosphere(game.transform);
+            Atmosphere(game.transform, "Assets/Ashgrid/Settings/Volume_Hopital.asset");
 
             // --- le bâtiment ---
             var building = new GameObject("Batiment").transform;
-            var shell = new GameObject("Murs, sols, plafonds").transform; shell.SetParent(building);
-            for (int r = 0; r < Rows; r++)
-                for (int c = 0; c < Cols; c++)
-                {
-                    char id = At(c, r);
-                    if (id == '.') continue;
-                    var room = Rooms[id];
-                    var ctr = Center(c, r);
-                    Put(room.floor, shell, ctr, 0f);
-                    Put("Plafond", shell, ctr + Vector3.up * H, 0f);
-                    // murs : vers chaque voisin d'une autre pièce (ou du vide)
-                    Edge(shell, c, r, 0, -1, room);   // nord
-                    Edge(shell, c, r, 0, 1, room);    // sud
-                    Edge(shell, c, r, -1, 0, room);   // ouest
-                    Edge(shell, c, r, 1, 0, room);    // est
-                }
+            Shell(building);
             var doors = new GameObject("Portes").transform; doors.SetParent(building);
             foreach (var d in Doors) PlaceDoor(doors, d, data);
 
@@ -165,6 +164,7 @@ namespace Ashgrid.EditorTools
             nav.collectObjects = CollectObjects.Children;
             nav.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
             nav.agentTypeID = 0;
+            nav.overrideVoxelSize = true; nav.voxelSize = 0.06f;   // une porte fait 0,80 m : au pas par défaut, elle se bouche
             nav.BuildNavMesh();
             var navPath = "Assets/Ashgrid/Scenes/Hopital_RDC_NavMesh.asset";
             AssetDatabase.DeleteAsset(navPath);
@@ -189,6 +189,7 @@ namespace Ashgrid.EditorTools
             var bait = props.GetComponentsInChildren<Pickup>().FirstOrDefault(p => p.item && p.item.id == "fuse_dead");
             if (bait) UnityEditor.Events.UnityEventTools.AddPersistentListener(bait.onTaken, sleeper.Wake);
 
+            RecordPrefabs();
             EditorSceneManager.SaveScene(scene, ScenePath);
             var list = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
             list.RemoveAll(s => s.path == ScenePath);
@@ -198,6 +199,40 @@ namespace Ashgrid.EditorTools
             Debug.Log($"[Hôpital] {ScenePath} : {building.GetComponentsInChildren<Transform>().Length} objets de décor, " +
                       $"{Object.FindObjectsByType<Interactable>().Length} objets utilisables, {Object.FindObjectsByType<Light>().Length} lumières, " +
                       $"navmesh {(nav.navMeshData ? "ok" : "absente")}");
+        }
+
+        /// <summary>Sols, plafonds et murs, d'après le plan en cours.</summary>
+        internal static void Shell(Transform building)
+        {
+            var shell = new GameObject("Murs, sols, plafonds").transform; shell.SetParent(building);
+            for (int r = 0; r < Rows; r++)
+                for (int c = 0; c < Cols; c++)
+                {
+                    char id = At(c, r);
+                    if (id == '.') continue;
+                    var room = Rooms[id];
+                    var ctr = Center(c, r);
+                    Put(room.floor, shell, ctr, 0f);
+                    Put("Plafond", shell, ctr + Vector3.up * H, 0f);
+                    // murs : vers chaque voisin d'une autre pièce (ou du vide)
+                    Edge(shell, c, r, 0, -1, room);   // nord
+                    Edge(shell, c, r, 0, 1, room);    // sud
+                    Edge(shell, c, r, -1, 0, room);   // ouest
+                    Edge(shell, c, r, 1, 0, room);    // est
+                }
+            // les murs du pack n'ont qu'une face : sans ceci, l'éclair de l'orage les traverse
+            foreach (var r in shell.GetComponentsInChildren<Renderer>())
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.TwoSided;
+        }
+
+        /// <summary>
+        /// À appeler avant d'enregistrer une scène : note les réglages faits par script sur les prefabs posés.
+        /// Sans cela Unity peut les perdre (une porte à énigme se retrouvait sans verrou).
+        /// </summary>
+        internal static void RecordPrefabs()
+        {
+            foreach (var c in Object.FindObjectsByType<Component>(FindObjectsInactive.Include))
+                if (PrefabUtility.IsPartOfPrefabInstance(c)) PrefabUtility.RecordPrefabInstancePropertyModifications(c);
         }
 
         // --- murs et portes ------------------------------------------------------------
@@ -245,11 +280,12 @@ namespace Ashgrid.EditorTools
             }
             string wall = room.wall;
             if (dr == -1 && r == 0 && NorthWindows.Contains(c)) wall = room.wall + "_window_A";
+            if (WallAt.TryGetValue((c, r, dc, dr), out var special)) wall = special;
             Put(wall, parent, pos, rot);
         }
 
         /// <summary>Rotation d'un mur du pack pour qu'il fasse face à la direction donnée (sa face visible regarde -x local).</summary>
-        static float Facing(Vector3 n)
+        internal static float Facing(Vector3 n)
         {
             if (n.x < -0.5f) return 0f;
             if (n.x > 0.5f) return 180f;
@@ -257,7 +293,7 @@ namespace Ashgrid.EditorTools
             return 270f;
         }
 
-        static void PlaceDoor(Transform parent, DoorDef d, DataImporter.Result data)
+        internal static Door PlaceDoor(Transform parent, DoorDef d, DataImporter.Result data)
         {
             // arête horizontale entre (c, r) au nord et (c, r+1) au sud
             float z = Z0(d.r);
@@ -268,6 +304,7 @@ namespace Ashgrid.EditorTools
             SoundWiring.WireDoor(door);
             if (!string.IsNullOrEmpty(d.power)) { door.requiredPower = d.power; door.noPowerMessage = d.locked; }
             if (!string.IsNullOrEmpty(d.item)) { door.requiredItem = data.items.Get(d.item); door.lockedMessage = d.locked; }
+            return door;
         }
 
         // --- mobilier : pièce par pièce (coordonnées en mètres) ---------------------------
@@ -363,7 +400,7 @@ namespace Ashgrid.EditorTools
             Poster(t, "plan_ville", new Vector3(10f, 1.6f, 16f), Vector3.left, 1.1f);              // sas, mur est
         }
 
-        static void Poster(Transform parent, string image, Vector3 edge, Vector3 facing, float width)
+        internal static void Poster(Transform parent, string image, Vector3 edge, Vector3 facing, float width)
         {
             var tex = UiImporter.Poster(image);
             if (!tex) return;
@@ -384,7 +421,7 @@ namespace Ashgrid.EditorTools
 
         // --- lumières -------------------------------------------------------------------
 
-        static void Lights(Transform parent)
+        internal static void Lights(Transform parent)
         {
             var modes = new[] { GridLight.Mode.Steady, GridLight.Mode.Buzz, GridLight.Mode.Dying, GridLight.Mode.Steady, GridLight.Mode.Dead, GridLight.Mode.Buzz };
             int k = 0;
@@ -433,9 +470,8 @@ namespace Ashgrid.EditorTools
         }
 
         /// <summary>Volume global : exposition fixe, brouillard volumétrique, nuit, grain et vignette.</summary>
-        static void Atmosphere(Transform parent)
+        internal static void Atmosphere(Transform parent, string path)
         {
-            const string path = "Assets/Ashgrid/Settings/Volume_Hopital.asset";
             AssetDatabase.DeleteAsset(path);
             var profile = ScriptableObject.CreateInstance<VolumeProfile>();
             AssetDatabase.CreateAsset(profile, path);
@@ -534,6 +570,13 @@ namespace Ashgrid.EditorTools
             trunkBox.openClip = SoundForge.Clip("unlock");
             _ = car;
 
+            // la galerie vers la clinique, au fond de la radiologie (portes alimentées avec elle)
+            var gallery = ExitDoor(t, "Porte_double", new Vector3(32.5f, 0f, 0.2f), 0f, "galerie", 1.6f);
+            gallery.targetScene = "Clinique"; gallery.targetSpawn = "entree";
+            gallery.requiredPower = "radiologie";
+            gallery.noPowerMessage = "Portes automatiques. Sans courant, elles ne bougent pas.";
+            gallery.prompt = "Prendre la galerie vers la clinique Corvane";
+
             // documents
             Doc(t, data, "doc_29_36", new Vector3(5.2f, 1.5f, 14.0f));     // carnet sur le toit de la voiture
             Doc(t, data, "doc_11_9", new Vector3(22.45f, 0.87f, 16.35f));  // registre de garde, à l'accueil
@@ -541,7 +584,28 @@ namespace Ashgrid.EditorTools
             Doc(t, data, "doc_18_6", new Vector3(28.0f, 0.78f, 6.35f));    // note du Dr Lask, en radiologie
         }
 
-        static GameObject Box(Transform parent, string name, Vector3 at, Vector3 size, Material m)
+        /// <summary>
+        /// Une porte du pack qui mène à un autre niveau : elle ne pivote pas, elle change de scène.
+        /// rotY : direction dans laquelle on en sort (0 = vers le nord).
+        /// </summary>
+        internal static SceneExit ExitDoor(Transform parent, string set, Vector3 at, float rotY, string spawnId, float step)
+        {
+            var go = Put(set, parent, at, rotY + 90f, "Sortie : " + spawnId);
+            Object.DestroyImmediate(go.GetComponent<NavMeshObstacle>());
+            Object.DestroyImmediate(go.GetComponent<Door>());
+            var exit = go.AddComponent<SceneExit>();
+            exit.focusPoint = go.transform.Find("Poignee"); exit.range = 1.8f;
+            exit.audioSource = go.GetComponent<AudioSource>();
+            exit.clip = SoundForge.Clip("door");
+            var spawn = new GameObject("Arrivée : " + spawnId);
+            spawn.transform.SetParent(parent);
+            var rot = Quaternion.Euler(0f, rotY, 0f);
+            spawn.transform.SetPositionAndRotation(at + rot * Vector3.forward * step, rot);
+            spawn.AddComponent<SpawnPoint>().id = spawnId;
+            return exit;
+        }
+
+        internal static GameObject Box(Transform parent, string name, Vector3 at, Vector3 size, Material m)
         {
             var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
             go.name = name;
@@ -552,9 +616,9 @@ namespace Ashgrid.EditorTools
             return go;
         }
 
-        static void Item(Transform parent, ItemDefinition item, int count, Vector3 at, Material fallback, string model = null, GameObject prefab = null)
+        internal static Pickup Item(Transform parent, ItemDefinition item, int count, Vector3 at, Material fallback, string model = null, GameObject prefab = null)
         {
-            if (!item) return;
+            if (!item) return null;
             GameObject go;
             if (prefab)
             {
@@ -575,9 +639,10 @@ namespace Ashgrid.EditorTools
             var pk = go.AddComponent<Pickup>();
             pk.item = item; pk.count = count;
             pk.pickupClip = SoundForge.Clip("pickup");
+            return pk;
         }
 
-        static void Doc(Transform parent, DataImporter.Result data, string id, Vector3 at)
+        internal static void Doc(Transform parent, DataImporter.Result data, string id, Vector3 at)
         {
             if (!data.documents.TryGetValue(id, out var doc)) return;
             var paper = Box(parent, "Document : " + doc.title, at + Vector3.up * 0.005f, new Vector3(0.21f, 0.01f, 0.297f),

@@ -25,6 +25,7 @@ MonoBehaviour:
   attackCooldown: 1
   hearing: 1
   staggerPoints: 2
+  heavy: 0
   riseChance: 0.5
   riseHp: 0.45
   lunge: 1.65

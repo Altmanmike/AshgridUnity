@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 675ac6c8de501ed4eae496da7ceba7d3, type: 3}
+  m_Name: clinique_morgue
+  m_EditorClassIdentifier: Ashgrid.Runtime::Ashgrid.DocumentDefinition
+  id: clinique_morgue
+  title: Registre de la morgue
+  text: "MARSH O. \u2014 d\xE9c\xE8s 2 h 40\nWORTH E. \u2014 d\xE9c\xE8s 3 h 17\nPIKE
+    H. \u2014 d\xE9c\xE8s 4 h 05\nREYES T. \u2014 d\xE9c\xE8s 1 h 52\n\nNote : les
+    tiroirs 1, 2 et 4 ont \xE9t\xE9 retrouv\xE9s ouverts. De l'int\xE9rieur.\n\nElle
+    n'y voit plus. Elle entend tout. Marchez."

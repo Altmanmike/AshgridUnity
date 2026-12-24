@@ -107,6 +107,7 @@ namespace Ashgrid.EditorTools
                 db.items.Add(it);
                 byId[it.id] = it;
             }
+            ClinicData.Items(db, byId);
             EditorUtility.SetDirty(db);
             res.items = db;
 
@@ -117,6 +118,7 @@ namespace Ashgrid.EditorTools
                 book.recipes.Add(new RecipeBook.Recipe { a = Get(byId, r.a), b = Get(byId, r.b), result = Get(byId, r.result), message = r.message });
             foreach (var n in d.nearMisses)
                 book.nearMisses.Add(new RecipeBook.NearMiss { a = Get(byId, n.a), b = Get(byId, n.b), message = n.message });
+            ClinicData.Recipes(book, byId);
             EditorUtility.SetDirty(book);
             res.recipes = book;
 
@@ -128,6 +130,8 @@ namespace Ashgrid.EditorTools
                 EditorUtility.SetDirty(doc);
                 res.documents[jd.id] = doc;
             }
+
+            ClinicData.Documents(res);
 
             // héros
             var heroes = new List<HeroDefinition>();
@@ -171,6 +175,8 @@ namespace Ashgrid.EditorTools
                 res.enemies[je.id] = e;
             }
 
+            ClinicData.Enemies(res);
+
             // sons de pas (clips à brancher à la main)
             res.steps = Asset<FootstepBank>(Root + "/SonsDePas.asset");
 
@@ -195,7 +201,7 @@ namespace Ashgrid.EditorTools
             return null;
         }
 
-        static T Asset<T>(string path) where T : ScriptableObject
+        internal static T Asset<T>(string path) where T : ScriptableObject
         {
             var a = AssetDatabase.LoadAssetAtPath<T>(path);
             if (a) return a;

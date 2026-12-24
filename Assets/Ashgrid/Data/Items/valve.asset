@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b82caa2e9195b7a4db9a355c076634a5, type: 3}
+  m_Name: valve
+  m_EditorClassIdentifier: Ashgrid.Runtime::Ashgrid.ItemDefinition
+  id: valve
+  displayName: "Volant mont\xE9"
+  description: "Le volant tient sur son axe. De quoi tourner une vanne gripp\xE9e."
+  maxStack: 1
+  isKey: 1
+  glyph: "\u2732"
+  icon: {fileID: 0}
+  worldPrefab: {fileID: 0}
+  pickupHint: 
+  use: 0
+  useAmount: 0

@@ -29,6 +29,14 @@ namespace Ashgrid
 
         public State Current { get; private set; } = State.Idle;
         public float Hp { get; private set; }
+        public float MaxHp => archetype ? archetype.hp : 1f;
+        /// <summary>Protégé (relais du boss) : les coups n'ont aucun effet.</summary>
+        public bool Shielded { get; set; }
+        /// <summary>Multiplie sa vitesse de poursuite (rage d'un boss).</summary>
+        public float SpeedFactor { get; set; } = 1f;
+        /// <summary>Un coup vient d'être arrêté par la protection.</summary>
+        public event System.Action Blocked;
+        public string DeadFlag => deadFlag;
 
         NavMeshAgent agent;
         Animator anim;
@@ -235,6 +243,7 @@ namespace Ashgrid
                         if (chaseClips != null && chaseClips.Length > 0) Say(chaseClips[Random.Range(0, chaseClips.Length)], 1f);
                     }
                     if (lungeT > 0f) speed = archetype.chase * archetype.lunge;
+                    speed *= SpeedFactor;
                     Go(target, speed);
                     if (dist < archetype.attackRange && coolT <= 0f && player && !player.IsDead) { Enter(State.Attack); struck = false; }
                     else if (Arrived(0.6f) && dist > 2f) Enter(State.Search);
@@ -316,13 +325,14 @@ namespace Ashgrid
         {
             if (Current is State.Dead) return;
             if (Current is State.Dormant) Wake();
+            if (Shielded) { Blocked?.Invoke(); return; }
             Hp -= info.amount;
             if (hurtClips != null && hurtClips.Length > 0) Say(hurtClips[Random.Range(0, hurtClips.Length)], 0.9f);
             Notice();
             if (player) target = player.transform.position;
             lostT = 0f;
             if (Hp <= 0f) { Die(info.part == BodyPart.Head); return; }
-            if (info.kind == DamageKind.Blunt && archetype.staggerPoints < 50f)
+            if (info.kind == DamageKind.Blunt && !archetype.heavy && archetype.staggerPoints < 50f)
             {
                 // pied-de-biche : il chancelle à chaque coup et recule d'un pas
                 staggerPts = 0f;
@@ -333,13 +343,14 @@ namespace Ashgrid
                 SetTrigger(HitId);
                 return;
             }
-            if (archetype.Blind)
+            if (archetype.Blind && !archetype.heavy)
             {
                 Enter(State.Stagger); stateT = 0.35f;   // recul court
             }
             else
             {
                 staggerPts += info.part == BodyPart.Head ? 2f : info.part == BodyPart.Legs ? 1.5f : 1f;
+                if (info.kind == DamageKind.Blunt) staggerPts += 1f;
                 if (staggerPts >= archetype.staggerPoints)
                 {
                     staggerPts = 0f;

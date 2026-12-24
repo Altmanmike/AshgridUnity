@@ -20,6 +20,8 @@ namespace Ashgrid
         [Tooltip("Multiplie le rayon des bruits qu'il entend.")] public float hearing = 1f;
         [Tooltip("Points de recul avant d'être déséquilibré (tête 2, jambes 1,5, corps 1).")]
         public float staggerPoints = 2f;
+        [Tooltip("Boss : un seul coup ne le fait jamais chanceler, il faut accumuler les points de recul.")]
+        public bool heavy;
         [Tooltip("Chance qu'il se relève (sauf tir à la tête).")]
         [Range(0, 1)] public float riseChance = 0f;
         [Tooltip("Part des points de vie quand il se relève.")]
