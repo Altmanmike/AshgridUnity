@@ -35,6 +35,9 @@ namespace Ashgrid
         }
 
         public static bool Loading { get; private set; }
+        /// <summary>Le niveau en cours de chargement, et par où l'on y arrive (vide : une sauvegarde).</summary>
+        public static string Destination { get; private set; }
+        public static string Arrival { get; private set; }
         public static int SaveCount { get; private set; }
 
         static string PathFor(int slot) => Path.Combine(Application.persistentDataPath, $"ashgrid_hopital_{slot}.json");
@@ -122,6 +125,7 @@ namespace Ashgrid
             checkpoint = d;
             Loading = true;
             pending = d;
+            Destination = d.scene; Arrival = d.spawn;
             SceneManager.sceneLoaded -= OnLoaded;
             SceneManager.sceneLoaded += OnLoaded;
             SceneManager.LoadScene(string.IsNullOrEmpty(d.scene) ? SceneManager.GetActiveScene().name : d.scene);

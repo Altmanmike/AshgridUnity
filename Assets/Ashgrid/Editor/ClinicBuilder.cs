@@ -478,8 +478,11 @@ namespace Ashgrid.EditorTools
             Against(Side.North, 12.5f, 11.2f, "heater_B");
             Against(Side.North, 12.5f, 21.2f, "bench", "Banc du couloir");
             HangingSign(t, "plaque_accueil", new Vector3(16.25f, 2.55f, 7.7f), 1.3f, 0.73f);
-            HospitalBuilder.Poster(t, "corvane_logo", new Vector3(14.1f, 2.3f, 17.5f), Vector3.back, 0.9f);
+            HospitalBuilder.Poster(t, "corvane_logo", new Vector3(14.1f, 1.95f, 17.5f), Vector3.back, 0.9f);
             HospitalBuilder.Poster(t, "affiche_corvane", new Vector3(22.5f, 1.7f, 9f), Vector3.left, 0.75f);
+            HospitalBuilder.Poster(t, "affiche_clinique", new Vector3(22.5f, 1.75f, 4.3f), Vector3.left, 0.75f);     // salle d'attente, au-dessus du banc
+            HospitalBuilder.Poster(t, "panneau_etages", new Vector3(28.8f, 1.65f, 12.5f), Vector3.back, 0.8f);       // à côté du monte-charge
+            HospitalBuilder.Poster(t, "plaque_noyaux", new Vector3(18.75f, 1.65f, 17.5f), Vector3.back, 0.9f);       // à droite de la porte aux trois noyaux
             HospitalBuilder.Poster(t, "avis_disparition", new Vector3(10f, 1.6f, 9f), Vector3.right, 0.6f);
 
             // Consultations x 0..10 z 12,5..17,5 : bureau du médecin, table d'examen, point d'eau
@@ -669,9 +672,11 @@ namespace Ashgrid.EditorTools
             Against(Side.North, 12.5f, 23.6f, "heater_B");
             Decal("decal_A", 13f, 11.2f, 20f);
             HospitalBuilder.Poster(t, "affiche_corvane", new Vector3(9f, 1.7f, 10f), Vector3.forward, 0.75f);
+            HospitalBuilder.Poster(t, "affiche_silence", new Vector3(11.2f, 1.7f, 10f), Vector3.forward, 0.75f);     // entre les chambres 2 et 3
 
             // Vestiaire stérile x 12,5..22,5 z 12,5..17,5 : lavage des mains à gauche, casiers et banc à droite
             foreach (float z in new[] { 13.6f, 14.7f, 15.8f }) Against(Side.West, 12.5f, z, "sink", "Lave-mains du bloc");
+            HospitalBuilder.Poster(t, "affiche_mains", new Vector3(12.5f, 1.95f, 14.7f), Vector3.right, 0.65f);      // au-dessus des lave-mains
             foreach (float x in new[] { 18f, 19.3f, 20.6f, 21.8f }) Against(Side.North, 17.5f, x, "locker_A", "Vestiaire");
             var dressBench = At("bench", 20f, 14.9f, 0f, "Banc du vestiaire");
             var gowns = Against(Side.East, 22.5f, 14f, "desk_C", "Chariot de linge");

@@ -228,7 +228,7 @@ Même style de peinture que l'image de référence jointe.
 Hall d'entrée d'une petite clinique abandonnée, la nuit, pendant un orage. Au centre, un comptoir de réception vide face au spectateur, deux chaises renversées derrière, des bancs d'attente de chaque côté, du plâtre tombé au sol. Au fond, une grande double porte ancienne et, devant elle, trois bornes d'acier vides, au sommet hexagonal. Carrelage mural sombre, suspensions industrielles en tôle, une seule allumée. Peinture numérique réaliste, brume légère, bleus froids et une touche d'ambre. Aucun personnage, aucun texte. Tiers inférieur sombre et peu chargé. Format 16:9.
 ```
 
-### 3.2 Écran de fin de la clinique
+### 3.2 Descente en monte-charge, de la clinique vers le sanatorium
 
 Fichier : `fond_fin_clinique.png` · Référence : `fond_fin.png`
 

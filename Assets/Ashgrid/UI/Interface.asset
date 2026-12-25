@@ -32,4 +32,6 @@ MonoBehaviour:
   deathBackground: {fileID: 2800000, guid: 8d19464c45ee2ad4fa129e0de1511899, type: 3}
   endBackground: {fileID: 2800000, guid: 2c30a4ab07c55e94cab017a72294a047, type: 3}
   loading: {fileID: 2800000, guid: 9d0dd53676ceffb4591da11af5188d72, type: 3}
+  loadingClinic: {fileID: 2800000, guid: cd910c9da1873ff46904bffe6f6c1e64, type: 3}
+  loadingDescent: {fileID: 2800000, guid: af7ec4ba5d15d9b4c9839b010c59421d, type: 3}
   logo: {fileID: 2800000, guid: 047a5dbfeff4f03418d84fba7e134807, type: 3}

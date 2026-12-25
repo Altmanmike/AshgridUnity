@@ -32,6 +32,10 @@ namespace Ashgrid
         public Texture2D deathBackground;
         public Texture2D endBackground;
         public Texture2D loading;
+        [Tooltip("Chargement de la clinique.")]
+        public Texture2D loadingClinic;
+        [Tooltip("La descente en monte-charge, de la clinique vers le sanatorium.")]
+        public Texture2D loadingDescent;
         public Texture2D logo;
     }
 }

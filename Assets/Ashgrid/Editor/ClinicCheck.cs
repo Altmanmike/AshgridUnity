@@ -231,7 +231,7 @@ namespace Ashgrid.EditorTools
         /// <summary>Les écrans tels que le joueur les voit : carte de chaque étage, malle, inventaire (clinique_ecran_*.png).</summary>
         static bool Screens(GameManager gm, Player p)
         {
-            var names = new[] { "carte", "malle", "inventaire" };
+            var names = new[] { "carte", "malle", "inventaire", "vers_clinique", "vers_sanatorium" };
             if (HudGui.Shot)
             {
                 if (!HudGui.ShotDone) { if (--shotWait >= 0) return false; Check(false, "écran jamais dessiné"); return true; }
@@ -239,12 +239,13 @@ namespace Ashgrid.EditorTools
                 var img = new Texture2D(rt.width, rt.height, TextureFormat.RGB24, false);
                 img.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0); img.Apply(); RenderTexture.active = old;
                 File.WriteAllBytes($"{Out}/clinique_ecran_{names[screenStep]}.png", img.EncodeToPNG());
-                HudGui.Shot = null; Object.FindAnyObjectByType<HudGui>().CloseScreen();
+                HudGui.Shot = null; Travelling(false, null, null); Object.FindAnyObjectByType<HudGui>().CloseScreen();
                 report.AppendLine($"[info] écran photographié : {names[screenStep]}");
                 if (++screenStep >= names.Length) return true;
             }
             var heal = gm.items.Get("heal");
             if (screenStep == 0) { p.Teleport(new Vector3(16.25f, 0f, 5f), 0f); Physics.SyncTransforms(); gm.OpenMap(); }
+            else if (screenStep >= 3) Travelling(true, screenStep == 3 ? "Clinique" : "Sanatorium", screenStep == 3 ? "entree" : "tunnel");
             else
             {
                 p.Health.SetHp(p.Health.MaxHp);
@@ -257,6 +258,12 @@ namespace Ashgrid.EditorTools
             return false;
         }
         static int shotWait;
+
+        /// <summary>Fait croire qu'un niveau se charge, pour voir l'écran qui s'affiche alors.</summary>
+        static void Travelling(bool on, string scene, string spawn)
+        {
+            foreach (var (name, value) in new (string, object)[] { ("Loading", on), ("Destination", scene), ("Arrival", spawn) }) typeof(SaveSystem).GetProperty(name).GetSetMethod(true).Invoke(null, new[] { value });
+        }
 
         /// <summary>La carte : chaque objet et chaque énigme dans une pièce, les pièces vues se colorent, la carte murale montre le reste.</summary>
         static void Map(GameManager gm, Player p)
@@ -741,6 +748,27 @@ namespace Ashgrid.EditorTools
             cam.transform.position = from; cam.transform.LookAt(to);
             File.WriteAllBytes($"{Out}/clinique_{name}.png", PackPreview.Grab(cam, 960, 540).EncodeToPNG());
             Object.DestroyImmediate(cam.gameObject);
+        }
+
+        /// <summary>Chaque affiche de la clinique, de face et de biais avec ce qui l'entoure (clinique_affiche_*.png).</summary>
+        public static void PostersBatch()
+        {
+            try
+            {
+                ShaderUtil.allowAsyncCompilation = false;
+                Directory.CreateDirectory(Out);
+                EditorSceneManager.OpenScene(ClinicBuilder.ScenePath, OpenSceneMode.Single);
+                foreach (var c in Object.FindObjectsByType<Camera>()) c.enabled = false;
+                foreach (var r in Object.FindObjectsByType<MeshRenderer>().Where(r => r.name.StartsWith("Affiche : ")))
+                {
+                    string n = r.name.Substring("Affiche : ".Length) + (r.transform.position.y > 3f ? "_etage" : r.transform.position.y < 0f ? "_sous_sol" : "");
+                    var at = r.transform.position; var back = -r.transform.forward;
+                    LitPhoto("affiche_" + n + "_1", at + back * 1.2f, at);
+                    LitPhoto("affiche_" + n + "_2", at + back * 2f + r.transform.right * 1.1f, at + Vector3.down * 0.3f);
+                }
+                EditorApplication.Exit(0);
+            }
+            catch (System.Exception e) { Debug.LogException(e); EditorApplication.Exit(1); }
         }
 
         /// <summary>Chaque pièce, vue de deux coins opposés, avec un éclairage d'appoint : pour juger le mobilier, pas l'ambiance.</summary>

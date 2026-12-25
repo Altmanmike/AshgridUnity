@@ -998,7 +998,10 @@ namespace Ashgrid
 
         void LoadingScreen(float w, float h)
         {
-            Cover(art ? art.loading : null);
+            var view = art ? art.loading : null;
+            if (art && SaveSystem.Destination == "Clinique" && art.loadingClinic) view = art.loadingClinic;
+            else if (art && SaveSystem.Arrival == "tunnel" && art.loadingDescent) view = art.loadingDescent;
+            Cover(view);
             GUI.DrawTexture(new Rect(0, h * 0.6f, w, h * 0.4f), gradientUp);
             Write(new Rect(0, h * 0.86f, w, 30f), Spaced(Loc.T("CHARGEMENT…")), new GUIStyle(label) { alignment = TextAnchor.MiddleCenter, normal = { textColor = new Color(0.6f, 0.72f, 0.75f) } });
         }

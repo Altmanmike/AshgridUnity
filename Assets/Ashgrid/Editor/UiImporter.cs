@@ -30,10 +30,11 @@ namespace Ashgrid.EditorTools
             {
                 string path = $"{Posters}/{name}{ext}";
                 if (AssetImporter.GetAtPath(path) is not TextureImporter ti) continue;
-                if (ti.textureType != TextureImporterType.Default || !ti.mipmapEnabled || !ti.sRGBTexture || ti.maxTextureSize != 2048)
+                if (ti.textureType != TextureImporterType.Default || !ti.mipmapEnabled || !ti.sRGBTexture || ti.maxTextureSize != 2048 || ti.npotScale != TextureImporterNPOTScale.None)
                 {
                     ti.textureType = TextureImporterType.Default; ti.mipmapEnabled = true; ti.sRGBTexture = true;
                     ti.maxTextureSize = 2048; ti.wrapMode = TextureWrapMode.Clamp;
+                    ti.npotScale = TextureImporterNPOTScale.None;   // sinon une affiche 3:4 devient carrée
                     ti.SaveAndReimport();
                 }
                 return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
@@ -66,6 +67,8 @@ namespace Ashgrid.EditorTools
             art.deathBackground = Load($"{Screens}/fond_mort.png");
             art.endBackground = Load($"{Screens}/fond_fin.png");
             art.loading = Load($"{Screens}/chargement.png");
+            art.loadingClinic = Load($"{Screens}/chargement_clinique.png");
+            art.loadingDescent = Load($"{Screens}/fond_fin_clinique.png");
             art.logo = Load($"{Screens}/logo_alpha.png");
             EditorUtility.SetDirty(art);
             return art;
