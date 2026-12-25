@@ -101,6 +101,39 @@ namespace Ashgrid
             return k;
         }
 
+        /// <summary>L'ordre du tri : armes, munitions, soins, piles, matériaux, puis objets d'énigme.</summary>
+        static int Rank(ItemDefinition it) => it.isKey && it.use == ItemUse.None ? 5 : it.use switch
+        {
+            ItemUse.Weapon => 0, ItemUse.Ammo => 1, ItemUse.Heal => 2, ItemUse.Battery => 3, _ => it.maxStack == 1 && !it.isKey ? 0 : 4,
+        };
+
+        /// <summary>Regroupe les piles d'un même objet, range par genre puis par nom, et laisse les cases vides à la fin.</summary>
+        public void Sort()
+        {
+            var all = new List<ItemStack>();
+            foreach (var s in Stacks())
+            {
+                int left = s.count;
+                for (int i = 0; i < all.Count && left > 0; i++)
+                {
+                    if (all[i].item != s.item) continue;
+                    int k = Mathf.Min(left, Mathf.Max(0, s.item.maxStack - all[i].count));
+                    all[i] = new ItemStack(s.item, all[i].count + k);
+                    left -= k;
+                }
+                if (left > 0) all.Add(new ItemStack(s.item, left));
+            }
+            all.Sort((a, b) =>
+            {
+                int d = Rank(a.item).CompareTo(Rank(b.item));
+                if (d == 0) d = string.Compare(Loc.T(a.item.displayName), Loc.T(b.item.displayName), StringComparison.CurrentCultureIgnoreCase);
+                if (d == 0) d = string.CompareOrdinal(a.item.id, b.item.id);
+                return d != 0 ? d : b.count.CompareTo(a.count);   // la pile la plus pleine d'abord
+            });
+            for (int i = 0; i < slots.Length; i++) slots[i] = i < all.Count ? all[i] : default;
+            Changed?.Invoke();
+        }
+
         public void Clear()
         {
             for (int i = 0; i < slots.Length; i++) slots[i] = default;

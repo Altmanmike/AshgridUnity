@@ -90,7 +90,7 @@ namespace Ashgrid
         Player player;
         GameTuning tune;
         float cool, reloadT, flashT, knifeT, swapT;
-        bool swingStruck, pumped = true, stopLoading, aimHeld;
+        bool swingStruck, pumped = true;
         Vector3 swingDir;
         static readonly RaycastHit[] meleeHits = new RaycastHit[16];
 
@@ -174,10 +174,6 @@ namespace Ashgrid
             SwingUpdate();
 
             var input = player.Input;
-            bool aimPressed = input.Aim && !aimHeld;
-            aimHeld = input.Aim;
-            // viser ou tirer interrompt le chargement du fusil : la cartouche en cours est la dernière
-            if (Shotgun && Reloading && !ui && (aimPressed || input.FirePressed)) stopLoading = true;
             bool busy = ui || player.IsDead || Reloading || knifeT > 0f || (player.Motor && player.Motor.Stun > 0f);
             Aiming = !busy && HasGun && (input.Aim || ForceAim);
 
@@ -390,7 +386,7 @@ namespace Ashgrid
         {
             if (Reloading || Loaded >= Capacity) return;
             if (Reserve <= 0) { Play(dryClip, 0.5f); GameManager.Instance?.Say(Shotgun ? "Aucune cartouche dans l'inventaire." : "Aucune balle dans l'inventaire.", 2.5f); return; }
-            if (Shotgun) { stopLoading = false; reloadT = ShellTime; PlayShell(); return; }   // on peut marcher en chargeant
+            if (Shotgun) { reloadT = ShellTime; PlayShell(); return; }   // on peut marcher en chargeant
             reloadT = tune ? tune.reloadTime : 1.7f;
             if (player.Motor) player.Motor.Stun = reloadT * 0.6f;
             if (player.Animator) player.Animator.TrySetTrigger(ReloadId);
@@ -401,9 +397,9 @@ namespace Ashgrid
         {
             if (Shotgun)
             {
-                // une cartouche à la fois, jusqu'au tube plein ou jusqu'à ce qu'on vise
+                // une cartouche à la fois, jusqu'au tube plein (ou jusqu'à la dernière cartouche du sac) : rien ne l'interrompt
                 if (Reserve > 0 && Shells < Capacity) { player.Inventory.Take(shellItem, 1); Shells++; }
-                if (!stopLoading && Reserve > 0 && Shells < Capacity) { reloadT = ShellTime; PlayShell(); }
+                if (Reserve > 0 && Shells < Capacity) { reloadT = ShellTime; PlayShell(); }
                 else { reloadT = 0f; cool = 0.35f; Play(pumpClip, 0.7f); }
                 return;
             }

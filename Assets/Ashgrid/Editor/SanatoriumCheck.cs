@@ -72,6 +72,8 @@ namespace Ashgrid.EditorTools
                     Check((p.transform.position - new Vector3(7.6f, Down, 8.75f)).magnitude < 1.5f, "le héros commence dans le tunnel, au pied du monte-charge");
                     Check(All<SpawnPoint>().Any(s => s.id == "tunnel"), "l'arrivée depuis la clinique existe");
                     foreach (var o in All<NavMeshObstacle>()) o.enabled = false;
+                    var doors = DoorCheck.Problems(out int swung);
+                    Check(doors.Count == 0 && swung > 0, $"{swung} portes poussées des deux côtés s'ouvrent vers l'avant{string.Concat(doors.Select(x => "\n  " + x))}");
                     p.Inventory.Bag.Clear();
                     gm.LevelEnded += (_, _) => ended = true;
                     wait = Time.time + 0.4f;

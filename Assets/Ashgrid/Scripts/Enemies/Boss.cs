@@ -97,7 +97,7 @@ namespace Ashgrid
             var p = gm ? gm.Player : null;
             if (Defeated || !p) return;
             Relays();
-            bool inside = !p.IsDead && InArena(p.transform.position + Vector3.up);
+            bool inside = !p.IsDead && InArena(p.transform.position + Vector3.up, Active == this ? Leeway : 0f);
             if (inside && brain.Current == EnemyBrain.State.Dormant && (string.IsNullOrEmpty(wakeFlag) || gm.Flags.Has(wakeFlag))) brain.Wake();
             bool fighting = brain.Current is not (EnemyBrain.State.Dormant or EnemyBrain.State.Dead);
             if (fighting && inside) { Active = this; Seal(true); }
@@ -113,7 +113,15 @@ namespace Ashgrid
             }
         }
 
-        public bool InArena(Vector3 point) => arena.Contains(arena.center + Quaternion.Euler(0f, -arenaYaw, 0f) * (point - arena.center));
+        /// <summary>Combat engagé, un coup qui repousse le héros jusqu'à la porte ne l'interrompt pas (l'arène commence 1,45 m après elle).</summary>
+        const float Leeway = 1.4f;
+
+        public bool InArena(Vector3 point, float leeway = 0f)
+        {
+            var b = arena;
+            b.Expand(new Vector3(leeway * 2f, 0f, leeway * 2f));
+            return b.Contains(b.center + Quaternion.Euler(0f, -arenaYaw, 0f) * (point - b.center));
+        }
 
         void Relays()
         {

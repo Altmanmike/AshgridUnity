@@ -489,6 +489,7 @@ namespace Ashgrid.EditorTools
             Portal(FromWing(55f, 8.75f), WingAngle / 2f);
             SanaSafeRoom(side);
             PlayGround(data);
+            LifeGround();
         }
 
         static void FillSanaUpper(DataImporter.Result data)
@@ -512,6 +513,7 @@ namespace Ashgrid.EditorTools
                     foreach (float dx in new[] { -0.6f, 0.6f }) { At("s_painted_wooden_chair_01", x + dx, z + 1.35f, 0f, "Chaise"); At("s_painted_wooden_chair_01", x + dx, z - 1.35f, 180f, "Chaise"); }
                 }
             PlayUpper(data);
+            LifeUpper();
         }
 
         static void FillSanaBasement(DataImporter.Result data)
@@ -537,6 +539,7 @@ namespace Ashgrid.EditorTools
             foreach (var (z, r) in new[] { (1.9f, 0f), (5.7f, 6f) }) { var d = At("s_draps", 57.5f, z, r, "Draps qui sèchent"); d.transform.localScale = new Vector3(0.84f, 1f, 1f); d.transform.position = new Vector3(57.5f, 0f, z); }
             _ = slab;
             PlayBasement(data);
+            LifeBasement();
         }
 
         static void FillSanaWing(DataImporter.Result data)
@@ -552,6 +555,7 @@ namespace Ashgrid.EditorTools
             HospitalBuilder.Box(t, "Parapet", new Vector3(11.25f, 0.45f, 5.06f), new Vector3(22.5f, 0.9f, 0.12f), Wood);
             for (float x = 0.1f; x < 23f; x += 2.8f) HospitalBuilder.Box(t, "Poteau", new Vector3(x, 1.875f, 5.06f), new Vector3(0.18f, 3.75f, 0.18f), Wood);
             PlayWing(data);
+            LifeWing();
         }
     }
 }

@@ -64,6 +64,24 @@ namespace Ashgrid
         /// <summary>Quelque chose la retient encore : clé, courant, énigme (pour la carte).</summary>
         public bool Held => !IsOpen && (!Unlocked || !FlagsOk || !string.IsNullOrEmpty(requiredPower) && !PowerGrid.IsOn(requiredPower));
 
+        /// <summary>
+        /// Une porte battante s'ouvre toujours devant celui qui la pousse : +1 ou -1 selon le côté où se trouve ce point.
+        /// À demander porte fermée.
+        /// </summary>
+        public float SideFrom(Vector3 from)
+        {
+            var rs = leaf.GetComponentsInChildren<Renderer>();
+            if (rs.Length == 0) return 1f;
+            var b = rs[0].bounds;
+            foreach (var r in rs) b.Encapsulate(r.bounds);
+            var push = Vector3.Cross(leaf.up, b.center - leaf.position) * Mathf.Sign(amount);   // où part le battant dans le sens normal
+            var away = b.center - from;
+            push.y = away.y = 0f;
+            return Vector3.Dot(push, away) >= 0f ? 1f : -1f;
+        }
+
+        float side = 1f;
+        string sideFlag;
         string unlockFlag, openFlag;
         Vector3 closedPos;
         Quaternion closedRot, closedRotB;
@@ -78,6 +96,7 @@ namespace Ashgrid
             if (leafB) closedRotB = leafB.localRotation;
             unlockFlag = PersistentId.For(this, "deverrouille:", saveId);
             openFlag = PersistentId.For(this, "ouvert:", saveId);
+            sideFlag = PersistentId.For(this, "sens:", saveId);
             obstacle = GetComponentInChildren<UnityEngine.AI.NavMeshObstacle>();
             IsOpen = startsOpen;
             t = IsOpen ? 1f : 0f;
@@ -101,7 +120,7 @@ namespace Ashgrid
                 { Play(unlockClip); SetOpen(true); }
                 return;
             }
-            if (GM.Flags.Has(openFlag)) { IsOpen = true; t = 1f; Pose(); }
+            if (GM.Flags.Has(openFlag)) { IsOpen = true; t = 1f; side = GM.Flags.Has(sideFlag) ? -1f : 1f; Pose(); }
         }
 
         public override string Prompt =>
@@ -129,6 +148,12 @@ namespace Ashgrid
         {
             if (open == IsOpen) return;
             IsOpen = open;
+            // déjà entrouverte, elle garde son sens
+            if (open && t <= 0.001f && motion == Motion.Swing && GM && GM.Player)
+            {
+                side = SideFrom(GM.Player.transform.position);
+                GM.Flags.Set(sideFlag, side < 0f);
+            }
             Play(open ? openClip : closeClip);
             Noise.Emit(transform.position, noise, gameObject);
             if (GM) GM.Flags.Set(openFlag, open);
@@ -148,8 +173,8 @@ namespace Ashgrid
             switch (motion)
             {
                 case Motion.Swing:
-                    leaf.localRotation = closedRot * Quaternion.Euler(0f, amount * e, 0f);
-                    if (leafB) leafB.localRotation = closedRotB * Quaternion.Euler(0f, -amount * e, 0f);
+                    leaf.localRotation = closedRot * Quaternion.Euler(0f, side * amount * e, 0f);
+                    if (leafB) leafB.localRotation = closedRotB * Quaternion.Euler(0f, -side * amount * e, 0f);
                     break;
                 case Motion.Slide: leaf.localPosition = closedPos + slideAxis.normalized * (amount * e); break;
                 case Motion.Lift: leaf.localPosition = closedPos + Vector3.up * (amount * e); break;

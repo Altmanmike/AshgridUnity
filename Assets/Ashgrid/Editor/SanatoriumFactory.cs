@@ -18,16 +18,18 @@ namespace Ashgrid.EditorTools
         const string Dir = "Assets/Ashgrid/Decor/Sanatorium", Tex = Dir + "/Textures", Out = PrefabFactory.Out + "/Sanatorium";
 
         /// <summary>Taille corrigée des modèles dont l'échelle est fausse à la source.</summary>
-        static readonly Dictionary<string, float> Scale = new() { { "s_steel_frame_shelves_01", 0.1f }, { "s_WoodenChair_01", 0.9f } };
+        static readonly Dictionary<string, float> Scale = new() { { "s_steel_frame_shelves_01", 0.1f }, { "s_WoodenChair_01", 0.9f }, { "s_wooden_stool_02", 2.4f } };
         /// <summary>Petits objets et cadres : on ne s'y cogne pas.</summary>
         static readonly HashSet<string> Soft = new()
         {
             "s_brass_candleholders", "s_brass_pot_01", "s_chemistry_set", "s_fancy_picture_frame_01", "s_industrial_wall_lamp", "s_mantel_clock_01", "s_pot_enamel_01",
             "s_potted_plant_04", "s_vintage_oil_lamp", "s_vintage_telephone_wall_clock", "s_wall_clock", "s_wicker_basket_01", "s_hanging_industrial_lamp", "s_vintage_radio_transceiver",
             "s_etuve_porte", "s_cordon", "s_levier", "s_fenetre_battant", "s_coiffe", "s_draps", "s_negatoscope", "s_cloche", "s_sapin", "s_conduite",
+            "s_serviettes", "s_pateres", "s_caillebotis", "s_linge", "s_ornate_mirror_01", "s_jug_01", "s_wooden_bowl_01", "s_ceramic_vase_01", "s_chess_set", "s_tea_set_01", "s_brass_pan_01",
+            "s_brass_pot_02", "s_wooden_cutting_board", "s_book_encyclopedia_set_01", "s_vintage_microscope", "s_marble_bust_01", "s_wooden_broom", "s_rusted_spade_01", "s_vintage_crutches_01",
         };
 
-        public static void EnsureBuilt() { if (!AssetDatabase.LoadAssetAtPath<GameObject>($"{Out}/lampe_sana.prefab")) Build(); }
+        public static void EnsureBuilt() { if (!AssetDatabase.LoadAssetAtPath<GameObject>($"{Out}/s_paravent.prefab")) Build(); }
 
         public static void Batch()
         {

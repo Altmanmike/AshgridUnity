@@ -1649,6 +1649,14 @@ fr: Les murs aussi ont des poumons : les conduites de vapeur s'auscultent.
 en: Walls have lungs too: you can listen to the steam pipes.
 es: Las paredes también tienen pulmones: las tuberías de vapor se pueden auscultar.
 
+fr: Trier (T)
+en: Sort (T)
+es: Ordenar (T)
+
+fr: Trier
+en: Sort
+es: Ordenar
+
 # --- Objets ---
 
 fr: Alcool à 90°

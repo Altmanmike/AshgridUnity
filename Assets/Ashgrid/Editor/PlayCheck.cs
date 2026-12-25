@@ -198,7 +198,9 @@ namespace Ashgrid.EditorTools
                 bool ok = FusePanel(gm, p) & stanceOk;
                 var stuck = ClinicCheck.GlassLeft();
                 report.AppendLine($"[Portes] vitres figées : {(stuck.Count == 0 ? "aucune" : string.Join(", ", stuck))}");
-                if (stuck.Count > 0 || husk && husk.Feigning == husk.Blood && husk.Current == EnemyBrain.State.Dead) ok = false;
+                var doors = DoorCheck.Problems(out int swung);
+                report.AppendLine($"[Portes] {swung} battantes poussées des deux côtés : {(doors.Count == 0 ? "toutes s'ouvrent vers l'avant (ok)" : "\n  " + string.Join("\n  ", doors))}");
+                if (stuck.Count > 0 || doors.Count > 0 || husk && husk.Feigning == husk.Blood && husk.Current == EnemyBrain.State.Dead) ok = false;
                 Finish(ok ? 0 : 4, ok ? "terminé" : "ÉCHEC : voir [Repos], [Visée], [Tableau], [Portes] ou [Sang]");
             }
         }

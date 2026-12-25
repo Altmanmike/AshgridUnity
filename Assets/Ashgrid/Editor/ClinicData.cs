@@ -124,9 +124,9 @@ namespace Ashgrid.EditorTools
 
             // 3. protégé par deux relais
             var c = Boss("boss_surgeon", "Dr Vane, le Chirurgien");
-            c.hp = 280f; c.speed = 1.2f; c.chase = 2.4f; c.sight = 18f; c.sightLit = 24f; c.fieldOfView = 180f;
+            c.hp = 280f; c.speed = 1.2f; c.chase = 2f; c.sight = 18f; c.sightLit = 24f; c.fieldOfView = 180f;
             c.damage = 28f; c.attackRange = 1.9f; c.attackCooldown = 1.6f; c.staggerPoints = 8f;
-            c.lunge = 1.5f; c.lungeRange = 5f; c.surge = 0.15f; c.screech = 1f;
+            c.lunge = 1.3f; c.lungeRange = 5f; c.surge = 0.15f; c.screech = 1f;   // plus lent que le héros qui marche (2,3) : on tourne autour
         }
     }
 }

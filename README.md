@@ -47,7 +47,7 @@ Le jeu est en français, en anglais et en espagnol. La langue se choisit sur l'�
 ## Crédits
 
 - Décor : « HE - Abandoned Hospital v.2 », Artur G. (Asset Store, non inclus)
-- Sanatorium : plan d'après celui de [Romanäs](https://commons.wikimedia.org/wiki/Category:Roman%C3%A4s_sanatorium) (Suède, domaine public) ; 43 meubles et 18 matières de [Poly Haven](https://polyhaven.com), licence CC0 ; chaudières, étuve, fourneau, baignoires, fenêtres et escalier faits pour le jeu
+- Sanatorium : plan d'après celui de [Romanäs](https://commons.wikimedia.org/wiki/Category:Roman%C3%A4s_sanatorium) (Suède, domaine public) ; 72 meubles et objets et 18 matières de [Poly Haven](https://polyhaven.com), licence CC0 ; chaudières, étuve, fourneau, baignoires, paravents, linge, fenêtres et escalier faits pour le jeu
 - Pied-de-biche : « Crowbar 01 », [Poly Haven](https://polyhaven.com), licence CC0
 - Fusil à pompe : d'après « [Shotgun](https://opengameart.org/content/shotgun-1) », par MikeMoon, licence CC0 ; bois « walnut_veneer », Poly Haven, licence CC0
 - Pistolet, pince, tournevis et rouleaux : « service_pistol », « pliers », « screwdriver » et « medical_tape », Poly Haven, licence CC0

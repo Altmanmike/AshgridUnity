@@ -49,7 +49,7 @@ namespace Ashgrid.EditorTools
 
         static void Tick()
         {
-            if (deadline <= 0f) deadline = (float)EditorApplication.timeSinceStartup + 100f;
+            if (deadline <= 0f) deadline = (float)EditorApplication.timeSinceStartup + 120f;
             if (EditorApplication.timeSinceStartup > deadline) { Check(false, $"délai dépassé à l'étape {step}"); Finish(); return; }
             var gm = GameManager.Instance;
             if (!EditorApplication.isPlaying || !gm || !gm.Player || Time.frameCount < 10 || Time.time < wait) return;
@@ -88,6 +88,8 @@ namespace Ashgrid.EditorTools
                     p.Health.Hurt += amount => specialHp += amount;
                     p.Inventory.Bag.Clear();
                     Reach();
+                    var doors = DoorCheck.Problems(out int swung);
+                    Check(doors.Count == 0 && swung > 0, $"{swung} portes poussées des deux côtés s'ouvrent vers l'avant{string.Concat(doors.Select(x => "\n  " + x))}");
                     var lift = Object.FindObjectsByType<Lift>().First(l => l.here == 1);
                     lift.Go(2); Check(Mathf.Abs(p.transform.position.y - Up) < 1f, "le monte-charge monte à l'étage");
                     lift.Go(0); Check(Mathf.Abs(p.transform.position.y - Down) < 1f, "le monte-charge descend au sous-sol");
@@ -159,6 +161,7 @@ namespace Ashgrid.EditorTools
                     Enter(p, new Vector3(15.6f, Up, 19.4f));
                     break;
                 case 6:
+                    if (!Circle("Le Chirurgien", p)) { step = 6; break; }
                     var vane = Find<EnemyBrain>("Le Chirurgien");
                     float hp = vane.Hp;
                     Hit(vane, 50f);
@@ -204,6 +207,14 @@ namespace Ashgrid.EditorTools
             hud.ClickSlot(bag, 0, box, 12.2f);
             Check(bag[0].IsEmpty && !box[0].IsEmpty, "sac : un double clic range l'objet");
             box.Clear(); bag.Clear();
+            // le tri : armes, munitions, soins, matériaux, énigmes ; les petits tas se regroupent, rien ne se perd
+            foreach (var (id, n) in new[] { ("fuse", 1), ("ammo", 5), ("alcohol", 1), ("pistol", 1), ("heal", 1), ("shell", 3), ("bandage", 1) }) bag.Add(gm.items.Get(id), n);
+            bag.RemoveAt(2, 1); bag.Add(gm.items.Get("battery"), 1);
+            int had = bag.Stacks().Sum(s => s.count);
+            bag.Sort();
+            var order = bag.Stacks().Select(s => s.item.id).ToArray();
+            Check(bag.Stacks().Sum(s => s.count) == had && order[0] == "pistol" && order[^1] == "fuse" && System.Array.IndexOf(order, "ammo") < System.Array.IndexOf(order, "heal") && !bag[order.Length - 1].IsEmpty, $"tri de l'inventaire : {string.Join(", ", order)}");
+            bag.Clear();
             hud.CloseScreen();
         }
 
@@ -543,6 +554,48 @@ namespace Ashgrid.EditorTools
             if (blasts == 2) Check(e.Current == EnemyBrain.State.Stagger, $"{name} chancelle au deuxième coup de près (état {e.Current})");
             wait = Time.time + 0.2f;
             return false;
+        }
+
+        static float circleAt = -1f, circleLast, circleClose, circleOpen, circleMin = 99f, circleHp;
+        static int circleHits, circleFrames;
+        static float circleWalked, circleStuck, circleSide = 1f;
+        static Vector3 circlePos;
+
+        /// <summary>Le héros marche en rond autour du boss, sans courir ni tirer, comme un joueur : le boss ne doit pas rester collé à lui.</summary>
+        static bool Circle(string name, Player p)
+        {
+            const float lasts = 12f, radius = 2.7f, walk = 2.3f;
+            var e = Find<EnemyBrain>(name);
+            if (e.Current is EnemyBrain.State.Dormant or EnemyBrain.State.Rising) { if (circleAt < 0f) e.Wake(); circleAt = -2f; return false; }
+            if (circleAt < 0f) { circleAt = circleLast = Time.time; circleHp = specialHp = 0f; circlePos = p.transform.position; return false; }
+            float dt = Time.time - circleLast; circleLast = Time.time;
+            if (dt <= 0f) return false;
+            var off = p.transform.position - e.transform.position; off.y = 0f;
+            float d = off.magnitude;
+            var way = Vector3.Cross(Vector3.up, off.normalized) * circleSide + off.normalized * Mathf.Clamp((radius - d) * 1.5f, -1f, 1f);
+            if (p.Motor.Stun <= 0f)
+            {
+                var was = p.transform.position;
+                p.GetComponent<CharacterController>().Move(way.normalized * (walk * dt));
+                // arrêté par un mur ou un meuble : il repart dans l'autre sens
+                circleStuck = Vector3.Distance(p.transform.position, was) < walk * dt * 0.4f ? circleStuck + dt : 0f;
+                if (circleStuck > 0.25f) { circleSide = -circleSide; circleStuck = 0f; }
+            }
+            circleMin = Mathf.Min(circleMin, d);
+            if (d < 1.2f) circleClose += dt;
+            if (e.Resting || Vector3.Angle(e.transform.forward, off) > 60f) circleOpen += dt;   // le moment de tirer
+            if (specialHp > circleHp)
+            {
+                circleHits++;
+                report.AppendLine($"[info] {name} : coup de {specialHp - circleHp:0} à {Time.time - circleAt:0.0} s ({e.Current}, {d:0.0} m, {Vector3.Angle(e.transform.forward, off):0}°, héros en {p.transform.position})");
+                circleHp = specialHp;
+            }
+            circleWalked += Vector3.Distance(p.transform.position, circlePos); circlePos = p.transform.position; circleFrames++;
+            if (Time.time - circleAt < lasts) return false;
+            report.AppendLine($"[info] {name} : {circleWalked:0.0} m marchés, {circleFrames} images");
+            Check(circleClose < 1.5f, $"{name} : ne colle pas au héros qui tourne autour ({circleClose:0.0} s à moins de 1,2 m sur {lasts:0}, au plus près {circleMin:0.0} m)");
+            Check(circleOpen > 3f && circleHits <= 3, $"{name} : {circleOpen:0.0} s pour lui tirer dessus sans risque, {circleHits} coup(s) reçu(s)");
+            return true;
         }
 
         static bool charged, aimed;

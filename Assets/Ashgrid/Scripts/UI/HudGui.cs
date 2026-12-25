@@ -658,6 +658,7 @@ namespace Ashgrid
                 Write(new Rect(tx, top - 8f, storeW, 26f), Loc.T(other.displayName).ToUpperInvariant(), new GUIStyle(title) { fontSize = 15 });
                 int used = 0; for (int i = 0; i < other.Capacity; i++) if (!other[i].IsEmpty) used++;
                 Write(new Rect(tx, top + 14f, storeW, 22f), Loc.F("{0} / {1} places", used, other.Capacity), small);
+                if (Button(new Rect(x + storeW - 90f, top + 14f, 90f, 28f), "Trier", used > 1)) SortBag(other);
                 SlotGrid(other, new Rect(x, top + 50f, storeW, h * 0.7f), 4, 70f, 6f, false);
                 x += storeW + 40f;
             }
@@ -681,6 +682,7 @@ namespace Ashgrid
 
             // sac
             Write(new Rect(x, top - 6f, gridW, 30f), "INVENTAIRE", new GUIStyle(title) { fontSize = 15 });
+            if (Button(new Rect(x + gridW - 110f, top - 8f, 110f, 30f), "Trier (T)")) SortBag(inv);
             var gridRect = new Rect(x, top + 30f, gridW, Mathf.CeilToInt(inv.Capacity / 4f) * (cell + gap) - gap);
             SlotGrid(inv, gridRect, 4, cell, gap, true, other);
             float y = gridRect.yMax + 16f;
@@ -715,9 +717,17 @@ namespace Ashgrid
             var e = Event.current;
             if (e.type == EventType.KeyDown)
             {
-                if (e.keyCode == KeyCode.C && has) { StartCombine(); e.Use(); }
+                if (e.keyCode == KeyCode.T) { SortBag(inv); e.Use(); }
+                else if (e.keyCode == KeyCode.C && has) { StartCombine(); e.Use(); }
                 else if (e.keyCode == KeyCode.X && other != null && (has || take)) { Transfer(other); e.Use(); }
             }
+        }
+
+        /// <summary>Range les cases ; plus rien n'est choisi, puisque les objets ont changé de place.</summary>
+        void SortBag(ItemContainer c)
+        {
+            c.Sort();
+            selected = stored = combineFrom = clickedSlot = -1; detail = null;
         }
 
         void StartCombine()

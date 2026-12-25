@@ -22,6 +22,14 @@ namespace Ashgrid
         /// <summary>Bloque le déplacement (rechargement, soin, coup reçu).</summary>
         public float Stun { get; set; }
 
+        Vector3 knock;
+        /// <summary>Un coup lourd le repousse (environ speed² / 18 mètres), même étourdi.</summary>
+        public void Knock(Vector3 away, float speed)
+        {
+            away.y = 0f;
+            if (away.sqrMagnitude > 1e-4f) knock = away.normalized * speed;
+        }
+
         void Awake()
         {
             cc = GetComponent<CharacterController>();
@@ -51,7 +59,8 @@ namespace Ashgrid
                 transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(face), turnSpeed * Time.deltaTime);
 
             vertical = cc.isGrounded ? -2f : vertical + gravity * Time.deltaTime;
-            cc.Move((velocity + Vector3.up * vertical) * Time.deltaTime);
+            knock = Vector3.MoveTowards(knock, Vector3.zero, 9f * Time.deltaTime);
+            cc.Move((velocity + knock + Vector3.up * vertical) * Time.deltaTime);
             Speed = new Vector3(cc.velocity.x, 0f, cc.velocity.z).magnitude;
 
             if (player.Animator)

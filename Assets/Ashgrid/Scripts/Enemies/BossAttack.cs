@@ -25,8 +25,8 @@ namespace Ashgrid
         // bond
         const float LeapTime = 0.55f, LeapHeight = 1.2f, LeapWindup = 0.6f, LeapRadius = 1.7f, LoudNoise = 6f;
         // décharge : un cône devant lui
-        public const float ArcRange = 7f, ArcHalfAngle = 38f;
-        const float ArcWindup = 1.5f, ArcLock = 0.55f, ArcTime = 0.3f;
+        public const float ArcRange = 7f, ArcHalfAngle = 34f;
+        const float ArcWindup = 1.5f, ArcLock = 0.85f, ArcTime = 0.3f;
 
         Boss boss;
         EnemyBrain brain;
@@ -65,7 +65,7 @@ namespace Ashgrid
             if (Ready && d > 2.4f && d < 8f && brain.ClearLine(at + Vector3.up)) Begin(at);
         }
 
-        bool Ready => phase == Phase.Off && cool <= 0f && boss == Boss.Active && brain.Current == EnemyBrain.State.Chase && !brain.Screeching;
+        bool Ready => phase == Phase.Off && cool <= 0f && boss == Boss.Active && brain.Current == EnemyBrain.State.Chase && !brain.Screeching && !brain.Resting;
 
         /// <summary>Lance l'attaque vers un point (au sol). Rend faux s'il n'est pas en état de le faire.</summary>
         public bool Begin(Vector3 at)
@@ -167,7 +167,7 @@ namespace Ashgrid
             brain.Hop = 0f;
             Play(crashClip);
             if (Touch(LeapRadius, -1f)) Hurt(1.3f, DamageKind.Melee);
-            End(0.9f);   // elle se ramasse : le moment de frapper
+            End(1.6f);   // elle se ramasse : le moment de frapper
         }
 
         // --- le Chirurgien -------------------------------------------------------------------
@@ -256,6 +256,7 @@ namespace Ashgrid
             var p = Hero;
             if (hit || !p || !p.Health) return;
             hit = true;
+            if (p.Motor) p.Motor.Knock(p.transform.position - transform.position, 4.5f);
             p.Health.TakeDamage(new DamageInfo { amount = brain.archetype.damage * factor * GameSettings.EnemyDamage, kind = how, point = p.ChestPosition, direction = dir, source = gameObject });
         }
 

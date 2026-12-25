@@ -52,6 +52,16 @@ namespace Ashgrid
         /// <summary>Le sang qui coule de lui, une fois vraiment mort. Rien tant qu'il doit se relever.</summary>
         public BloodPool Blood => blood;
 
+        // --- les lourds (boss, veilleuse) : on doit pouvoir tourner autour d'eux ---
+        /// <summary>Après un coup, il reprend son souffle : il n'avance plus et se retourne lentement. C'est le moment de le contourner.</summary>
+        public bool Resting => restT > 0f;
+        float restT;
+        const float HeavyRest = 2.2f, HeavyTurn = 80f, HeavyRestTurn = 55f, HeavyNear = 3.5f, HeavyReach = 50f;
+        /// <summary>Un lourd ne dépasse jamais cette vitesse : le héros, qui court à 4,6 m/s, peut toujours le distancer.</summary>
+        const float HeavyTop = 4f;
+
+        float Off(Vector3 p) { var d = p - transform.position; d.y = 0f; return d.sqrMagnitude < 0.01f ? 0f : Vector3.Angle(transform.forward, d); }
+
         static readonly int SpeedId = Animator.StringToHash("Speed");
         static readonly int AttackId = Animator.StringToHash("Attack");
         static readonly int HitId = Animator.StringToHash("Hit");
@@ -232,6 +242,8 @@ namespace Ashgrid
             lungeT -= Time.deltaTime;
             lungeCool -= Time.deltaTime;
             screechT -= Time.deltaTime;
+            restT -= Time.deltaTime;
+            agent.updateRotation = true;
             if (Current == State.Dead) { DeadUpdate(); Animate(0f); return; }
             if (Current == State.Dormant) return;
             if (Current == State.Special) { Animate(specialSpeed); return; }   // mené par BossAttack
@@ -272,6 +284,16 @@ namespace Ashgrid
                         if (player) Face(player.transform.position);
                         break;
                     }
+                    if (archetype.heavy && player && dist < HeavyNear)
+                    {
+                        agent.updateRotation = false;
+                        Face(player.transform.position, Resting ? HeavyRestTurn : HeavyTurn);
+                    }
+                    if (Resting)
+                    {
+                        if (agent.isOnNavMesh) { agent.isStopped = true; agent.velocity = Vector3.zero; }
+                        break;
+                    }
                     // allure par à-coups ; tout près, et s'il sait où est le héros, il se rue
                     speed = archetype.chase * (1f + archetype.surge * (Mathf.PerlinNoise(Time.time * 0.9f, seed) - 0.5f) * 2f);
                     if (lungeT <= 0f && lungeCool <= 0f && lostT < 0.3f && player && !player.IsDead
@@ -283,7 +305,11 @@ namespace Ashgrid
                     }
                     if (lungeT > 0f) speed = archetype.chase * archetype.lunge;
                     speed *= SpeedFactor;
+                    if (archetype.heavy) speed = Mathf.Min(speed, HeavyTop);
                     Go(target, speed);
+                    // un lourd s'arrête à portée de bras au lieu de se coller, et ne frappe que devant lui
+                    if (archetype.heavy && player && dist < archetype.attackRange * 0.85f && agent.isOnNavMesh) { agent.isStopped = true; agent.velocity = Vector3.zero; }
+                    if (archetype.heavy && player && Off(player.transform.position) > HeavyReach) break;
                     if (dist < archetype.attackRange && coolT <= 0f && player && !player.IsDead && CanTouch()) { Enter(State.Attack); struck = false; }
                     else if (Arrived(0.6f) && dist > 2f) Enter(State.Search);
                     break;
@@ -308,18 +334,22 @@ namespace Ashgrid
 
         void AttackUpdate(float dist)
         {
-            if (player) Face(player.transform.position);
+            if (player && (!archetype.heavy || stateT < 0.15f)) Face(player.transform.position, archetype.heavy ? HeavyTurn : 360f);
             if (stateT < 0.1f) { SetTrigger(AttackId); Say(attackClip, 1f); }
             // il se jette dans le coup
-            if (stateT > 0.25f && stateT < 0.45f && agent.isOnNavMesh) agent.Move(transform.forward * (2.2f * Time.deltaTime));
+            if (!archetype.heavy && stateT > 0.25f && stateT < 0.45f && agent.isOnNavMesh) agent.Move(transform.forward * (2.2f * Time.deltaTime));
             // le coup porte quand les bras retombent
             if (!struck && stateT > 0.42f)
             {
                 struck = true;
-                if (player && dist < archetype.attackRange + 0.4f && player.Health && CanTouch())
+                // un lourd a l'allonge plus courte : qui marche autour de lui pendant qu'il arme son bras y échappe
+                if (player && dist < archetype.attackRange + (archetype.heavy ? 0.1f : 0.4f) && player.Health && CanTouch() && (!archetype.heavy || Off(player.transform.position) < HeavyReach))
+                {
+                    if (archetype.heavy && player.Motor) player.Motor.Knock(player.transform.position - transform.position, 4.5f);   // le coup écarte le héros
                     player.Health.TakeDamage(new DamageInfo { amount = archetype.damage * GameSettings.EnemyDamage, kind = DamageKind.Melee, point = player.ChestPosition, direction = transform.forward, source = gameObject });
+                }
             }
-            if (stateT > 1.05f) { coolT = archetype.attackCooldown; Enter(State.Chase); }
+            if (stateT > 1.05f) { coolT = archetype.attackCooldown; if (archetype.heavy) restT = HeavyRest / Mathf.Max(1f, SpeedFactor); Enter(State.Chase); }
         }
 
         // --- attaque propre à un boss (BossAttack la conduit) ---------------------------------
@@ -330,7 +360,7 @@ namespace Ashgrid
         public bool BeginSpecial()
         {
             if (Current != State.Chase || !agent.isOnNavMesh) return false;
-            lungeT = screechT = 0f; specialSpeed = 0f;
+            lungeT = screechT = restT = 0f; specialSpeed = 0f;
             Enter(State.Special);
             return true;
         }
@@ -399,11 +429,11 @@ namespace Ashgrid
             return home;
         }
 
-        void Face(Vector3 p)
+        void Face(Vector3 p, float degreesPerSecond = 360f)
         {
             var d = p - transform.position; d.y = 0f;
             if (d.sqrMagnitude > 0.01f)
-                transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(d), 360f * Time.deltaTime);
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(d), degreesPerSecond * Time.deltaTime);
         }
 
         void Voice()
